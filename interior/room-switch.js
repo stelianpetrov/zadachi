@@ -2,15 +2,31 @@
 (function () {
   var me = document.currentScript;
   var base = new URL('./', me ? me.src : location.href); // .../interior/
-  var V = '?v=rs2';
+  var V = '?v=rs3';
   var ROOMS = [
     ['apartament/model.html', 'Целият апартамент', 'apartament/'],
     ['koridor/v3/model.html', 'Коридор', 'koridor/'],
-    ['hol-kuhnya/v4/model.html', 'Хол + кухня', 'hol-kuhnya/'],
+    ['hol-kuhnya/v5/model.html', 'Хол + кухня', 'hol-kuhnya/'],
     ['spalnya/model.html', 'Спалня', 'spalnya/'],
     ['detska/model.html', 'Детска', 'detska/'],
     ['banya/model.html', 'Баня', 'banya/']
   ];
+
+  // Варианти на една и съща стая: второ падащо меню „Вариант“ до „Стая“.
+  var VARIANTS = {
+    'hol-kuhnya/': [
+      ['hol-kuhnya/v5/model.html', 'v5 · 4 кътa + цветни шкафове'],
+      ['hol-kuhnya/v4/model.html', 'v4 · ⭐ пейка + хладилник'],
+      ['hol-kuhnya/model-v3.html', 'v3 · с остров'],
+      ['hol-kuhnya/model-v2.html', 'v2 · с полуостров'],
+      ['hol-kuhnya/novo-razpredelenie.html', 'Ново разпределение']
+    ],
+    'koridor/': [
+      ['koridor/v7/model.html', 'v7'],
+      ['koridor/v3/model.html', 'v3 · ⭐'],
+      ['koridor/v1/model.html', 'v1']
+    ]
+  };
 
   function init() {
     var bar = document.querySelector('.bar') || document.getElementById('bar');
@@ -30,18 +46,35 @@
     });
     sel.addEventListener('change', function () { location.href = sel.value; });
 
+    var vsel = null;
+    Object.keys(VARIANTS).forEach(function (k) {
+      if (vsel || here.indexOf(new URL(k, base).pathname) !== 0) return;
+      vsel = document.createElement('select');
+      vsel.id = 'variantSwitch';
+      vsel.setAttribute('aria-label', 'Смени варианта');
+      VARIANTS[k].forEach(function (v) {
+        var o = document.createElement('option');
+        var p = new URL(v[0], base).pathname;
+        o.value = p + V;
+        o.textContent = v[1];
+        if (here === p) o.selected = true;
+        vsel.appendChild(o);
+      });
+      vsel.addEventListener('change', function () { location.href = vsel.value; });
+    });
+
     var css = document.createElement('style');
     if (bar.classList.contains('bar')) {
       css.textContent =
         '.rs-group{align-items:center;padding:4px 6px 4px 12px}' +
         '.rs-group label{font-size:13px;color:var(--muted,#888);margin-right:2px}' +
-        '#roomSwitch{font:inherit;font-size:14px;font-weight:500;color:var(--on-ink,#2a2420);background:var(--on,#e6dccb);' +
+        '#roomSwitch,#variantSwitch{font:inherit;font-size:14px;font-weight:500;color:var(--on-ink,#2a2420);background:var(--on,#e6dccb);' +
         'border:0;border-radius:9px;padding:0 30px 0 12px;min-height:40px;cursor:pointer;-webkit-appearance:none;appearance:none;' +
         'background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);' +
         'background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}' +
-        '#roomSwitch option{color:#2a2420;background:#fff}' +
-        '#roomSwitch:focus-visible{outline:2px solid #d9a760;outline-offset:2px}' +
-        '@media (max-width:700px){.rs-group label{display:none}#roomSwitch{font-size:13px}}';
+        '#roomSwitch option,#variantSwitch option{color:#2a2420;background:#fff}' +
+        '#roomSwitch:focus-visible,#variantSwitch:focus-visible{outline:2px solid #d9a760;outline-offset:2px}' +
+        '@media (max-width:700px){.rs-group label{display:none}#roomSwitch,#variantSwitch{font-size:13px}}';
       var g = document.createElement('div');
       g.className = 'group rs-group';
       g.setAttribute('role', 'group');
@@ -50,19 +83,28 @@
       lab.textContent = 'Стая';
       g.appendChild(lab);
       g.appendChild(sel);
+      if (vsel) {
+        var vl = document.createElement('label');
+        vl.htmlFor = 'variantSwitch';
+        vl.textContent = 'Вариант';
+        vl.style.marginLeft = '8px';
+        g.appendChild(vl);
+        g.appendChild(vsel);
+      }
       bar.insertBefore(g, bar.firstChild);
     } else {
       css.textContent =
-        '#roomSwitch{font:500 13px "IBM Plex Sans",system-ui,sans-serif;padding:8px 30px 8px 12px;border:1px solid #22211e;' +
+        '#roomSwitch,#variantSwitch{font:500 13px "IBM Plex Sans",system-ui,sans-serif;padding:8px 30px 8px 12px;border:1px solid #22211e;' +
         'background-color:#22211e;color:#fffdf6;border-radius:8px;cursor:pointer;min-height:36px;-webkit-appearance:none;appearance:none;' +
         'background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);' +
         'background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat}' +
-        '#roomSwitch option{color:#22211e;background:#fff}' +
-        '@media (max-width:700px){#roomSwitch{font-size:12.5px}}';
+        '#roomSwitch option,#variantSwitch option{color:#22211e;background:#fff}' +
+        '@media (max-width:700px){#roomSwitch,#variantSwitch{font-size:12.5px}}';
       var sep = document.createElement('span');
       sep.className = 'sep';
       bar.insertBefore(sep, bar.firstChild);
       bar.insertBefore(sel, sep);
+      if (vsel) bar.insertBefore(vsel, sep);
     }
     // На телефон линкът „← Целият апартамент“ застъпва лентата; менюто вече го съдържа.
     css.textContent += '@media (max-width:700px){.__all{display:none!important}}';
