@@ -75,6 +75,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../tavan.js?v=t1"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -238,14 +239,15 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   cv.forEach(function(c){ceilingObjs.push(box(c[0],c[1],H-0.015,H-0.005,c[2],c[3],LED.top,{cast:false,noHit:true}));});
   ceilingObjs.push(box(0.025,0.045,H-0.015,H-0.005,0.02,D-0.02,LED.top,{cast:false,noHit:true}));
   ceilingObjs.push(box(W-0.045,W-0.025,H-0.015,H-0.005,0.32,D-0.02,LED.top,{cast:false,noHit:true}));
-  [[0.45,0.7],[1.5,0.15],[1.5,1.25],[2.6,0.75]].forEach(function(q){pl(q[0],H-0.12,q[1],'#ffcf94',{full:0.3,eve:0.5,night:0},1.8);});
+  var tvOldL=[];
+  [[0.45,0.7],[1.5,0.15],[1.5,1.25],[2.6,0.75]].forEach(function(q){tvOldL.push(pl(q[0],H-0.12,q[1],'#ffcf94',{full:0.3,eve:0.5,night:0},1.8));});
 
   // Recessed downlights
   [[0.5,0.85],[1.45,1.0],[2.55,1.05]].forEach(function(q){
     ceilingObjs.push(cyl(q[0],q[1],0.045,H-0.082,H-0.078,LED.down,24));
     var l=new THREE.SpotLight('#ffe8cc',0,4,0.7,0.6,2);l.position.set(q[0],H-0.09,q[1]);l.target.position.set(q[0],0,q[1]);
     l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-0.0005;
-    scene.add(l);scene.add(l.target);l.userData.lv={full:0.9,eve:0,night:0};lights.push(l);
+    scene.add(l);scene.add(l.target);l.userData.lv={full:0.9,eve:0,night:0};lights.push(l);tvOldL.push(l);
   });
 
   // ---------- Interactions ----------
@@ -442,6 +444,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     Object.keys(LED).forEach(function(k){LED[k].emissiveIntensity=m.led[k]*(k==='mirror'?mirrorOn:1);});
     scene.background=new THREE.Color(mood==='full'?'#2a2622':'#15120f');
     cubeDirty=0;
+    if(window.__tavan)window.__tavan.mood();
   }
 
   // ---------- Views ----------
@@ -544,6 +547,25 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   });
   bindGroup('data-mood',function(m){mood=m;applyMood();});
   applyMood();
+
+  // ---------- Таванско осветление: варианти 1–5 (0 = досегашния плаващ панел с LED и 3 луни); всичко е влагозащитено (IP44, в душа IP65) ----------
+  if(window.Tavan)Tavan({THREE:THREE,scene:scene,H:H,gain:1.25,
+    old:{objs:ceilingObjs.slice(),lights:tvOldL},
+    addCeil:function(g){ceilingObjs.push(g);},
+    level:function(){return mood==='full'?1:mood==='eve'?0.7:0;},
+    toEvening:function(){if(mood==='night')document.querySelector('button[data-mood="eve"]').click();},
+    currentName:'Досегашното: плаващ панел с LED + 3 луни (светят на „Ярко“)',
+    variants:[
+      {name:'Окачен влагоустойчив таван с 4 вградени спота IP44 (мивка, тоалетна, вход, душ IP65)',build:function(L){
+        L.drop([[0,W,0,D]],0.1).spots([[0.5,0.85],[1.45,0.9],[0.9,1.1],[2.57,0.75]],1.0,{dist:4.5});}},
+      {name:'Скрита LED ивица по периметъра + 2 спота (мивка и душ)',build:function(L){
+        L.cove([0,W,0,D],0.26,0.1,0.45);L.spots([[0.5,0.13],[2.57,1.26]],1.0,{dist:4.5});}},
+      {name:'Вградени линейни LED профили (по дължината + в душа)',build:function(L){
+        L.drop([[0,W,0,D]],0.08).line(0.2,0.95,2.0,0.95,0.6).line(2.57,0.45,2.57,1.25,0.6);}},
+      {name:'LED в корниз по двете дълги стени (меко, непряко) + спот в душа',build:function(L){
+        L.cornice([[0.02,D-0.001,2.1,D-0.001,0,-1],[0.02,0.62,0.02,D,1,0]],0.5);L.spot(2.57,0.75,1.0,{dist:4.5});}},
+      {name:'Два плоски влагозащитени плафона IP44 (най-евтино)',build:function(L){L.plafond(0.95,0.75,0.2,1.2).plafond(2.57,0.75,0.17,1.0);}}
+    ]});
 
   function updateCutaway(){
     var p=camera.position;

@@ -2,7 +2,7 @@
 (function () {
   var me = document.currentScript;
   var base = new URL('./', me ? me.src : location.href); // .../interior/
-  var V = '?v=rs4';
+  var V = '?v=rs5';
   var ROOMS = [
     ['apartament/model.html', 'Целият апартамент', 'apartament/'],
     ['koridor/v3/model.html', 'Коридор', 'koridor/'],
