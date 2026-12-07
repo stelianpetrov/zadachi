@@ -5,6 +5,10 @@
     var THREE = o.THREE || window.THREE, scene = o.scene, H = o.H;
     var WARM = '#ffd9ad', NEUTRAL = '#ffe6c8';
     var cur = 0, built = {}, oldParents = [];
+    function lab(i) { return i ? (o.variants[i - 1].n != null ? o.variants[i - 1].n : i) : 0; }
+    function idxOf(n) { for (var i = 1; i <= o.variants.length; i++) if (String(lab(i)) === String(n)) return i; return -1; }
+    var TEMPS = o.temps ? [[2700, 'Топла', '#ffaa5e'], [3000, 'Топло бяла', '#ffc489'], [3500, 'Естествено бяла', '#ffdfbd'], [4000, 'Неутрална', '#f3f2ff']] : null;
+    var kel = 3000;
 
     // ---------- materials ----------
     function std(p) { return new THREE.MeshStandardMaterial(p); }
@@ -181,6 +185,15 @@
         point(x, bottom - 0.05, z, I || 1.0, 3.5, WARM);
         return L;
       };
+      // Backlit stretch-ceiling panel (light box) flush with the ceiling, thin dark frame
+      L.panel = function (r, I, step) {
+        var y = L.y, f = 0.02;
+        box(r[0], r[1], y - 0.012, y - 0.001, r[2], r[3], Mx.black);
+        box(r[0] + f, r[1] - f, y - 0.014, y - 0.012, r[2] + f, r[3] - f, emi(NEUTRAL, 1.25));
+        step = step || 1.0; var nx = Math.max(1, Math.round((r[1] - r[0]) / step)), nz = Math.max(1, Math.round((r[3] - r[2]) / step));
+        for (var i = 0; i < nx; i++) for (var j = 0; j < nz; j++) point(r[0] + (i + 0.5) * (r[1] - r[0]) / nx, y - 0.3, r[2] + (j + 0.5) * (r[3] - r[2]) / nz, I || 0.5, 3.6, NEUTRAL);
+        return L;
+      };
       // Starry sky (fibre-optic points) inside a rectangle
       L.stars = function (r, n) {
         var m = emi('#fff1d8', 3), g = new THREE.SphereGeometry(0.006, 6, 4), y = H - 0.004, s = 7;
@@ -212,7 +225,14 @@
         b.lit.children.forEach(function (l) { if (l.isLight) l.intensity = on ? l.userData.I * lv * (o.gain || 1) : 0; });
         b.em.forEach(function (e) { e[0].emissiveIntensity = on ? e[1] * Math.min(1, lv * 1.2) : 0; });
         b.gl.forEach(function (g) { g[0].opacity = on ? g[1] * lv : 0; });
+        if (TEMPS && on) {
+          var c = TEMPS.filter(function (t) { return t[0] === kel; })[0][2];
+          b.lit.children.forEach(function (l) { if (l.isLight) l.color.set(c); });
+          b.em.forEach(function (e) { e[0].emissive.set(c); });
+          b.gl.forEach(function (g) { g[0].color.set(c); });
+        }
       });
+      if (tgrp) tgrp.style.display = cur ? '' : 'none';
     }
     function set(i, fromUser) {
       i = Math.max(0, Math.min(o.variants.length, i | 0));
@@ -224,10 +244,10 @@
       } else detachOld(false);
       if (fromUser && o.toEvening) o.toEvening();
       apply();
-      btns.forEach(function (bt) { var on = +bt.getAttribute('data-tavan') === i; bt.setAttribute('aria-pressed', on ? 'true' : 'false'); bt.classList.toggle('on', on); });
-      cap.textContent = 'Таван ' + i + ' · ' + (i ? o.variants[i - 1].name : (o.currentName || 'досегашното осветление'));
+      btns.forEach(function (bt) { var on = +bt.getAttribute('data-ti') === i; bt.setAttribute('aria-pressed', on ? 'true' : 'false'); bt.classList.toggle('on', on); });
+      cap.textContent = 'Таван ' + lab(i) + ' · ' + (i ? o.variants[i - 1].name : (o.currentName || 'досегашното осветление')) + (TEMPS && i ? ' · ' + kel + ' K' : '');
       placeCap();
-      try { var q = new URLSearchParams(location.search); if (i === (o.def || 0)) q.delete('tavan'); else q.set('tavan', i); var s = q.toString(); history.replaceState(null, '', (s ? '?' + s : location.pathname) + location.hash); } catch (e) { }
+      try { var q = new URLSearchParams(location.search); if (i === defI) q.delete('tavan'); else q.set('tavan', lab(i)); var s = q.toString(); history.replaceState(null, '', (s ? '?' + s : location.pathname) + location.hash); } catch (e) { }
       if (o.onChange) o.onChange(i);
     }
 
@@ -246,7 +266,7 @@
       if (!document.querySelector('style[data-tavan]')) { var st = document.createElement('style'); st.setAttribute('data-tavan', ''); st.textContent = '.vgrp{align-items:center}.glab{font-size:13px;color:var(--muted);padding:0 4px 0 8px}.vgrp button{min-width:40px;padding:0 10px}.glab .sh{display:none}@media (max-width:700px){.vgrp button{min-width:32px;padding:0 6px}}'; document.head.appendChild(st); }
     }
     for (var i = 0; i <= o.variants.length; i++) {
-      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-tavan', i); b.textContent = i;
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-tavan', lab(i)); b.setAttribute('data-ti', i); b.textContent = lab(i);
       b.title = i ? o.variants[i - 1].name : (o.currentName || 'Досегашното осветление');
       b.addEventListener('click', (function (k) { return function () { set(k, true); }; })(i));
       btns.push(b); grp.appendChild(b);
@@ -254,6 +274,23 @@
     if (bar) {
       if (flat) bar.appendChild(grp);
       else { var mg = moodBtn && moodBtn.closest('.group'); if (mg && mg.parentNode === bar) bar.insertBefore(grp, mg); else bar.appendChild(grp); }
+    }
+    var tgrp = null;
+    if (TEMPS && bar && !flat) {
+      tgrp = document.createElement('div'); tgrp.className = 'group vgrp'; tgrp.setAttribute('role', 'group'); tgrp.setAttribute('aria-label', 'Топлина на светлината');
+      tgrp.innerHTML = '<span class="glab"><span class="lg">Светлина</span><span class="sh">K</span></span>';
+      var tb = [];
+      TEMPS.forEach(function (t) {
+        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-kelvin', t[0]); b.textContent = t[0] + 'K'; b.title = t[1] + ' светлина, ' + t[0] + ' K';
+        b.addEventListener('click', function () { setK(t[0], true); }); tb.push(b); tgrp.appendChild(b);
+      });
+      grp.parentNode === bar ? bar.insertBefore(tgrp, grp.nextSibling) : bar.appendChild(tgrp);
+    }
+    function setK(k, user) {
+      kel = k; if (tgrp) tgrp.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-kelvin') === k ? 'true' : 'false'); });
+      if (user && o.toEvening) o.toEvening();
+      apply(); if (cur) cap.textContent = cap.textContent.replace(/ · \d+ K$/, '') + ' · ' + k + ' K';
+      try { var q = new URLSearchParams(location.search); if (k === 3000) q.delete('k'); else q.set('k', k); var s = q.toString(); history.replaceState(null, '', (s ? '?' + s : location.pathname) + location.hash); } catch (e) { }
     }
     var cap = document.createElement('div'); cap.id = 'tavanName';
     cap.style.cssText = 'position:fixed;right:20px;z-index:5;font:500 13px/1.4 inherit;font-family:inherit;color:' + (flat ? '#22211e' : 'var(--ink)') + ';background:' + (flat ? 'rgba(243,242,238,.92)' : 'var(--panel)') + ';border:1px solid ' + (flat ? '#d8d5cd' : 'var(--line)') + ';border-radius:10px;padding:8px 12px;max-width:min(360px,calc(100% - 40px));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)';
@@ -267,9 +304,12 @@
     }
     addEventListener('resize', placeCap); setTimeout(placeCap, 300);
 
-    var q0 = parseInt(new URLSearchParams(location.search).get('tavan'), 10);
-    set(isNaN(q0) ? (o.def || 0) : q0, false);
-    var api = { set: set, mood: apply, get: function () { return cur; }, count: o.variants.length };
+    var defI = o.def != null ? Math.max(0, idxOf(o.def)) : 0;
+    var qs = new URLSearchParams(location.search), q0 = qs.get('tavan'), qk = parseInt(qs.get('k'), 10);
+    if (TEMPS && TEMPS.some(function (t) { return t[0] === qk; })) kel = qk;
+    if (TEMPS) setK(kel, false);
+    set(q0 == null ? defI : (q0 === '0' ? 0 : (idxOf(q0) > 0 ? idxOf(q0) : defI)), false);
+    var api = { set: function (n, u) { set(n === 0 ? 0 : idxOf(n), u); }, setIdx: set, kelvin: function (k) { setK(k, false); }, mood: apply, get: function () { return lab(cur); }, count: o.variants.length };
     window.__tavan = api;
     return api;
   };

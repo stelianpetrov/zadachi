@@ -120,7 +120,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../../tavan.js?v=t1"></script>
+<script src="../../tavan.js?v=t2"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -658,7 +658,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     var b=new THREE.Mesh(new THREE.SphereGeometry(0.03,16,10),led);b.position.set(x,y,z);scene.add(b);
     pl(x,y,z,'#ffcf96',0.9,5);
   }
-  globe(4.75,2.0,1.72);globe(5.3,2.0,1.72);
+  globe(4.75,2.0,1.97);globe(5.3,2.0,1.97);
 
   // ---------- Dining nook variants (switch with the „Кът за хранене“ buttons) ----------
   var nooks={};
@@ -690,7 +690,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   for(var bk3=0;bk3<6;bk3++)box(5.7,5.84,1.53,1.74-(bk3%2)*0.04,3.95+bk3*0.035,3.978+bk3*0.035,[M.drape,M.fabric2,M.pillow][bk3%3]);
   cyl(5.77,4.38,0.07,1.53,1.63,M.white,24,0.09);
   pl(5.75,1.4,BM,'#ffd2a0',0.4,1.6);
-  globe(4.4,3.7,1.7);globe(5.0,3.7,1.7);
+  globe(4.4,3.7,1.95);globe(5.0,3.7,1.95);
   });
   // Extending table as in the designer's plan: along the room with the bench at its head, 140 cm with 4 chairs; guest mode extends to 205 cm with 6 chairs (+2 on the bench = 8)
   var tableG=new THREE.Group();scene.add(tableG);
@@ -890,9 +890,9 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
       box(W-0.075,W-0.06,0.9,1.15,zc-0.012,zc+0.012,M.trunk,{cast:false});
     });
     cyl(W-0.25,2.6,0.16,0,0.42,M.pot,32,0.13);tallLeaves(W-0.25,2.6,12,1.5);
-    cyl(4.97,3.4,0.003,1.66,H,M.black,6);cyl(4.97,4.4,0.003,1.66,H,M.black,6);
-    box(4.94,5.0,1.63,1.67,3.3,4.5,M.matteBlack);box(4.945,4.995,1.625,1.63,3.32,4.48,led,{cast:false,noHit:true});
-    pl(4.97,1.5,3.6,'#ffcf96',0.7,4);pl(4.97,1.5,4.2,'#ffcf96',0.7,4);
+    cyl(4.97,3.4,0.003,1.91,H,M.black,6);cyl(4.97,4.4,0.003,1.91,H,M.black,6);
+    box(4.94,5.0,1.88,1.92,3.3,4.5,M.matteBlack);box(4.945,4.995,1.875,1.88,3.32,4.48,led,{cast:false,noHit:true});
+    pl(4.97,1.75,3.6,'#ffcf96',0.7,4);pl(4.97,1.75,4.2,'#ffcf96',0.7,4);
     pl(5.7,0.25,BM,'#ffd2a0',0.35,1.4);pl(5.5,2.5,3.6,'#ffd2a0',0.3,2);
   });
 
@@ -917,7 +917,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
       box(W-0.035,W,1.35,2.15,p[0],p[1],M.black);box(W-0.04,W-0.034,1.42,2.08,p[0]+0.07,p[1]-0.07,M.white,{cast:false});box(W-0.042,W-0.039,1.5,2.0,p[0]+0.15,p[1]-0.15,p[2],{cast:false});
     });
     box(W-0.12,W-0.02,2.24,2.27,3.3,4.5,M.matteBlack);pl(5.65,2.15,3.9,'#ffd2a0',0.35,1.4);
-    globe(4.4,3.7,1.7);globe(5.0,3.7,1.7);
+    globe(4.4,3.7,1.95);globe(5.0,3.7,1.95);
   });
 
   // D: the kitchen continues over the bench: wall cabinets in the upper-row colours with LED below, bench in the base colour, upholstered back
@@ -945,7 +945,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     box(W-LD2+0.02,W-0.02,Y1-0.012,Y1-0.006,Z1+0.02,Z2-0.02,led,{cast:false,noHit:true});
     pl(5.65,1.4,3.5,'#ffd2a0',0.4,1.5);pl(5.65,1.4,4.3,'#ffd2a0',0.4,1.5);
     cyl(W-0.25,2.6,0.16,0,0.42,M.pot,32,0.13);tallLeaves(W-0.25,2.6,12,1.5);
-    globe(4.4,3.7,1.7);globe(5.0,3.7,1.7);
+    globe(4.4,3.7,1.95);globe(5.0,3.7,1.95);
   });
 
   // E: plaster wall like the TV wall, framed by dark walnut slats, lit stone niche shelf, floating bench in the kitchen wood
@@ -971,7 +971,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     var lp=box(-0.06,0.06,-0.1,0.1,-0.25,0.25,M.accB);lp.position.set(W-0.22,0.6,BZ2-0.35);lp.rotation.z=-0.2;
     pl(5.7,1.6,3.8,'#ffd2a0',0.4,1.6);pl(5.7,0.25,BM,'#ffd2a0',0.3,1.4);
     (function(){var sa=scene.add;scene.add=function(){return scene;};olive(W-0.25,2.6,1.7);scene.add=sa;})(); // olive tree removed at Stelian's request (built off-scene to keep the random sequence)
-    globe(4.4,3.7,1.7);globe(5.0,3.7,1.7);
+    globe(4.4,3.7,1.95);globe(5.0,3.7,1.95);
   });
 
   [[1.05,2.1],[1.05,2.95],[1.05,3.9],[2.2,2.8],[3.1,0.9]].forEach(function(q){
@@ -1164,25 +1164,19 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     level:function(){return isNight?1:0;},
     toEvening:function(){if(!isNight)document.querySelector('button[data-mood="night"]').click();},
     currentName:'Досегашното: 3 черни релси и 5 спота',
+    def:5,temps:true,
     variants:[
-      {name:'Окачен таван с 14 вградени спота (кухня, хол, вход, трапезария)',build:function(L){
-        L.drop([[0,W,0,D]],0.1).spots([[2.2,0.95],[3.0,0.95],[3.8,0.95],[4.6,0.95],[0.5,1.25],[1.1,1.7],[1.1,3.0],[1.1,4.2],[3.2,1.7],[3.2,3.0],[3.2,4.2],[4.0,2.7],[5.45,1.2],[5.45,2.7]],1.2);}},
-      {name:'Плаващ таван със скрита LED ивица над хола и трапезарията + 4 спота над кухнята',build:function(L){
-        L.cove([0,W,0.7,D],0.4,0.12,0.6);L.spots([[1.4,0.9],[2.4,0.9],[3.4,0.9],[4.4,0.9]],1.2);}},
-      {name:'Магнитни релси: линейни модули над кухнята, насочени спотове към ТВ стената и дивана',build:function(L){
-        L.track(1.0,1.0,5.3,1.0,[[0.05,[0.6,1.0,0.6]],[0.95,[5.5,1.0,1.2]]],[[0.2,0.4],[0.45,0.65],[0.7,0.9]],1.3);
-        L.track(3.15,1.4,3.15,4.4,[[0.12,[0.25,1.4,2.5]],[0.4,[0.25,1.4,3.1]],[0.65,[2.3,0.5,2.8]],[0.9,[0.25,1.4,3.7]]],[],1.4);
-        L.track(1.0,1.6,1.0,4.4,[[0.15,[1.4,0.5,2.4]],[0.85,[1.4,0.5,3.7]]],[],1.2);}},
-      {name:'LED в корниз по стените (индиректно) + 3 спота над плота; висящите лампи светят над масата',build:function(L){
-        L.cornice([[0,0.75,0,D,1,0],[0,D-0.001,W,D-0.001,0,-1],[W,D,W,2.05,-1,0],[3.0,0.62,0.95,0.62,0,1]],0.65);
-        L.spots([[2.4,0.9],[3.4,0.9],[4.4,0.9]],1.1);}},
-      {name:'Вградени линейни LED профили (линии над кухнята, хола и трапезарията)',build:function(L){
+      {n:5,name:'Вградени линейни LED профили (линии над кухнята, хола и трапезарията)',build:function(L){
         L.drop([[0,W,0,D]],0.08).line(1.0,0.95,5.3,0.95,0.7).line(1.0,1.5,1.0,4.3,0.7).line(3.2,1.5,3.2,4.3,0.7).line(3.6,2.7,5.6,2.7,0.6);}},
-      {name:'Плоски кръгли плафони: 3 броя (кухня, хол, вход) — най-евтино',build:function(L){
-        L.plafond(3.2,1.25,0.3,1.8).plafond(1.9,2.9,0.35,2.0).plafond(0.55,1.0,0.2,1.0);}},
-      {name:'Моята препоръка: скрита LED над хола + спотове в кухнята и по ТВ стената',build:function(L){
-        L.cove([0.5,3.5,1.2,D],0.35,0.12,0.6);L.drop([[0,W,0,1.2],[0,0.5,1.2,D],[3.5,W,1.2,D]],0.12);
-        L.spots([[1.5,0.9],[2.4,0.9],[3.3,0.9],[4.2,0.9],[5.45,1.3],[0.25,1.9],[0.25,2.9],[0.25,3.9],[4.0,2.6],[5.45,2.6]],1.1,{angle:0.55});}}
+      {n:6,name:'Дървени рейки на тавана над хола (в цвета на кухнята) с LED линии между тях + спотове над плота',build:function(L){
+        var X1=0.35,X2=3.45,Z1=1.35,Z2=4.45,y=H-0.045;
+        for(var x=X1;x<X2-0.03;x+=0.09)L.box(x,x+0.04,y,H-0.001,Z1,Z2,M.kW);
+        L.box(X1-0.02,X2+0.02,H-0.012,H-0.001,Z1-0.02,Z2+0.02,L.mat.black);
+        L.y=y;[0.89,1.79,2.69].forEach(function(x){L.line(x+0.045,Z1+0.08,x+0.045,Z2-0.08,0.75,0.025);});
+        L.y=H;L.spots([[1.5,0.9],[2.4,0.9],[3.3,0.9],[4.2,0.9],[5.45,1.3],[4.0,2.6]],1.1,{angle:0.55});}},
+      {n:7,name:'Светещи опънати тавани (светлинни панели) над хола и по цялата кухня',build:function(L){
+        L.drop([[0,W,0,D]],0.06);
+        L.panel([1.0,5.3,0.72,1.32],0.45,0.9);L.panel([0.55,3.15,1.7,4.2],0.42,1.0);L.panel([3.75,5.45,2.45,2.85],0.3,0.85);}}
     ]});
   window.__room.setNook=setNook;window.__room.setKitchen=setKitchen;window.__room.setSpot=setSpot;window.__room.setAcc=setAcc;window.__room.guests=function(on){tableG.userData.inter.target=on?1:0;};
   setMood(true);
