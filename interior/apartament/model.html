@@ -100,7 +100,7 @@ body.walk #joy{display:block}
   var ROOMS={
     koridor:{name:'Коридор',x:0,z:0,file:'koridor'},
     banya:{name:'Баня',x:7.3775,z:0,file:'banya'},
-    spalnya:{name:'Спалня',x:1.24,z:1.565,file:'spalnya'},
+    spalnya:{name:'Спалня',x:1.24,z:1.565,file:'spalnya',v:'s2'},
     hol:{name:'Хол + кухня',x:4.46,z:1.565,file:'hol'},
     detska:{name:'Детска стая',x:-1.7725,z:2.0,file:'detska'}
   };
@@ -192,7 +192,7 @@ body.walk #joy{display:block}
   var loader=new THREE.GLTFLoader(),left=Object.keys(ROOMS).length,highs=[];
   Object.keys(ROOMS).forEach(function(k){
     var r=ROOMS[k];
-    loader.load('glb/'+r.file+'.glb?v=l7',function(g){
+    loader.load('glb/'+r.file+'.glb?v='+(r.v||'l7'),function(g){
       var root=g.scene;root.position.set(r.x,0,r.z);
       root.traverse(function(o){
         if(o.isMesh){o.castShadow=true;o.receiveShadow=true;

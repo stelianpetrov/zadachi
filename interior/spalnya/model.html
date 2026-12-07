@@ -35,6 +35,10 @@ button[aria-pressed="true"]{background:var(--on);color:var(--on-ink)}
 button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 .hint{position:fixed;right:20px;top:calc(20px + env(safe-area-inset-top,0px));font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 @media (max-width:700px){.hint{display:none}.card{padding:12px 14px}.card h1{font-size:17px}button{padding:0 10px;font-size:13px}}
+.vgrp{align-items:center}.glab{font-size:13px;color:var(--muted);padding:0 4px 0 8px}
+.vgrp button{min-width:40px;padding:0 10px}.glab .sh{display:none}
+#vname{position:fixed;right:20px;top:calc(66px + env(safe-area-inset-top,0px));font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;max-width:min(360px,calc(100% - 40px));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+@media (max-width:700px){.glab{font-size:12px;padding:0 2px 0 4px}.glab .lg{display:none}.glab .sh{display:inline}.vgrp button{min-width:32px;padding:0 6px}.vgrp{gap:2px}#vname{display:none}}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
 </style>
 </head>
@@ -54,11 +58,20 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     <button type="button" data-view="sofa" aria-pressed="false">От прозореца</button>
     <button type="button" data-view="top" aria-pressed="false">Отгоре</button>
   </div>
+  <div class="group vgrp" role="group" aria-label="Цветове на повърхностите">
+    <span class="glab"><span class="lg">Цветове</span><span class="sh">Цвят</span></span>
+    <button type="button" data-scheme="1" aria-pressed="false" title="Тъмен орех и травертин (досегашният)">1</button>
+    <button type="button" data-scheme="2" aria-pressed="true" title="Светъл дъб и бежово (като кухня 5)">2</button>
+    <button type="button" data-scheme="3" aria-pressed="false" title="Меден дъб, крем и светъл камък">3</button>
+    <button type="button" data-scheme="4" aria-pressed="false" title="Бели фронтове и светъл дъб">4</button>
+    <button type="button" data-scheme="5" aria-pressed="false" title="Маслинено зелени фронтове и орех">5</button>
+  </div>
   <div class="group" role="group" aria-label="Осветление">
     <button type="button" data-mood="day" aria-pressed="false">Ден</button>
     <button type="button" data-mood="night" aria-pressed="true">Вечер</button>
   </div>
 </div>
+<div id="vname"></div>
 <div id="err">3D изгледът изисква WebGL. Отвори страницата в актуален браузър.</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -184,6 +197,12 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     drape:std({color:'#8a7c6d',roughness:1}),
     sheer:std({color:'#f4efe6',roughness:1,transparent:true,opacity:0.5,side:THREE.DoubleSide,depthWrite:false})
   };
+  // Surface palette (switched by the „Цветове“ buttons): fronts, open wood, dark wood (bed), stone tops, accent wall
+  M.lightOak=std({map:woodTex('#d6bf9b','#9c825e',12),roughness:0.55});M.lightOakD=std({map:woodTex('#bfa47e','#86694a',14),roughness:0.5});
+  M.honey=std({map:woodTex('#b9844f','#6f4522',9),roughness:0.55});M.honeyD=std({map:woodTex('#93613a','#4f3018',10),roughness:0.5});
+  M.stoneW=std({map:stoneTex('#ebe6dd','#b9ae9e',19),roughness:0.4});
+  M.plasterL=std({map:stoneTex('#cfc4b4','#a0927e',18),roughness:0.95});M.plasterW=std({map:stoneTex('#e4ddd1','#bdb2a2',21),roughness:0.95});
+  M.sF=M.walnut.clone();M.sW=M.walnut.clone();M.sWD=M.walnutDark.clone();M.sTop=M.travertine.clone();M.sPl=M.plaster.clone();
   var glass=std({color:'#d8e6ea',roughness:0.05,transparent:true,opacity:0.2,depthWrite:false});
   var globeGlass=std({color:'#ffffff',roughness:0.05,transparent:true,opacity:0.18,depthWrite:false,side:THREE.DoubleSide});
   var led=std({color:'#fff1d6',emissive:'#ffc98a',emissiveIntensity:0});
@@ -241,33 +260,33 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   pl(1.5,2.5,D-0.3,'#ffd6a8',0.45,2.0);
 
   // ---------- Wardrobe with sliding doors ----------
-  var mirror=std({color:'#dfe3e6',roughness:0.05,metalness:1});
+  var mirror=std({color:'#c3cdd0',roughness:0.08,metalness:0.15});
   box(0,2.05,0,0.08,0,0.52,M.black);
-  box(0,2.05,0.08,H,0,0.55,M.walnut);
+  box(0,2.05,0.08,H,0,0.55,M.sF);
   [0.683,1.366].forEach(function(fx){box(fx-0.004,fx+0.004,0.08,H,0.55,0.556,M.black,{cast:false});});
   box(0.72,1.33,0.2,2.5,0.555,0.56,mirror,{cast:false});
   [0.64,1.41].forEach(function(fx){box(fx-0.006,fx+0.006,0.7,1.7,0.556,0.575,M.black,{cast:false});});
-  box(2.05,2.08,0,H,0,0.55,M.walnut);
+  box(2.05,2.08,0,H,0,0.55,M.sW);
 
   // ---------- Bed wall + bed ----------
   var head=std({color:'#b3a592',roughness:1});
   var mattress=std({color:'#efebe4',roughness:0.9});
   var duvet=std({color:'#d8cebf',roughness:1});
-  box(0,0.03,0,H,0.58,2.64,M.plaster);
+  box(0,0.03,0,H,0.58,2.64,M.sPl);
   for(var hi=0;hi<17;hi++){var zz=0.58+hi*0.12;box(0.03,0.11,0.18,1.25,zz+0.005,zz+0.115,head);}
-  box(0.02,0.16,1.25,1.29,0.58,2.64,M.walnutDark);box(0.03,0.05,1.29,1.3,0.6,2.62,led,{cast:false});
+  box(0.02,0.16,1.25,1.29,0.58,2.64,M.sWD);box(0.03,0.05,1.29,1.3,0.6,2.62,led,{cast:false});
   pl(0.2,1.4,1.2,'#ffd2a0',0.3,1.2);pl(0.2,1.4,2.45,'#ffd2a0',0.3,1.2);
   box(0.3,1.95,0,0.08,1.12,2.52,M.black);
   box(0.3,1.95,0.01,0.02,1.12,2.52,led,{cast:false});
   pl(1.1,0.05,1.82,'#ffd2a0',0.35,1.2);
-  box(0.1,2.1,0.08,0.32,1.02,2.62,M.walnutDark);
+  box(0.1,2.1,0.08,0.32,1.02,2.62,M.sWD);
   box(0.12,2.08,0.32,0.54,1.04,2.6,mattress);
   box(0.3,2.1,0.52,0.61,1.02,2.62,duvet);box(0.28,0.42,0.53,0.63,1.02,2.62,duvet);
   box(1.62,2.08,0.6,0.62,1.0,2.64,M.throwM);box(2.06,2.09,0.35,0.62,1.0,2.64,M.throwM);
   [[1.1,1.8],[1.84,2.54]].forEach(function(z,i){box(0.13,0.32,0.54,0.86,z[0],z[1],mattress);box(0.3,0.44,0.56,0.84,z[0]+0.08,z[1]-0.08,i===0?M.pillow:M.fabric2);});
   box(0.43,0.54,0.58,0.82,1.62,2.02,M.pillow);
-  [[0.6,1.0]].forEach(function(z){box(0.03,0.43,0.3,0.55,z[0],z[1],M.walnut);box(0.05,0.41,0.28,0.3,z[0]+0.02,z[1]-0.02,led,{cast:false});pl(0.23,0.2,(z[0]+z[1])/2,'#ffd2a0',0.25,0.8);});
-  box(0.1,0.3,0.55,0.58,0.68,0.9,M.travertine);box(0.12,0.28,0.58,0.6,0.7,0.88,M.pillow);
+  [[0.6,1.0]].forEach(function(z){box(0.03,0.43,0.3,0.55,z[0],z[1],M.sF);box(0.05,0.41,0.28,0.3,z[0]+0.02,z[1]-0.02,led,{cast:false});pl(0.23,0.2,(z[0]+z[1])/2,'#ffd2a0',0.25,0.8);});
+  box(0.1,0.3,0.55,0.58,0.68,0.9,M.sTop);box(0.12,0.28,0.58,0.6,0.7,0.88,M.pillow);
   function globe(x,z,y){
     cyl(x,z,0.003,y+0.13,H,M.black,6);cyl(x,z,0.018,y+0.11,y+0.14,M.black,12);
     var g=new THREE.Mesh(new THREE.SphereGeometry(0.13,32,20),globeGlass);g.position.set(x,y,z);scene.add(g);
@@ -278,10 +297,10 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   box(0.8,2.55,0,0.012,0.72,2.95,M.rug,{cast:false});
   // ---------- Window side: mini vanity with drawers, round mirror and a stool (instead of the nightstand) ----------
   var VZ1=2.72,VZ2=3.28,VZ=(VZ1+VZ2)/2;
-  box(0,0.4,0.42,0.76,VZ1,VZ2,M.walnut);                                  // wall-hung cabinet 56 × 40
+  box(0,0.4,0.42,0.76,VZ1,VZ2,M.sF);                                  // wall-hung cabinet 56 × 40
   box(0.399,0.402,0.59,0.592,VZ1+0.01,VZ2-0.01,M.matteBlack,{cast:false}); // drawer joint
   [0.68,0.51].forEach(function(yy){box(0.4,0.415,yy-0.006,yy+0.006,VZ-0.08,VZ+0.08,M.black);});
-  box(0,0.42,0.76,0.785,VZ1-0.01,VZ2+0.01,M.travertine);                   // stone top
+  box(0,0.42,0.76,0.785,VZ1-0.01,VZ2+0.01,M.sTop);                   // stone top
   box(0.02,0.38,0.415,0.42,VZ1+0.02,VZ2-0.02,led,{cast:false});pl(0.25,0.3,VZ,'#ffd2a0',0.2,0.8);
   var mrr=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.012,64),std({color:'#c9d0d2',roughness:0.12,metalness:0.55}));mrr.rotation.z=Math.PI/2;mrr.position.set(0.016,1.3,VZ);scene.add(mrr);
   var mfr=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.008,10,64),M.black);mfr.rotation.y=Math.PI/2;mfr.position.set(0.022,1.3,VZ);scene.add(mfr);
@@ -293,17 +312,17 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   for(var br=0;br<5;br++){var bb=new THREE.Mesh(new THREE.CylinderGeometry(0.002,0.003,0.3,4),M.trunk);bb.position.set(0.2+(br-2)*0.01,1.06,VZ+0.17);bb.rotation.z=(br-2)*0.15;scene.add(bb);}
   // upholstered round stool
   var SX=0.66,SZ=VZ;
-  cyl(SX,SZ,0.19,0.4,0.47,M.chairFab,40,0.185);cyl(SX,SZ,0.17,0.385,0.4,M.walnutDark,40);
+  cyl(SX,SZ,0.19,0.4,0.47,M.chairFab,40,0.185);cyl(SX,SZ,0.17,0.385,0.4,M.sWD,40);
   [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(q){var lg=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.008,0.39,10),M.black);lg.position.set(SX+q[0]*0.1,0.195,SZ+q[1]*0.1);lg.rotation.set(-q[1]*0.12,0,q[0]*0.12);lg.castShadow=true;scene.add(lg);});
 
   // ---------- Storage wall: dresser + open shelves ----------
-  box(2.67,W,0.08,0.8,1.05,2.85,M.walnut);box(2.7,W,0,0.08,1.07,2.83,M.black);box(2.7,2.72,0.015,0.03,1.07,2.83,led,{cast:false});
+  box(2.67,W,0.08,0.8,1.05,2.85,M.sF);box(2.7,W,0,0.08,1.07,2.83,M.black);box(2.7,2.72,0.015,0.03,1.07,2.83,led,{cast:false});
   [0.32,0.56].forEach(function(yy){box(2.667,2.67,yy-0.002,yy+0.002,1.05,2.85,M.matteBlack,{cast:false});});
   [1.65,2.25].forEach(function(zz){box(2.667,2.67,0.08,0.8,zz-0.002,zz+0.002,M.matteBlack,{cast:false});});
-  box(2.65,W,0.8,0.84,1.03,2.87,M.travertine);
-  box(W-0.03,W,0.84,H,1.05,2.85,M.plaster);
-  box(2.77,W,0.84,H,1.05,1.09,M.walnut);box(2.77,W,0.84,H,2.81,2.85,M.walnut);box(2.77,W,0.84,H,1.93,1.97,M.walnut);
-  [1.3,1.72,2.14].forEach(function(yy){box(2.77,W,yy,yy+0.035,1.09,2.81,M.walnut);box(2.79,2.81,yy-0.008,yy,1.09,2.81,led,{cast:false});pl(2.88,yy-0.05,1.5,'#ffd2a0',0.2,0.9);pl(2.88,yy-0.05,2.4,'#ffd2a0',0.2,0.9);});
+  box(2.65,W,0.8,0.84,1.03,2.87,M.sTop);
+  box(W-0.03,W,0.84,H,1.05,2.85,M.sPl);
+  box(2.77,W,0.84,H,1.05,1.09,M.sW);box(2.77,W,0.84,H,2.81,2.85,M.sW);box(2.77,W,0.84,H,1.93,1.97,M.sW);
+  [1.3,1.72,2.14].forEach(function(yy){box(2.77,W,yy,yy+0.035,1.09,2.81,M.sW);box(2.79,2.81,yy-0.008,yy,1.09,2.81,led,{cast:false});pl(2.88,yy-0.05,1.5,'#ffd2a0',0.2,0.9);pl(2.88,yy-0.05,2.4,'#ffd2a0',0.2,0.9);});
   var bseed=rnd(5);
   var bookMats=[M.pillow,M.fabric2,M.travertine,M.walnutDark,std({color:'#d8cebf',roughness:1})];
   function books(z0,y,n){var z=z0;for(var i=0;i<n;i++){var w=0.025+bseed()*0.02,h=0.18+bseed()*0.1;box(2.8,2.98,y,y+h,z,z+w,bookMats[Math.floor(bseed()*bookMats.length)]);z+=w+0.004;}}
@@ -314,7 +333,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     for(var i=0;i<24;i++){var a=bseed()*6.283,r=0.01+bseed()*0.07;var lf=new THREE.Mesh(new THREE.IcosahedronGeometry(0.018+bseed()*0.012,0),M.leaf);lf.scale.set(1,1.4,0.5);lf.position.set(2.9+Math.cos(a)*r*0.6,q[1]-0.15+bseed()*0.31,q[0]+Math.sin(a)*r);scene.add(lf);}});
   box(2.8,2.97,0.84,1.1,1.3,1.5,M.walnutDark);cyl(2.88,2.3,0.06,0.84,1.02,M.pot,24,0.045);box(2.78,2.98,0.84,0.88,1.8,2.05,M.travertine);
   // Overhead cabinet above the entrance door
-  box(2.05,W,2.12,H,0,0.55,M.walnut);box(2.535,2.545,2.12,H,0.55,0.555,M.black,{cast:false});
+  box(2.05,W,2.12,H,0,0.55,M.sF);box(2.535,2.545,2.12,H,0.55,0.555,M.black,{cast:false});
   var screenMat=std({color:'#000000',emissive:'#000000',emissiveIntensity:0});
   var tvGlow=new THREE.PointLight('#000000',0,0.1,2);scene.add(tvGlow);
 
@@ -385,6 +404,30 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   bindGroup('data-view',goTo);
   bindGroup('data-mood',function(m){setMood(m==='night');});
   setMood(true);
+
+  // ---------- Surface colour schemes ----------
+  var SCHEMES={
+    '1':{name:'Тъмен орех + травертин',F:'walnut',W:'walnut',WD:'walnutDark',top:'travertine',pl:'plaster',head:'#b3a592',thr:'#5a4f47'},
+    '2':{name:'Светъл дъб + бежово (като кухня 5)',F:'lightOak',W:'lightOak',WD:'lightOakD',top:'travertine',pl:'plasterL',head:'#d3c8b8',thr:'#8a7c6d'},
+    '3':{name:'Меден дъб + крем + светъл камък',F:'honey',W:'honey',WD:'honeyD',top:'stoneW',pl:'plasterW',head:'#e4dccd',thr:'#8a4a22'},
+    '4':{name:'Бели фронтове + светъл дъб',F:{color:'#eeebe5',rough:0.4},W:'lightOak',WD:'lightOak',top:'stoneW',pl:'plasterW',head:'#cfcac2',thr:'#6f7f63'},
+    '5':{name:'Маслинено зелено + орех',F:{color:'#7f8a6f',rough:0.55},W:'walnut',WD:'walnutDark',top:'travertine',pl:'plasterL',head:'#b8ad98',thr:'#45552a'}
+  };
+  function paint(mat,spec){
+    if(typeof spec==='string'){var src=M[spec];mat.map=src.map;mat.color.copy(src.color);mat.roughness=src.roughness;}
+    else{mat.map=null;mat.color.set(spec.color);mat.roughness=spec.rough||0.6;}
+    mat.needsUpdate=true;
+  }
+  function setScheme(k){
+    var u=SCHEMES[k];paint(M.sF,u.F);paint(M.sW,u.W);paint(M.sWD,u.WD);paint(M.sTop,u.top);paint(M.sPl,u.pl);
+    head.color.set(u.head);M.throwM.color.set(u.thr);
+    document.getElementById('vname').textContent='Цветове: '+k+' · '+u.name;
+    document.querySelectorAll('button[data-scheme]').forEach(function(o){o.setAttribute('aria-pressed',o.getAttribute('data-scheme')===k?'true':'false');});
+    try{var q=new URLSearchParams(location.search);q.set('cvyat',k);history.replaceState(null,'','?'+q.toString()+location.hash);}catch(e){}
+  }
+  bindGroup('data-scheme',setScheme);
+  (function(){var k=new URLSearchParams(location.search).get('cvyat');setScheme(SCHEMES[k]?k:'2');})();
+  window.__room={setScheme:setScheme};
 
   function updateCutaway(){
     var p=camera.position;
