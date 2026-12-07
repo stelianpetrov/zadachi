@@ -55,7 +55,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 <div id="stage" aria-label="3D визуализация на хол с кухня"></div>
 <div class="card">
   <h1>Хол с кухня · вариант 5</h1>
-  <p>Като v4, но с 5 варианта на кътa с пейката (A–E) и 5 цветови гами на цялата кухня (1–5). Пейката следва дървото и цветовете на кухнята. Смени ги от бутоните долу. 588 × 471 см, таван 270 см.</p>
+  <p>Като v4, но с 5 варианта на кътa с пейката (A–E) и 5 цветови гами на цялата кухня (1–5). Пейката, масата и всичко в цвета на кухнята се сменя с нея. Смени ги от бутоните долу. 588 × 471 см, таван 270 см.</p>
   <p class="tap">Натисни шкаф, чекмедже, хладилника, фурната, вратата или масичката, за да се отвори.</p>
 </div>
 <div class="hint" id="hint">Влачи за завъртане, скрол или щипване за приближаване</div>
@@ -560,7 +560,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   box(4.26,W,0.86,0.92,1.58,2.42,M.kTop);box(4.26,4.32,0,0.86,1.58,2.42,M.kTop);
 
   // Decor + pampas on the peninsula
-  box(4.25,4.55,0.9,1.28,0.02,0.045,M.walnut);box(4.32,4.52,0.9,1.12,0.05,0.075,M.walnutDark);
+  box(4.25,4.55,0.9,1.28,0.02,0.045,M.kW);box(4.32,4.52,0.9,1.12,0.05,0.075,M.kWD);
   cyl(4.7,2.0,0.08,0.92,1.14,M.pot,32,0.045);
   for(var p=0;p<16;p++){
     var a=p/16*Math.PI*2,tilt=0.2+(p%3)*0.12;
@@ -611,9 +611,9 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   globe(4.97,3.55,1.7);globe(4.97,4.25,1.7);
   });
   var TX1=4.55,TX2=5.39,TZ1=3.2,TZ2=4.6;
-  box(TX1,TX2,0.71,0.76,TZ1,TZ2,M.walnutDark);
-  box(TX1+0.1,TX2-0.1,0,0.71,TZ1+0.12,TZ1+0.17,M.walnutDark);box(TX1+0.1,TX2-0.1,0,0.71,TZ2-0.17,TZ2-0.12,M.walnutDark);
-  box(4.96,4.98,0.66,0.71,TZ1+0.17,TZ2-0.17,M.walnutDark);
+  box(TX1,TX2,0.71,0.76,TZ1,TZ2,M.kWD);
+  box(TX1+0.1,TX2-0.1,0,0.71,TZ1+0.12,TZ1+0.17,M.kWD);box(TX1+0.1,TX2-0.1,0,0.71,TZ2-0.17,TZ2-0.12,M.kWD);
+  box(4.96,4.98,0.66,0.71,TZ1+0.17,TZ2-0.17,M.kWD);
   function chair(cx,cz,ang){
     var g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=ang;scene.add(g);
     function add(x1,x2,y1,y2,z1,z2,mat){box(x1,x2,y1,y2,z1,z2,mat,{parent:g});}
@@ -626,9 +626,9 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
   // ---------- Living ----------
   box(0,0.03,0,H,1.95,3.9,M.plaster);
-  for(var sI=0;sI<9;sI++){var sz=1.47+sI*0.05;box(0,0.05,0,H,sz,sz+0.03,M.walnutDark);}
+  for(var sI=0;sI<9;sI++){var sz=1.47+sI*0.05;box(0,0.05,0,H,sz,sz+0.03,M.kWD);}
   var FT=unit(0.42,0,Math.PI/2);
-  carcass(FT,-3.88,-2.2,0.28,0.55,0.4,M.walnut);
+  carcass(FT,-3.88,-2.2,0.28,0.55,0.4,M.kW);
   [-3.32,-2.76].forEach(function(x){box(x-0.009,x+0.009,0.298,0.532,-0.38,0,M.kW,{parent:FT});});
   box(-3.8,-3.42,0.298,0.36,-0.32,-0.08,M.matteBlack,{parent:FT});box(-3.7,-3.55,0.36,0.365,-0.3,-0.1,std({color:'#3a7bd5',emissive:'#3a7bd5',emissiveIntensity:0.6}),{parent:FT,cast:false});
   for(var bk=0;bk<7;bk++){box(-3.25+bk*0.065,-3.2+bk*0.065,0.298,0.5-(bk%3)*0.03,-0.3,-0.08,[M.drape,M.fabric2,M.pillow,M.walnut][bk%4],{parent:FT});}
@@ -644,7 +644,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   box(0.081,0.085,1.05,1.82,2.41,3.79,screenMat,{cast:false});
   box(0.05,0.14,0.55,0.62,2.7,3.5,M.black);
   cyl(0.2,3.72,0.07,0.55,0.85,M.pot,24,0.045);
-  box(0.1,0.32,0.55,0.61,2.35,2.6,M.walnutDark);box(0.12,0.3,0.61,0.64,2.38,2.57,M.travertine);
+  box(0.1,0.32,0.55,0.61,2.35,2.6,M.kWD);box(0.12,0.3,0.61,0.64,2.38,2.57,M.travertine);
   var tvGlow=new THREE.PointLight('#7fa3d6',0,3,2);tvGlow.position.set(0.6,1.4,3.1);scene.add(tvGlow);
 
   box(0.55,2.55,0,0.012,1.8,4.42,M.rug,{cast:false});
@@ -662,7 +662,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   box(0.9,1.2,0,0.28,2.65,2.67,M.black);box(0.9,1.2,0,0.28,3.28,3.3,M.black);
   box(0.92,1.18,0.03,0.12,2.7,3.0,M.throwM);box(0.95,1.0,0.03,0.05,3.05,3.22,M.matteBlack);box(1.05,1.15,0.03,0.07,3.06,3.24,M.pillow);
   var topG=new THREE.Group();scene.add(topG);
-  box(0.8,1.3,0.28,0.38,2.55,3.4,M.walnutDark,{parent:topG});
+  box(0.8,1.3,0.28,0.38,2.55,3.4,M.kWD,{parent:topG});
   box(0.92,1.15,0.38,0.41,2.7,2.95,M.travertine,{parent:topG});cyl(1.05,3.2,0.06,0.38,0.52,M.pot,20,0.04,topG);
   makeInter(topG,'плота на масичката',function(o,k){o.position.y=0.15*k;o.position.x=0.2*k;},0,['Вдигни ','Свали ']);
 
@@ -783,7 +783,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   inGroup('e',function(){
     var Z1=2.95,Z2=4.66;
     box(W-0.03,W,0,H,Z1,Z2,M.plaster);
-    for(var i=0;i<5;i++){var z=Z1-0.06-i*0.05;box(W-0.05,W,0,H,z,z+0.03,M.walnutDark);}
+    for(var i=0;i<5;i++){var z=Z1-0.06-i*0.05;box(W-0.05,W,0,H,z,z+0.03,M.kWD);}
     box(W-0.16,W-0.03,1.45,1.49,Z1+0.1,Z2-0.05,M.kTop);box(W-0.15,W-0.14,1.444,1.45,Z1+0.12,Z2-0.07,led,{cast:false,noHit:true});
     cyl(W-0.09,3.3,0.06,1.49,1.72,M.pot,24,0.04);cyl(W-0.09,3.6,0.05,1.49,1.59,M.travertine,20);cyl(W-0.09,4.35,0.07,1.49,1.6,M.white,24,0.09);
     for(var bk=0;bk<5;bk++)box(W-0.14,W-0.04,1.49,1.7-(bk%2)*0.04,3.85+bk*0.035,3.878+bk*0.035,[M.drape,M.fabric2,M.pillow][bk%3]);
