@@ -55,7 +55,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 <div id="stage" aria-label="3D визуализация на хол с кухня"></div>
 <div class="card">
   <h1>Хол с кухня · вариант 5</h1>
-  <p>Като v4, но с 4 идеи за кътa с пейката и масата и двата реда горни шкафове в различни цветове. Смени ги от бутоните „Кът за хранене“ и „Горни шкафове“ долу. 588 × 471 см, таван 270 см.</p>
+  <p>Като v4, но с 5 варианта на кътa с пейката (A–E) и 5 цветови гами на цялата кухня (1–5). Пейката следва дървото и цветовете на кухнята. Смени ги от бутоните долу. 588 × 471 см, таван 270 см.</p>
   <p class="tap">Натисни шкаф, чекмедже, хладилника, фурната, вратата или масичката, за да се отвори.</p>
 </div>
 <div class="hint" id="hint">Влачи за завъртане, скрол или щипване за приближаване</div>
@@ -69,16 +69,19 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     <button type="button" data-view="top" aria-pressed="false">Отгоре</button>
     <button type="button" data-view="walk" aria-pressed="false">Разходка</button>
   </div>
-  <div class="group vgrp" role="group" aria-label="Варианти: кът за хранене и горни шкафове">
+  <div class="group vgrp" role="group" aria-label="Варианти: кът за хранене и цветове на кухнята">
     <span class="glab"><span class="lg">Кът за хранене</span><span class="sh">Кът</span></span>
     <button type="button" data-nook="a" aria-pressed="true" title="Пейка-ракла с рафт (както v4)">A</button>
     <button type="button" data-nook="b" aria-pressed="false" title="Орехови рейки по стената и тавана">B</button>
-    <button type="button" data-nook="c" aria-pressed="false" title="Тапицирани панели и кръгло огледало">C</button>
-    <button type="button" data-nook="d" aria-pressed="false" title="Боазери в зелено с аплици">D</button>
-    <span class="glab gsep"><span class="lg">Горни шкафове</span><span class="sh">Шкаф</span></span>
-    <button type="button" data-upper="1" aria-pressed="true" title="Горе крем, долу орех">1</button>
-    <button type="button" data-upper="2" aria-pressed="false" title="Горе орех, долу маслинено зелено">2</button>
-    <button type="button" data-upper="3" aria-pressed="false" title="Горе светъл дъб, долу графит">3</button>
+    <button type="button" data-nook="c" aria-pressed="false" title="Дървена ламперия, каменен перваз, пейка с чекмеджета">C</button>
+    <button type="button" data-nook="d" aria-pressed="false" title="Шкафчета над пейката като в кухнята">D</button>
+    <button type="button" data-nook="e" aria-pressed="false" title="Мазилка като ТВ стената, рейки и осветена ниша">E</button>
+    <span class="glab gsep"><span class="lg">Кухня</span><span class="sh">Кухня</span></span>
+    <button type="button" data-kitchen="1" aria-pressed="true" title="Орех, крем и травертин">1</button>
+    <button type="button" data-kitchen="2" aria-pressed="false" title="Орех с маслинено зелено">2</button>
+    <button type="button" data-kitchen="3" aria-pressed="false" title="Меден дъб и светъл камък">3</button>
+    <button type="button" data-kitchen="4" aria-pressed="false" title="Светъл дъб и бяло">4</button>
+    <button type="button" data-kitchen="5" aria-pressed="false" title="Светъл дъб и бежово (като дивана)">5</button>
   </div>
   <div class="group" role="group" aria-label="Шкафове">
     <button type="button" id="openAll" aria-pressed="false">Отвори всички</button>
@@ -229,6 +232,11 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   M.white=std({color:'#f3f1ec',roughness:0.35});
   // Two rows of upper cabinets get their own materials so their colours can be switched
   M.upLow=M.walnut.clone();M.upTop=M.walnut.clone();M.upTrim=M.walnutDark.clone();
+  // Kitchen palette materials (switched by the „Кухня“ buttons); sources for the other palettes
+  M.kW=M.walnut.clone();M.kWD=M.walnutDark.clone();M.kG=M.greige.clone();M.kTop=M.travertine.clone();M.kSplash=M.splash.clone();
+  M.honey=std({map:woodTex('#b9844f','#6f4522',9),roughness:0.55});M.honeyD=std({map:woodTex('#93613a','#4f3018',10),roughness:0.5});
+  M.lightOak=std({map:woodTex('#d6bf9b','#9c825e',12),roughness:0.55});M.lightOakD=std({map:woodTex('#bfa47e','#86694a',14),roughness:0.5});
+  M.stoneW=std({map:stoneTex('#ebe6dd','#b9ae9e',19),roughness:0.4});M.splashW=std({map:stoneTex('#e7e1d7','#b3a895',23,[2,1]),roughness:0.35});
   M.slat=std({map:woodTex('#7a5a45','#3a281b',7),roughness:0.6});
   M.velvet=std({color:'#a35f45',roughness:0.95});M.velvetD=std({color:'#8a4c36',roughness:0.95});
   M.sage=std({color:'#6f7f63',roughness:0.9});M.sageD=std({color:'#63725a',roughness:0.85});
@@ -369,7 +377,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   var FX1=1.0,FX2=2.0,FA=1.035,FB=1.965,FM=1.5,FT=1.82;
   var inox=std({color:'#55575a',roughness:0.32,metalness:0.75});
   var frost=std({color:'#e9f1f4',roughness:0.15,transparent:true,opacity:0.6});
-  box(FX1,FX1+0.018,0,H,0,0.62,M.walnut);box(FX2-0.018,FX2,0,H,0,0.62,M.walnut);
+  box(FX1,FX1+0.018,0,H,0,0.62,M.kW);box(FX2-0.018,FX2,0,H,0,0.62,M.kW);
   box(FX1+0.018,FX2-0.018,0,0.03,0,0.6,M.matteBlack);
   box(FX1+0.018,FA,0.03,FT,0,0.6,M.matteBlack);box(FB,FX2-0.018,0.03,FT,0,0.6,M.matteBlack);
   var FF=unit(0,0.62,0);
@@ -382,7 +390,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   box(FM-0.02,FM+0.02,0.08,FT-0.03,-0.6,-0.02,fIn,{parent:FF});
   // freezer (left): frosted drawers + shelves with boxes
   [0.12,0.4,0.68].forEach(function(y){box(FA+0.04,FM-0.03,y,y+0.24,-0.56,-0.06,frost,{parent:FF,cast:false,noHit:true});});
-  [0.12,0.4].forEach(function(y,i){box(FA+0.07,FA+0.22,y+0.01,y+0.14,-0.5,-0.25,i?M.white:std({color:'#a9c3cf',roughness:0.5}),{parent:FF});box(FA+0.25,FM-0.06,y+0.01,y+0.1,-0.45,-0.15,M.travertine,{parent:FF});});
+  [0.12,0.4].forEach(function(y,i){box(FA+0.07,FA+0.22,y+0.01,y+0.14,-0.5,-0.25,i?M.white:std({color:'#a9c3cf',roughness:0.5}),{parent:FF});box(FA+0.25,FM-0.06,y+0.01,y+0.1,-0.45,-0.15,M.kTop,{parent:FF});});
   [0.98,1.26,1.54].forEach(function(y){box(FA+0.03,FM-0.02,y,y+0.008,-0.58,-0.06,glass,{parent:FF,cast:false,noHit:true});});
   box(FA+0.06,FA+0.2,0.988,1.1,-0.5,-0.3,std({color:'#d9e6ec',roughness:0.4}),{parent:FF});box(FA+0.24,FM-0.06,1.268,1.36,-0.5,-0.2,M.white,{parent:FF});
   // fridge (right): glass shelves, crisper drawers, food
@@ -406,47 +414,47 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
       box(a+0.03,b-0.03,0.06,FT-0.03,-0.07,-0.03,fIn,{parent:g,cast:false});
       [0.3,0.7,1.1,1.45].forEach(function(y,i){
         box(a+0.05,b-0.05,y,y+0.07,-0.12,-0.07,std({color:'#e8eeee',roughness:0.1,transparent:true,opacity:0.6}),{parent:g,cast:false,noHit:true});
-        if(!left){for(var j=0;j<(i<2?3:2);j++){var bx=a+0.1+j*0.11;cyl(bx,-0.095,0.03,y+0.01,y+(i<2?0.25:0.12),i===0?M.amber:(i===1?M.white:M.travertine),14,null,g);}}
+        if(!left){for(var j=0;j<(i<2?3:2);j++){var bx=a+0.1+j*0.11;cyl(bx,-0.095,0.03,y+0.01,y+(i<2?0.25:0.12),i===0?M.amber:(i===1?M.white:M.kTop),14,null,g);}}
         else if(i>1){box(a+0.08,b-0.08,y+0.01,y+0.09,-0.115,-0.075,M.white,{parent:g});}
       });
     },function(k){fLight(left?0:1,k);});
   }
   fdoor(true);fdoor(false);
   box(FX1+0.018,FX2-0.018,FT,1.87,0,0.6,M.matteBlack);
-  carcass(FF,FX1+0.018,FX2-0.018,1.87,H,0.6,M.walnut);
-  door(FF,FX1+0.02,FM,1.87,H,true,M.walnut,'левия шкаф над хладилника',1.6);
-  door(FF,FM,FX2-0.02,1.87,H,false,M.walnut,'десния шкаф над хладилника',1.6);
+  carcass(FF,FX1+0.018,FX2-0.018,1.87,H,0.6,M.kW);
+  door(FF,FX1+0.02,FM,1.87,H,true,M.kW,'левия шкаф над хладилника',1.6);
+  door(FF,FM,FX2-0.02,1.87,H,false,M.kW,'десния шкаф над хладилника',1.6);
   jars(scene,1.08,1.92,0.3,1.888,5,0.18);
 
   // Base run along the wall: drawers, dishwasher, sink cabinet, pot drawers, oven
   var FN=unit(0,0.6,0);
   box(2.02,5.55,0,0.1,0,0.55,M.black);box(2.0,5.55,0.015,0.03,0.53,0.545,led,{cast:false,noHit:true});
-  carcass(FN,2.0,2.6,0.1,0.86,0.6,M.greige);
-  drawer(FN,2.0,2.6,0.66,0.86,0.6,M.greige,'чекмеджето с приборите',function(g,a,b,y,z1,z2){
-    for(var i=1;i<5;i++){var x=a+(b-a)*i/5;box(x-0.004,x+0.004,y,y+0.05,z1,z2,M.walnut,{parent:g});}
+  carcass(FN,2.0,2.6,0.1,0.86,0.6,M.kG);
+  drawer(FN,2.0,2.6,0.66,0.86,0.6,M.kG,'чекмеджето с приборите',function(g,a,b,y,z1,z2){
+    for(var i=1;i<5;i++){var x=a+(b-a)*i/5;box(x-0.004,x+0.004,y,y+0.05,z1,z2,M.kW,{parent:g});}
     for(var j=0;j<5;j++){var cx=a+(b-a)*(j+0.5)/5;for(var q=0;q<3;q++){box(cx-0.03+q*0.025,cx-0.022+q*0.025,y,y+0.012,z1+0.08,z2-0.1,M.steel,{parent:g});}}
   });
-  drawer(FN,2.0,2.6,0.38,0.66,0.6,M.greige,'чекмеджето с чиниите',function(g,a,b,y,z1,z2){plates(g,a+0.14,(z1+z2)/2,y,10);plates(g,b-0.14,(z1+z2)/2,y,8,0.1);});
-  drawer(FN,2.0,2.6,0.1,0.38,0.6,M.greige,'чекмеджето с купите',function(g,a,b,y,z1,z2){for(var i=0;i<3;i++)cyl(a+0.1+i*0.18,(z1+z2)/2,0.06,y,y+0.08,M.white,24,0.08,g);});
+  drawer(FN,2.0,2.6,0.38,0.66,0.6,M.kG,'чекмеджето с чиниите',function(g,a,b,y,z1,z2){plates(g,a+0.14,(z1+z2)/2,y,10);plates(g,b-0.14,(z1+z2)/2,y,8,0.1);});
+  drawer(FN,2.0,2.6,0.1,0.38,0.6,M.kG,'чекмеджето с купите',function(g,a,b,y,z1,z2){for(var i=0;i<3;i++)cyl(a+0.1+i*0.18,(z1+z2)/2,0.06,y,y+0.08,M.white,24,0.08,g);});
   // Integrated dishwasher (60 cm)
-  carcass(FN,2.6,3.2,0.1,0.86,0.58,M.greige,M.steelIn);
+  carcass(FN,2.6,3.2,0.1,0.86,0.58,M.kG,M.steelIn);
   box(2.63,3.17,0.3,0.31,-0.54,-0.04,M.steel,{parent:FN});box(2.63,3.17,0.6,0.61,-0.54,-0.04,M.steel,{parent:FN});
   for(var dp=0;dp<9;dp++){var pm=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.008,28),M.white);pm.rotation.z=Math.PI/2;pm.position.set(2.7+dp*0.045,0.42,-0.32);pm.castShadow=true;FN.add(pm);}
   glasses(FN,2.66,3.14,-0.2,0.61,5);glasses(FN,2.66,3.14,-0.42,0.61,5);
-  flapDown(FN,2.6,3.2,0.1,0.86,M.greige,'съдомиялната',1.5);
+  flapDown(FN,2.6,3.2,0.1,0.86,M.kG,'съдомиялната',1.5);
   // Sink cabinet with sorting bins
-  carcass(FN,3.2,3.8,0.1,0.86,0.6,M.greige);
+  carcass(FN,3.2,3.8,0.1,0.86,0.6,M.kG);
   box(3.24,3.48,0.12,0.46,-0.52,-0.12,binA,{parent:FN});box(3.52,3.76,0.12,0.46,-0.52,-0.12,binB,{parent:FN});
   cyl(3.5,-0.45,0.025,0.5,0.84,M.steel,16,null,FN);box(3.46,3.54,0.5,0.55,-0.45,-0.2,M.steel,{parent:FN});
   box(3.24,3.4,0.12,0.3,-0.12,-0.04,std({color:'#5f88a8',roughness:0.4}),{parent:FN});
-  door(FN,3.2,3.5,0.1,0.86,true,M.greige,'лявата врата под мивката');
-  door(FN,3.5,3.8,0.1,0.86,false,M.greige,'дясната врата под мивката');
+  door(FN,3.2,3.5,0.1,0.86,true,M.kG,'лявата врата под мивката');
+  door(FN,3.5,3.8,0.1,0.86,false,M.kG,'дясната врата под мивката');
   // Wide pot drawers
-  carcass(FN,3.8,4.72,0.1,0.86,0.6,M.greige);
-  drawer(FN,3.8,4.72,0.5,0.86,0.6,M.greige,'чекмеджето за тигани',function(g,a,b,y,z1,z2){cyl(a+0.18,(z1+z2)/2,0.13,y,y+0.05,M.matteBlack,32,null,g);cyl(a+0.48,(z1+z2)/2,0.12,y,y+0.05,M.matteBlack,32,null,g);for(var i=0;i<4;i++)box(b-0.2,b-0.04,y,y+0.02,z1+0.05+i*0.11,z1+0.13+i*0.11,M.walnut,{parent:g});});
-  drawer(FN,3.8,4.72,0.1,0.5,0.6,M.greige,'чекмеджето за тенджери',function(g,a,b,y,z1,z2){pot(g,a+0.17,(z1+z2)/2,y,0.13,0.14);pot(g,a+0.47,(z1+z2)/2,y,0.11,0.11);pot(g,b-0.13,(z1+z2)/2,y,0.09,0.16);});
+  carcass(FN,3.8,4.72,0.1,0.86,0.6,M.kG);
+  drawer(FN,3.8,4.72,0.5,0.86,0.6,M.kG,'чекмеджето за тигани',function(g,a,b,y,z1,z2){cyl(a+0.18,(z1+z2)/2,0.13,y,y+0.05,M.matteBlack,32,null,g);cyl(a+0.48,(z1+z2)/2,0.12,y,y+0.05,M.matteBlack,32,null,g);for(var i=0;i<4;i++)box(b-0.2,b-0.04,y,y+0.02,z1+0.05+i*0.11,z1+0.13+i*0.11,M.kW,{parent:g});});
+  drawer(FN,3.8,4.72,0.1,0.5,0.6,M.kG,'чекмеджето за тенджери',function(g,a,b,y,z1,z2){pot(g,a+0.17,(z1+z2)/2,y,0.13,0.14);pot(g,a+0.47,(z1+z2)/2,y,0.11,0.11);pot(g,b-0.13,(z1+z2)/2,y,0.09,0.16);});
   // Oven tower 4.72–5.55
-  carcass(FN,4.72,5.55,0.1,0.86,0.6,M.greige);
+  carcass(FN,4.72,5.55,0.1,0.86,0.6,M.kG);
   carcass(FN,4.76,5.44,0.13,0.74,0.56,M.matteBlack,std({color:'#1b1a19',roughness:0.5}));
   box(4.79,5.41,0.36,0.365,-0.52,-0.04,M.steel,{parent:FN});box(4.8,5.4,0.24,0.26,-0.5,-0.06,M.matteBlack,{parent:FN});
   box(4.76,5.44,0.74,0.84,-0.02,0.02,M.matteBlack,{parent:FN});
@@ -458,11 +466,11 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     box(a+0.06,b-0.06,0.07,h-0.12,-0.0205,0.0005,ovenGlass,{parent:g,cast:false});
     box(a+0.06,b-0.06,h-0.07,h-0.05,0,0.03,M.steel,{parent:g});
   },function(k){ovenLight.intensity=0.8*k;});
-  box(5.44,5.55,0.1,0.86,0.58,0.6,M.greige);
+  box(5.44,5.55,0.1,0.86,0.58,0.6,M.kG);
 
   // Worktop, splashback, sink, cooktop, hood
-  box(2.0,5.55,0.86,0.9,0,0.62,M.travertine);
-  box(2.0,5.55,0.9,1.45,0,0.012,M.splash,{cast:false});
+  box(2.0,5.55,0.86,0.9,0,0.62,M.kTop);
+  box(2.0,5.55,0.9,1.45,0,0.012,M.kSplash,{cast:false});
   box(3.2,3.8,0.895,0.905,0.1,0.5,M.black,{cast:false});
   cyl(3.5,0.07,0.015,0.9,1.25,M.black);box(3.48,3.52,1.22,1.25,0.07,0.3,M.black);box(3.485,3.515,1.15,1.25,0.28,0.3,M.black);
   box(4.78,5.46,0.9,0.906,0.08,0.55,M.black,{cast:false});
@@ -472,13 +480,13 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
   // Appliance garage: lift-up front hides microwave and coffee machine
   var FG=unit(0,0.38,0);
-  carcass(FG,2.0,2.95,0.9,1.43,0.38,M.walnut);
+  carcass(FG,2.0,2.95,0.9,1.43,0.38,M.kW);
   box(2.03,2.92,1.395,1.405,-0.12,-0.1,led,{parent:FG,cast:false,noHit:true});
   var appDark=std({color:'#0b0b0c',roughness:0.15});
   box(2.05,2.55,0.9,1.18,0.04,0.34,M.black);box(2.07,2.41,0.93,1.15,0.34,0.343,appDark,{cast:false});box(2.44,2.53,0.95,1.13,0.34,0.345,M.steel,{cast:false});
   box(2.62,2.9,0.9,1.26,0.05,0.33,M.matteBlack);box(2.68,2.84,1.0,1.02,0.33,0.35,M.steel,{cast:false});cyl(2.76,0.28,0.035,0.9,0.98,M.white,16);
   var garage=new THREE.Group();garage.position.z=0.02;FG.add(garage);
-  box(2.002,2.948,0.902,1.428,-0.02,0,M.walnut,{parent:garage});
+  box(2.002,2.948,0.902,1.428,-0.02,0,M.kW,{parent:garage});
   box(2.04,2.91,0.906,0.914,0,0.003,M.matteBlack,{parent:garage,cast:false});
   makeInter(garage,'шкафа за уредите',function(o,k){o.position.y=0.5*k;o.position.z=0.02-0.07*k;});
   var garageLight=pl(2.47,1.3,0.25,'#ffd2a0',0.35,1.2);
@@ -505,25 +513,25 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   [3.2,4.1].forEach(function(x){pl(x,1.38,0.28,'#ffd2a0',0.55,1.8);});
 
   // Counter appliances on the right run
-  cyl(5.6,0.92,0.13,0.9,1.12,M.greige,40,0.12);var rc=new THREE.Mesh(new THREE.SphereGeometry(0.11,24,12,0,Math.PI*2,0,Math.PI/2),M.greige);rc.position.set(5.6,1.12,0.92);scene.add(rc);
+  cyl(5.6,0.92,0.13,0.9,1.12,M.kG,40,0.12);var rc=new THREE.Mesh(new THREE.SphereGeometry(0.11,24,12,0,Math.PI*2,0,Math.PI/2),M.kG);rc.position.set(5.6,1.12,0.92);scene.add(rc);
   cyl(5.6,1.3,0.09,0.9,1.0,M.steel,32);cyl(5.6,1.3,0.05,1.0,1.06,M.black,32,0.07);
   box(5.66,5.74,1.0,1.32,1.27,1.33,M.black);box(5.5,5.72,1.28,1.32,1.26,1.34,M.black);
   box(5.55,5.78,0.9,1.32,1.76,1.96,M.black);cyl(5.62,1.9,0.045,0.94,1.24,glass,24);
-  cyl(5.62,2.22,0.075,0.9,1.17,glass,32);cyl(5.62,2.22,0.07,1.17,1.2,M.greige,32);
+  cyl(5.62,2.22,0.075,0.9,1.17,glass,32);cyl(5.62,2.22,0.07,1.17,1.2,M.kG,32);
 
   // Right run: tall bottle pull-out + spice and container drawers
   var FR=unit(5.28,0,-Math.PI/2);
   box(5.33,W,0,0.1,0.62,1.58,M.black);box(5.34,5.355,0.015,0.03,0.62,1.58,led,{cast:false,noHit:true});
-  carcass(FR,0.62,1.58,0.1,0.86,0.6,M.greige);
+  carcass(FR,0.62,1.58,0.1,0.86,0.6,M.kG);
   box(0.91,0.93,0.118,0.842,-0.58,0,M.inside,{parent:FR});
-  drawer(FR,0.62,0.92,0.1,0.86,0.58,M.greige,'изтеглящия се шкаф за бутилки',function(g,a,b,y,z1,z2){
+  drawer(FR,0.62,0.92,0.1,0.86,0.58,M.kG,'изтеглящия се шкаф за бутилки',function(g,a,b,y,z1,z2){
     box(a,b,y+0.33,y+0.342,z1,z2,M.inside,{parent:g});box(a,a+0.01,y,y+0.62,z1,z2,M.inside,{parent:g});box(b-0.01,b,y,y+0.62,z1,z2,M.inside,{parent:g});
     for(var i=0;i<4;i++){var z=z1+0.05+i*0.12;cyl((a+b)/2,z,0.035,y,y+0.26,[M.amber,M.bottle,glass,M.leaf][i],16,0.02,g);cyl((a+b)/2,z,0.03,y+0.342,y+0.46,i%2?M.travertine:M.pot,16,null,g);}
   },0.85);
-  drawer(FR,0.92,1.58,0.5,0.86,0.6,M.greige,'чекмеджето с подправките',function(g,a,b,y,z1,z2){for(var r=0;r<3;r++)jars(g,a,b,z1+0.1+r*0.15,y,6,0.08);});
-  drawer(FR,0.92,1.58,0.1,0.5,0.6,M.greige,'чекмеджето за кутии',function(g,a,b,y,z1,z2){box(a+0.02,a+0.28,y,y+0.14,z1+0.05,z1+0.3,M.white,{parent:g});box(a+0.32,b-0.02,y,y+0.18,z1+0.05,z1+0.3,glass,{parent:g});box(a+0.02,b-0.02,y,y+0.1,z1+0.34,z2-0.02,M.travertine,{parent:g});});
-  box(5.26,W,0.86,0.9,0.52,1.58,M.travertine);
-  box(W-0.012,W,0.9,1.45,0.62,2.42,M.splash,{cast:false});
+  drawer(FR,0.92,1.58,0.5,0.86,0.6,M.kG,'чекмеджето с подправките',function(g,a,b,y,z1,z2){for(var r=0;r<3;r++)jars(g,a,b,z1+0.1+r*0.15,y,6,0.08);});
+  drawer(FR,0.92,1.58,0.1,0.5,0.6,M.kG,'чекмеджето за кутии',function(g,a,b,y,z1,z2){box(a+0.02,a+0.28,y,y+0.14,z1+0.05,z1+0.3,M.white,{parent:g});box(a+0.32,b-0.02,y,y+0.18,z1+0.05,z1+0.3,glass,{parent:g});box(a+0.02,b-0.02,y,y+0.1,z1+0.34,z2-0.02,M.kTop,{parent:g});});
+  box(5.26,W,0.86,0.9,0.52,1.58,M.kTop);
+  box(W-0.012,W,0.9,1.45,0.62,2.42,M.kSplash,{cast:false});
   // Corner upper cabinet: same two rows (small hinged below, bigger deeper on top)
   var FUR=unit(W-LD,0,-Math.PI/2),FURT=unit(W-TD,0,-Math.PI/2);
   carcass(FUR,0.62,1.55,1.45,UY,LD,M.upLow);shelf(FUR,0.62,1.55,1.70,LD);
@@ -532,24 +540,24 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   jars(FUR,0.68,1.5,-0.15,1.468,6,0.18);glasses(FUR,0.68,1.5,-0.15,1.716,5);jars(FURT,0.68,1.5,-0.2,1.968,5,0.22);
   door(FUR,0.62,1.55,1.45,UY,true,M.upLow,'ъгловия горен шкаф',1.6);
   flapUp(FURT,0.62,1.55,UY,H,M.upTop,'големия ъглов горен шкаф');
-  [1.62,1.98,2.34].forEach(function(y){box(5.62,W,y,y+0.035,1.6,2.42,M.walnut);box(5.64,5.66,y-0.008,y,1.6,2.42,led,{cast:false,noHit:true});});
+  [1.62,1.98,2.34].forEach(function(y){box(5.62,W,y,y+0.035,1.6,2.42,M.kW);box(5.64,5.66,y-0.008,y,1.6,2.42,led,{cast:false,noHit:true});});
   pl(5.6,1.38,1.1,'#ffd2a0',0.45,1.5);pl(5.75,2.25,2.0,'#ffd2a0',0.3,1.2);
-  cyl(5.75,1.8,0.05,1.655,1.775,M.pot,20);cyl(5.75,2.2,0.05,1.655,1.735,M.pot,20);cyl(5.75,2.02,0.07,2.015,2.09,M.travertine,24,0.08);
+  cyl(5.75,1.8,0.05,1.655,1.775,M.pot,20);cyl(5.75,2.2,0.05,1.655,1.735,M.pot,20);cyl(5.75,2.02,0.07,2.015,2.09,M.kTop,24,0.08);
 
   // Peninsula: drawers toward the kitchen, cabinet toward the dining table
   box(4.34,W,0,0.06,1.64,2.36,M.black);
-  box(5.28,W,0.06,0.86,1.62,2.04,M.walnut);box(4.32,W,0.06,0.86,2.04,2.06,M.walnut);
+  box(5.28,W,0.06,0.86,1.62,2.04,M.kW);box(4.32,W,0.06,0.86,2.04,2.06,M.kW);
   var FPN=unit(0,1.62,Math.PI);
-  carcass(FPN,-5.28,-4.32,0.06,0.86,0.42,M.walnut);
-  drawer(FPN,-5.28,-4.32,0.47,0.86,0.42,M.walnut,'горното чекмедже на острова',function(g,a,b,y,z1,z2){for(var i=0;i<4;i++)box(a+0.03+i*0.21,a+0.2+i*0.21,y,y+0.03,z1+0.03,z2-0.03,[M.drape,M.fabric,M.chairFab,M.throwM][i],{parent:g});});
-  drawer(FPN,-5.28,-4.32,0.06,0.47,0.42,M.walnut,'долното чекмедже на острова',function(g,a,b,y,z1,z2){for(var i=0;i<3;i++)box(a+0.05,b-0.05,y+i*0.03,y+i*0.03+0.02,z1+0.04,z2-0.04,i%2?M.walnutDark:M.travertine,{parent:g});});
+  carcass(FPN,-5.28,-4.32,0.06,0.86,0.42,M.kW);
+  drawer(FPN,-5.28,-4.32,0.47,0.86,0.42,M.kW,'горното чекмедже на острова',function(g,a,b,y,z1,z2){for(var i=0;i<4;i++)box(a+0.03+i*0.21,a+0.2+i*0.21,y,y+0.03,z1+0.03,z2-0.03,[M.drape,M.fabric,M.chairFab,M.throwM][i],{parent:g});});
+  drawer(FPN,-5.28,-4.32,0.06,0.47,0.42,M.kW,'долното чекмедже на острова',function(g,a,b,y,z1,z2){for(var i=0;i<3;i++)box(a+0.05,b-0.05,y+i*0.03,y+i*0.03+0.02,z1+0.04,z2-0.04,i%2?M.walnutDark:M.kTop,{parent:g});});
   var FPS=unit(0,2.38,0);
-  carcass(FPS,4.32,W,0.06,0.86,0.32,M.walnut);shelf(FPS,4.32,W,0.46,0.32);
+  carcass(FPS,4.32,W,0.06,0.86,0.32,M.kW);shelf(FPS,4.32,W,0.46,0.32);
   for(var wb2=0;wb2<6;wb2++){var wbm=new THREE.Mesh(new THREE.CylinderGeometry(0.037,0.037,0.28,16),M.bottle);wbm.rotation.x=Math.PI/2;wbm.position.set(4.45+wb2*0.09,0.12,-0.16);FPS.add(wbm);}
   glasses(FPS,5.15,5.8,-0.15,0.078,5);plates(FPS,4.6,-0.16,0.476,8,0.12);jars(FPS,5.1,5.8,-0.16,0.476,4,0.18);
-  door(FPS,4.32,5.1,0.06,0.86,true,M.walnut,'лявата врата към трапезарията');
-  door(FPS,5.1,W,0.06,0.86,false,M.walnut,'дясната врата към трапезарията',1.45);
-  box(4.26,W,0.86,0.92,1.58,2.42,M.travertine);box(4.26,4.32,0,0.86,1.58,2.42,M.travertine);
+  door(FPS,4.32,5.1,0.06,0.86,true,M.kW,'лявата врата към трапезарията');
+  door(FPS,5.1,W,0.06,0.86,false,M.kW,'дясната врата към трапезарията',1.45);
+  box(4.26,W,0.86,0.92,1.58,2.42,M.kTop);box(4.26,4.32,0,0.86,1.58,2.42,M.kTop);
 
   // Decor + pampas on the peninsula
   box(4.25,4.55,0.9,1.28,0.02,0.045,M.walnut);box(4.32,4.52,0.9,1.12,0.05,0.075,M.walnutDark);
@@ -581,21 +589,21 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   inGroup('a',function(){
   // Dining nook: upholstered bench along the right wall + table 140 × 84 + 3 chairs on the room side
   box(BX,W,0,0.06,BZ1+0.03,BZ2-0.03,M.matteBlack);box(BX+0.01,BX+0.02,0.015,0.03,BZ1+0.04,BZ2-0.04,led,{cast:false,noHit:true});
-  box(BX,BX+0.02,0.06,0.4,BZ1,BZ2,M.walnut);box(BX+0.02,W,0.06,0.4,BZ1,BZ1+0.02,M.walnut);box(BX+0.02,W,0.06,0.4,BZ2-0.02,BZ2,M.walnut);
+  box(BX,BX+0.02,0.06,0.4,BZ1,BZ2,M.kW);box(BX+0.02,W,0.06,0.4,BZ1,BZ1+0.02,M.kW);box(BX+0.02,W,0.06,0.4,BZ2-0.02,BZ2,M.kW);
   box(BX+0.02,W,0.06,0.08,BZ1,BZ2,M.inside);box(BX+0.02,W,0.06,0.4,BM-0.01,BM+0.01,M.inside);
   box(BX+0.06,BX+0.4,0.08,0.2,BZ1+0.06,BM-0.06,M.throwM);box(BX+0.08,BX+0.38,0.08,0.16,BM+0.06,BZ2-0.08,M.fabric2);
   [[BZ1+0.02,BM-0.01],[BM+0.01,BZ2-0.02]].forEach(function(s,i){
     var g=new THREE.Group();g.position.set(5.8,0.4,0);scene.add(g);
-    box(BX-5.8+0.002,0,0,0.025,s[0],s[1],M.walnut,{parent:g});
+    box(BX-5.8+0.002,0,0,0.025,s[0],s[1],M.kW,{parent:g});
     box(BX-5.8+0.01,-0.01,0.025,0.11,s[0]+0.01,s[1]-0.01,M.fabric,{parent:g});
     makeInter(g,(i?'дясната':'лявата')+' седалка на пейката (ракла)',function(o,k){o.rotation.z=-1.25*k;},0,['Вдигни ','Свали ']);
   });
-  box(5.8,W,0.4,0.98,BZ1,BZ2,M.walnut);
+  box(5.8,W,0.4,0.98,BZ1,BZ2,M.kW);
   [[BZ1+0.03,BM-0.01],[BM+0.01,BZ2-0.03]].forEach(function(s){
     var m=box(-0.05,0.05,-0.28,0.28,-(s[1]-s[0])/2,(s[1]-s[0])/2,M.fabric2);m.position.set(5.74,0.82,(s[0]+s[1])/2);m.rotation.z=-0.12;
   });
   box(5.62,5.72,0.56,0.8,3.45,3.9,M.pillow).rotation.z=-0.2;box(5.62,5.72,0.56,0.76,4.15,4.45,M.throwM).rotation.z=-0.25;
-  box(5.66,W,1.5,1.53,BZ1+0.05,BZ2-0.05,M.walnut);box(5.68,5.7,1.492,1.5,BZ1+0.08,BZ2-0.08,led,{cast:false,noHit:true});
+  box(5.66,W,1.5,1.53,BZ1+0.05,BZ2-0.05,M.kW);box(5.68,5.7,1.492,1.5,BZ1+0.08,BZ2-0.08,led,{cast:false,noHit:true});
   cyl(5.77,3.4,0.06,1.53,1.76,M.pot,24,0.04);cyl(5.77,3.65,0.05,1.53,1.63,M.travertine,20);
   for(var bk3=0;bk3<6;bk3++)box(5.7,5.84,1.53,1.74-(bk3%2)*0.04,3.95+bk3*0.035,3.978+bk3*0.035,[M.drape,M.fabric2,M.pillow][bk3%3]);
   cyl(5.77,4.38,0.07,1.53,1.63,M.white,24,0.09);
@@ -621,13 +629,13 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   for(var sI=0;sI<9;sI++){var sz=1.47+sI*0.05;box(0,0.05,0,H,sz,sz+0.03,M.walnutDark);}
   var FT=unit(0.42,0,Math.PI/2);
   carcass(FT,-3.88,-2.2,0.28,0.55,0.4,M.walnut);
-  [-3.32,-2.76].forEach(function(x){box(x-0.009,x+0.009,0.298,0.532,-0.38,0,M.walnut,{parent:FT});});
+  [-3.32,-2.76].forEach(function(x){box(x-0.009,x+0.009,0.298,0.532,-0.38,0,M.kW,{parent:FT});});
   box(-3.8,-3.42,0.298,0.36,-0.32,-0.08,M.matteBlack,{parent:FT});box(-3.7,-3.55,0.36,0.365,-0.3,-0.1,std({color:'#3a7bd5',emissive:'#3a7bd5',emissiveIntensity:0.6}),{parent:FT,cast:false});
   for(var bk=0;bk<7;bk++){box(-3.25+bk*0.065,-3.2+bk*0.065,0.298,0.5-(bk%3)*0.03,-0.3,-0.08,[M.drape,M.fabric2,M.pillow,M.walnut][bk%4],{parent:FT});}
   box(-2.7,-2.26,0.298,0.33,-0.34,-0.06,M.chairFab,{parent:FT});box(-2.66,-2.4,0.33,0.36,-0.3,-0.1,M.matteBlack,{parent:FT});
-  flapDown(FT,-3.88,-3.32,0.28,0.55,M.walnut,'шкафа за техника',1.45);
-  flapDown(FT,-3.32,-2.76,0.28,0.55,M.walnut,'шкафа за книги',1.45);
-  flapDown(FT,-2.76,-2.2,0.28,0.55,M.walnut,'шкафа за игри',1.45);
+  flapDown(FT,-3.88,-3.32,0.28,0.55,M.kW,'шкафа за техника',1.45);
+  flapDown(FT,-3.32,-2.76,0.28,0.55,M.kW,'шкафа за книги',1.45);
+  flapDown(FT,-2.76,-2.2,0.28,0.55,M.kW,'шкафа за игри',1.45);
   box(0,0.4,0.265,0.275,2.22,3.86,led,{cast:false,noHit:true});
   pl(0.35,0.18,2.6,'#ffd2a0',0.45,1.3);pl(0.35,0.18,3.5,'#ffd2a0',0.45,1.3);
   pl(0.3,2.5,2.9,'#ffd2a0',0.35,1.6);
@@ -698,12 +706,12 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     box(W-0.006,W,0,H,SZ1-0.03,SZ2+0.03,M.matteBlack,{cast:false});
     box(SX-0.03,W,H-0.006,H,SZ1-0.03,SZ2+0.03,M.matteBlack,{cast:false});
     for(var z=SZ1;z<SZ2;z+=0.07){
-      box(W-0.035,W-0.006,0,H-0.006,z,z+0.036,M.slat);
-      var cs=box(SX,W-0.035,H-0.034,H-0.006,z,z+0.036,M.slat,{cast:false});ceilingObjs.push(cs);
+      box(W-0.035,W-0.006,0,H-0.006,z,z+0.036,M.kW);
+      var cs=box(SX,W-0.035,H-0.034,H-0.006,z,z+0.036,M.kW,{cast:false});ceilingObjs.push(cs);
     }
     var cl=box(SX+0.02,SX+0.03,H-0.04,H-0.034,SZ1,SZ2,led,{cast:false,noHit:true});ceilingObjs.push(cl);
     box(BX+0.1,W-0.035,0,0.36,BZ1+0.06,BZ2-0.06,M.matteBlack);
-    box(BX,W-0.035,0.36,0.42,BZ1,BZ2,M.slat);
+    box(BX,W-0.035,0.36,0.42,BZ1,BZ2,M.kW);
     box(BX+0.03,BX+0.05,0.355,0.36,BZ1+0.05,BZ2-0.05,led,{cast:false,noHit:true});
     box(BX+0.01,W-0.045,0.42,0.5,BZ1+0.02,BZ2-0.02,M.fabric2);
     box(W-0.07,W-0.04,1.12,1.15,BZ1+0.04,BZ2-0.04,M.black);
@@ -719,62 +727,78 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     pl(5.7,0.25,BM,'#ffd2a0',0.35,1.4);pl(5.5,2.5,3.6,'#ffd2a0',0.3,2);
   });
 
-  // C: channel-upholstered terracotta panels behind the bench, walnut ledge, round brass mirror, paper lantern
+  // C: wood wainscot in the kitchen wood up to 1.05 m with a stone ledge like the worktop, bench in the kitchen base colour, two framed prints
   inGroup('c',function(){
-    var PZ1=2.95,PZ2=4.66,PY1=0.46,PY2=1.3,n=Math.round((PZ2-PZ1)/0.12),w=(PZ2-PZ1)/n;
-    box(W-0.03,W,PY1,PY2,PZ1,PZ2,M.velvetD,{cast:false});
-    for(var i=0;i<n;i++){
-      var ch=new THREE.Mesh(new THREE.CylinderGeometry(w/2-0.004,w/2-0.004,PY2-PY1-0.02,20),M.velvet);
-      ch.scale.set(0.55,1,1);ch.position.set(W-0.03,(PY1+PY2)/2,PZ1+(i+0.5)*w);ch.castShadow=true;ch.receiveShadow=true;scene.add(ch);
-    }
-    box(W-0.1,W,PY2,PY2+0.035,PZ1-0.02,PZ2,M.walnut);
-    cyl(W-0.05,3.15,0.05,PY2+0.035,PY2+0.25,M.travertine,20,0.03);
-    for(var bk=0;bk<5;bk++)box(W-0.09,W-0.02,PY2+0.035,PY2+0.25-(bk%2)*0.03,4.25+bk*0.035,4.278+bk*0.035,[M.drape,M.fabric2,M.pillow][bk%3]);
-    box(BX+0.05,W-0.03,0,0.08,BZ1+0.03,BZ2-0.03,M.matteBlack);
-    box(BX,W-0.03,0.08,0.38,BZ1,BZ2,M.velvetD);
-    box(BX-0.01,W-0.03,0.38,0.47,BZ1-0.01,BZ2+0.01,M.velvet);
-    var mc=new THREE.Group();mc.position.set(W-0.02,1.88,3.9);scene.add(mc);
-    var disc=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.012,64),M.mirror);disc.rotation.z=Math.PI/2;mc.add(disc);
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.43,0.022,12,72),M.brass);ring.rotation.y=Math.PI/2;ring.castShadow=true;mc.add(ring);
-    cyl(4.97,3.9,0.003,1.75,H,M.black,6);
-    var lan=new THREE.Mesh(new THREE.SphereGeometry(0.23,40,24),M.paper);lan.scale.set(1,0.8,1);lan.position.set(4.9,1.55,3.9);scene.add(lan);
-    pl(4.85,1.5,3.9,'#ffcf96',1.1,5);
-    cyl(W-0.25,2.6,0.16,0,0.42,M.pot,32,0.13);olive(W-0.25,2.6,1.7);
-    pl(5.6,1.45,3.9,'#ffd2a0',0.3,1.4);
+    var Z1=2.45,Z2=4.66,WY=1.05;
+    box(W-0.025,W,0,WY,Z1,Z2,M.kW);
+    for(var z=Z1+0.15;z<Z2-0.05;z+=0.15)box(W-0.027,W-0.024,0.02,WY-0.02,z,z+0.006,M.matteBlack,{cast:false});
+    box(W-0.13,W,WY,WY+0.03,Z1,Z2,M.kTop);
+    cyl(W-0.07,2.7,0.05,WY+0.03,WY+0.27,M.pot,20,0.035);for(var bk=0;bk<4;bk++)box(W-0.11,W-0.03,WY+0.03,WY+0.24-(bk%2)*0.03,4.38+bk*0.035,4.408+bk*0.035,[M.drape,M.fabric2,M.pillow][bk%3]);
+    var FB=unit(BX,0,-Math.PI/2);
+    box(BX+0.05,W-0.025,0,0.06,BZ1,BZ2,M.matteBlack);
+    carcass(FB,BZ1,BZ2,0.06,0.42,W-0.025-BX,M.kG);
+    drawer(FB,BZ1+0.018,BM,0.08,0.4,0.42,M.kG,'лявото чекмедже на пейката',function(g,a,b,y,z1,z2){for(var i=0;i<3;i++)box(a+0.03,b-0.03,y+i*0.04,y+i*0.04+0.035,z1+0.04,z2-0.04,[M.drape,M.fabric,M.throwM][i],{parent:g});},0.25);
+    drawer(FB,BM,BZ2-0.018,0.08,0.4,0.42,M.kG,'дясното чекмедже на пейката',null,0.25);
+    box(BX-0.02,W-0.025,0.42,0.46,BZ1,BZ2,M.kW);
+    box(BX,W-0.04,0.46,0.53,BZ1+0.02,BZ2-0.02,M.fabric2);
+    [[BZ1+0.05,BM-0.02],[BM+0.02,BZ2-0.05]].forEach(function(s,i){
+      var c=box(-0.05,0.05,-0.2,0.2,-(s[1]-s[0])/2,(s[1]-s[0])/2,i?M.fabric:M.pillow);c.position.set(W-0.1,0.76,(s[0]+s[1])/2);c.rotation.z=-0.1;
+    });
+    [[3.25,3.85,M.plaster],[3.95,4.55,M.travertine]].forEach(function(p){
+      box(W-0.035,W,1.35,2.15,p[0],p[1],M.black);box(W-0.04,W-0.034,1.42,2.08,p[0]+0.07,p[1]-0.07,M.white,{cast:false});box(W-0.042,W-0.039,1.5,2.0,p[0]+0.15,p[1]-0.15,p[2],{cast:false});
+    });
+    box(W-0.12,W-0.02,2.24,2.27,3.3,4.5,M.matteBlack);pl(5.65,2.15,3.9,'#ffd2a0',0.35,1.4);
+    globe(4.97,3.55,1.7);globe(4.97,4.25,1.7);
   });
 
-  // D: sage-green boiserie on the dining wall, built-in bench with drawers, brass wall sconces
+  // D: the kitchen continues over the bench: wall cabinets in the upper-row colours with LED below, bench in the base colour, upholstered back
   inGroup('d',function(){
-    var Z1=2.42,Z2=D;
-    box(W-0.008,W,0,H,Z1,Z2,M.sage,{cast:false});
-    box(W-0.03,W-0.008,0,0.1,Z1,Z2,M.sageD);
-    box(W-0.035,W-0.008,0.93,0.97,Z1,Z2,M.sageD);
-    box(W-0.03,W-0.008,H-0.08,H-0.04,Z1,Z2,M.sageD);
-    function frame(y1,y2,z1,z2){var t=0.03;
-      box(W-0.024,W-0.008,y1,y1+t,z1,z2,M.sageD);box(W-0.024,W-0.008,y2-t,y2,z1,z2,M.sageD);
-      box(W-0.024,W-0.008,y1,y2,z1,z1+t,M.sageD);box(W-0.024,W-0.008,y1,y2,z2-t,z2,M.sageD);}
-    frame(1.12,2.48,2.58,3.42);frame(1.12,2.48,3.56,4.55);frame(0.2,0.8,2.58,3.12);
+    var Z1=3.05,Z2=4.66;
     var FB=unit(BX,0,-Math.PI/2);
     box(BX+0.05,W,0,0.06,BZ1,BZ2,M.matteBlack);
-    carcass(FB,BZ1,BZ2,0.06,0.42,W-BX,M.sage);
-    drawer(FB,BZ1+0.018,BM,0.08,0.4,0.42,M.sage,'лявото чекмедже на пейката',function(g,a,b,y,z1,z2){for(var i=0;i<3;i++)box(a+0.03,b-0.03,y+i*0.04,y+i*0.04+0.035,z1+0.04,z2-0.04,[M.drape,M.fabric,M.throwM][i],{parent:g});},0.25);
-    drawer(FB,BM,BZ2-0.018,0.08,0.4,0.42,M.sage,'дясното чекмедже на пейката',function(g,a,b,y,z1,z2){for(var i=0;i<4;i++)box(a+0.03+i*0.15,a+0.15+i*0.15,y,y+0.22,z1+0.05,z1+0.08,[M.pillow,M.fabric2,M.drape,M.chairFab][i],{parent:g});},0.25);
-    box(BX-0.02,W-0.01,0.42,0.46,BZ1,BZ2,M.walnut);
-    box(BX,W-0.03,0.46,0.53,BZ1+0.02,BZ2-0.02,M.fabric);
-    [[BZ1+0.05,BM-0.02],[BM+0.02,BZ2-0.05]].forEach(function(s,i){
-      var c=box(-0.05,0.05,-0.21,0.21,-(s[1]-s[0])/2,(s[1]-s[0])/2,i?M.throwM:M.pillow);c.position.set(W-0.1,0.78,(s[0]+s[1])/2);c.rotation.z=-0.1;
-    });
-    [3.45,4.33].forEach(function(z){
-      var bp=cyl(W-0.01,z,0.05,1.62,1.64,M.brass,24);bp.rotation.z=Math.PI/2;bp.position.set(W-0.02,1.63,z);
-      box(W-0.24,W-0.02,1.62,1.64,z-0.008,z+0.008,M.brass);
-      cyl(W-0.24,z,0.008,1.64,1.68,M.brass,12);
-      var gl=new THREE.Mesh(new THREE.SphereGeometry(0.075,24,16),globeGlass);gl.position.set(W-0.24,1.74,z);scene.add(gl);
-      var bl=new THREE.Mesh(new THREE.SphereGeometry(0.025,12,8),led);bl.position.set(W-0.24,1.74,z);scene.add(bl);
-      pl(W-0.24,1.74,z,'#ffcf96',0.5,2.2);
-    });
+    carcass(FB,BZ1,BZ2,0.06,0.42,W-BX,M.kG);
+    drawer(FB,BZ1+0.018,BM,0.08,0.4,0.42,M.kG,'лявото чекмедже на пейката',null,0.25);
+    drawer(FB,BM,BZ2-0.018,0.08,0.4,0.42,M.kG,'дясното чекмедже на пейката',null,0.25);
+    box(BX-0.02,W,0.42,0.46,BZ1,BZ2,M.kW);
+    box(BX,W-0.02,0.46,0.53,BZ1+0.02,BZ2-0.02,M.fabric);
+    box(W-0.06,W,0.55,1.0,BZ1+0.02,BZ2-0.02,M.fabric2);
+    for(var i=1;i<4;i++)box(W-0.062,W-0.058,0.56,0.99,BZ1+i*(BZ2-BZ1)/4-0.004,BZ1+i*(BZ2-BZ1)/4+0.004,M.fabric,{cast:false});
+    // two rows like the kitchen: smaller 30 cm row in the lower-row colour, bigger 42 cm row on top in the top-row colour
+    var LD2=0.30,TD2=0.42,Y1=1.45,Y2=1.95,n=3,w=(Z2-Z1)/n;
+    var FL=unit(W-LD2,0,-Math.PI/2),FT3=unit(W-TD2,0,-Math.PI/2);
+    for(var k=0;k<n;k++){var a=Z1+k*w,b=a+w;
+      carcass(FL,a,b,Y1,Y2,LD2,M.upLow);shelf(FL,a,b,1.7,LD2);glasses(FL,a+0.05,b-0.05,-0.15,Y1+0.018,4);
+      door(FL,a,b,Y1,Y2,k%2===0,M.upLow,'шкафчето над пейката');
+      carcass(FT3,a,b,Y2,H,TD2,M.upTop);jars(FT3,a+0.05,b-0.05,-0.2,Y2+0.018,4,0.2);
+      box(a+0.004,b-0.004,Y2-0.012,Y2,-0.004,0.022,M.upTrim,{parent:FT3,cast:false});
+      flapUp(FT3,a,b,Y2,H,M.upTop,'горния шкаф над пейката');}
+    box(W-TD2+0.02,W-LD2-0.01,Y2-0.016,Y2-0.012,Z1+0.02,Z2-0.02,led,{cast:false,noHit:true});
+    box(W-LD2+0.02,W-0.02,Y1-0.012,Y1-0.006,Z1+0.02,Z2-0.02,led,{cast:false,noHit:true});
+    pl(5.65,1.4,3.5,'#ffd2a0',0.4,1.5);pl(5.65,1.4,4.3,'#ffd2a0',0.4,1.5);
     cyl(W-0.25,2.6,0.16,0,0.42,M.pot,32,0.13);tallLeaves(W-0.25,2.6,12,1.5);
     globe(4.97,3.55,1.7);globe(4.97,4.25,1.7);
   });
+
+  // E: plaster wall like the TV wall, framed by dark walnut slats, lit stone niche shelf, floating bench in the kitchen wood
+  inGroup('e',function(){
+    var Z1=2.95,Z2=4.66;
+    box(W-0.03,W,0,H,Z1,Z2,M.plaster);
+    for(var i=0;i<5;i++){var z=Z1-0.06-i*0.05;box(W-0.05,W,0,H,z,z+0.03,M.walnutDark);}
+    box(W-0.16,W-0.03,1.45,1.49,Z1+0.1,Z2-0.05,M.kTop);box(W-0.15,W-0.14,1.444,1.45,Z1+0.12,Z2-0.07,led,{cast:false,noHit:true});
+    cyl(W-0.09,3.3,0.06,1.49,1.72,M.pot,24,0.04);cyl(W-0.09,3.6,0.05,1.49,1.59,M.travertine,20);cyl(W-0.09,4.35,0.07,1.49,1.6,M.white,24,0.09);
+    for(var bk=0;bk<5;bk++)box(W-0.14,W-0.04,1.49,1.7-(bk%2)*0.04,3.85+bk*0.035,3.878+bk*0.035,[M.drape,M.fabric2,M.pillow][bk%3]);
+    box(BX+0.1,W-0.03,0,0.36,BZ1+0.06,BZ2-0.06,M.matteBlack);
+    box(BX,W-0.03,0.36,0.42,BZ1,BZ2,M.kW);
+    box(BX+0.03,BX+0.05,0.355,0.36,BZ1+0.05,BZ2-0.05,led,{cast:false,noHit:true});
+    box(BX+0.01,W-0.04,0.42,0.5,BZ1+0.02,BZ2-0.02,M.fabric);
+    [[BZ1+0.04,BZ1+0.47,M.pillow],[BZ1+0.47,BZ1+0.9,M.fabric2],[BZ1+0.9,BZ2-0.04,M.throwM]].forEach(function(s){
+      var c=box(-0.05,0.05,-0.2,0.2,-(s[1]-s[0])/2+0.01,(s[1]-s[0])/2-0.01,s[2]);c.position.set(W-0.11,0.72,(s[0]+s[1])/2);c.rotation.z=-0.12;
+    });
+    pl(5.7,1.6,3.8,'#ffd2a0',0.4,1.6);pl(5.7,0.25,BM,'#ffd2a0',0.3,1.4);
+    cyl(W-0.25,2.6,0.16,0,0.42,M.pot,32,0.13);olive(W-0.25,2.6,1.7);
+    globe(4.97,3.55,1.7);globe(4.97,4.25,1.7);
+  });
+
   [[1.05,2.1],[1.05,2.95],[1.05,3.9],[2.2,2.8],[3.1,0.9]].forEach(function(q){
     var sp=cyl(q[0],q[1],0.035,H-0.12,H-0.025,M.black,16);ceilingObjs.push(sp);
     var l=new THREE.SpotLight('#ffe0bd',0,5,0.45,0.6,2);l.position.set(q[0],H-0.13,q[1]);l.target.position.set(q[0],0,q[1]);
@@ -909,32 +933,36 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     allBtn.setAttribute('aria-pressed',open?'true':'false');allBtn.textContent=open?'Затвори всички':'Отвори всички';
     inter.forEach(function(o){if(o!==entryG&&o!==topG)o.userData.inter.target=open?1:0;});
   });
-  var NOOK_NAMES={a:'A · Пейка-ракла с рафт и LED (както v4)',b:'B · Орехови рейки по стената и тавана, висяща пейка, линейна лампа',c:'C · Тапицирани панели в теракота, кръгло огледало, хартиена лампа',d:'D · Боазери в маслинено зелено, пейка с чекмеджета, месингови аплици'};
-  var UPPER={
-    '1':{name:'Горе крем мат, долу орех',top:{color:'#ebe3d6',map:null,rough:0.6},low:'walnut',trim:'#d6cbbb'},
-    '2':{name:'Горе орех, долу маслинено зелено',top:'walnut',low:{color:'#7f8a6f',map:null,rough:0.7},trim:null},
-    '3':{name:'Горе светъл дъб, долу графит мат',top:'oak',low:{color:'#34312e',map:null,rough:0.7},trim:'#a88a68'}
+  var NOOK_NAMES={a:'A · Пейка-ракла с рафт (както v4)',b:'B · Дървени рейки по стената и тавана, висяща пейка, линейна лампа',c:'C · Дървена ламперия с каменен перваз, пейка с чекмеджета, 2 картини',d:'D · Шкафчета над пейката като в кухнята, тапицирана облегалка',e:'E · Мазилка като ТВ стената, тъмни рейки, осветена ниша'};
+  // Whole-kitchen palettes: wood (tall units, peninsula, bench), dark wood, base fronts, worktop, splash, upper rows
+  var KITCHEN={
+    '1':{name:'Орех + крем + травертин',kW:'walnut',kWD:'walnutDark',kG:'greige',kTop:'travertine',kSplash:'splash',top:{color:'#ebe3d6'},low:'walnut',trim:'#d6cbbb'},
+    '2':{name:'Орех + маслинено зелено',kW:'walnut',kWD:'walnutDark',kG:'greige',kTop:'travertine',kSplash:'splash',top:'walnut',low:{color:'#7f8a6f'},trim:'walnutDark'},
+    '3':{name:'Меден дъб + крем + светъл камък',kW:'honey',kWD:'honeyD',kG:{color:'#e9e0cf'},kTop:'stoneW',kSplash:'splashW',top:{color:'#efe8dc'},low:'honey',trim:'#dacdb9'},
+    '4':{name:'Светъл дъб + бяло',kW:'lightOak',kWD:'lightOakD',kG:{color:'#eeebe5'},kTop:'stoneW',kSplash:'splashW',top:{color:'#e7e2d9'},low:'lightOak',trim:'#d9d2c6'},
+    '5':{name:'Светъл дъб + бежово като дивана',kW:'lightOak',kWD:'lightOakD',kG:{color:'#cec6b9'},kTop:'travertine',kSplash:'splash',top:'lightOak',low:{color:'#d3c8b8'},trim:'lightOakD'}
   };
   function paint(mat,spec){
     if(typeof spec==='string'){var src=M[spec];mat.map=src.map;mat.color.copy(src.color);mat.roughness=src.roughness;}
-    else{mat.map=spec.map;mat.color.set(spec.color);mat.roughness=spec.rough;}
+    else{mat.map=null;mat.color.set(spec.color);mat.roughness=spec.rough||0.6;}
     mat.needsUpdate=true;
   }
-  var cur={nook:'a',upper:'1'};
-  function showName(){document.getElementById('vname').textContent='Кът: '+NOOK_NAMES[cur.nook]+' · Шкафове: '+UPPER[cur.upper].name;}
+  var cur={nook:'a',kitchen:'1'};
+  function showName(){document.getElementById('vname').textContent='Кът: '+NOOK_NAMES[cur.nook]+' · Кухня: '+KITCHEN[cur.kitchen].name;}
   function setNook(k){cur.nook=k;Object.keys(nooks).forEach(function(n){nooks[n].visible=n===k;});showName();saveUrl();}
-  function setUpper(k){
-    cur.upper=k;var u=UPPER[k];paint(M.upTop,u.top);paint(M.upLow,u.low);
-    if(u.trim){M.upTrim.map=null;M.upTrim.color.set(u.trim);}else{M.upTrim.map=M.walnutDark.map;M.upTrim.color.copy(M.walnutDark.color);}
-    M.upTrim.needsUpdate=true;showName();saveUrl();
+  function setKitchen(k){
+    cur.kitchen=k;var u=KITCHEN[k];
+    ['kW','kWD','kG','kTop','kSplash'].forEach(function(m){paint(M[m],u[m]);});
+    paint(M.upTop,u.top);paint(M.upLow,u.low);paint(M.upTrim,M[u.trim]?u.trim:{color:u.trim});
+    showName();saveUrl();
   }
-  function saveUrl(){try{var q=new URLSearchParams(location.search);q.set('kat',cur.nook);q.set('shkaf',cur.upper);history.replaceState(null,'','?'+q.toString()+location.hash);}catch(e){}}
+  function saveUrl(){try{var q=new URLSearchParams(location.search);q.delete('shkaf');q.set('kat',cur.nook);q.set('kuhnya',cur.kitchen);history.replaceState(null,'','?'+q.toString()+location.hash);}catch(e){}}
   function press(attr,val){document.querySelectorAll('button['+attr+']').forEach(function(o){o.setAttribute('aria-pressed',o.getAttribute(attr)===val?'true':'false');});}
   bindGroup('data-nook',setNook);
-  bindGroup('data-upper',setUpper);
-  (function(){var q=new URLSearchParams(location.search),n=q.get('kat'),u=q.get('shkaf');
-    if(!nooks[n])n='a';if(!UPPER[u])u='1';press('data-nook',n);press('data-upper',u);setNook(n);setUpper(u);})();
-  window.__room.setNook=setNook;window.__room.setUpper=setUpper;
+  bindGroup('data-kitchen',setKitchen);
+  (function(){var q=new URLSearchParams(location.search),n=q.get('kat'),u=q.get('kuhnya');
+    if(!nooks[n])n='a';if(!KITCHEN[u])u='1';press('data-nook',n);press('data-kitchen',u);setNook(n);setKitchen(u);})();
+  window.__room.setNook=setNook;window.__room.setKitchen=setKitchen;
   setMood(true);
 
   function updateCutaway(){
