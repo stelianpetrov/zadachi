@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<a class="__all" href="../../apartament/?v=l7" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
+<a class="__all" href="../../apartament/?v=l8" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
 <!doctype html>
 <html lang="bg">
 <head>
@@ -92,6 +92,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   </div>
   <div class="group" role="group" aria-label="Шкафове">
     <button type="button" id="guestBtn" aria-pressed="false">Режим гости (8)</button>
+    <button type="button" id="ptsBtn" aria-pressed="false" title="Показва контактите, ключовете, ВиК изводите и климатика по реалните скици, през мебелите">Ел. точки</button>
   </div>
   <div class="group vgrp" role="group" aria-label="Акценти в къта">
     <span class="glab"><span class="lg">Акценти</span><span class="sh">Акцент</span></span>
@@ -108,6 +109,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 </div>
 <div id="tip" hidden></div>
 <div id="vname"></div>
+<div id="ptsLegend" style="display:none;position:fixed;left:20px;top:calc(66px + env(safe-area-inset-top,0px));font:13px/1.6 system-ui,sans-serif;background:rgba(255,253,246,.94);border:1px solid #d8d5cd;border-radius:10px;padding:8px 12px;z-index:5"><b>Реални точки (по скиците)</b><br><span style="color:#f2b234">■</span> контакти · <span style="color:#e0503c">■</span> ключове<br><span style="color:#4f8fe0">■</span> изводи за осветление/кабел · <span style="color:#2fb4c8">■</span> вода и канал<br><span style="color:#8e6fd6">■</span> климатик</div>
 <div class="pad" id="pad" hidden aria-label="Движение">
   <button type="button" class="up" data-move="f" aria-label="Напред">▲</button>
   <button type="button" class="left" data-move="tl" aria-label="Завий наляво">◀</button>
@@ -351,7 +353,9 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   wb('E',W,W+T,0,H,-T,D+T);
   var ceilMat=M.ceiling.clone();
   var ceil=box(0,W,H,H+0.02,0,D,ceilMat,{cast:false});
-  box(5.55,W,0,H,0,0.52,M.chimney);
+  box(5.57,W,0,H,0,0.52,M.chimney);
+  var pipeMat=std({color:'#e4e0d8',roughness:0.6});cyl(5.5,0.068,0.062,0,H,pipeMat,24); // vertical pipe next to the chimney (13.5 cm)
+  box(5.435,5.57,0.86,0.9,0.135,0.62,M.kTop); // worktop notched around the pipe
 
   function frenchWindow(x1,x2){
     box(x1,x2,0,0.02,D,D+T,M.frame,{cast:false});
@@ -392,7 +396,8 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   function pot(p,x,z,y,r,h){cyl(x,z,r,y,y+h,M.steel,32,null,p);cyl(x,z,r+0.004,y+h,y+h+0.01,M.black,32,null,p);cyl(x,z,0.015,y+h+0.01,y+h+0.03,M.black,12,null,p);}
 
   // Side-by-side fridge 91 cm (two full-height doors) in a walnut tall surround, cabinet above
-  var FX1=1.0,FX2=2.0,FA=1.035,FB=1.965,FM=1.5,FT=1.82;
+  shiftX(-0.07,function(){
+  var FX1=1.0,FX2=1.96,FA=1.028,FB=1.932,FM=1.48,FT=1.82;
   var inox=std({color:'#55575a',roughness:0.32,metalness:0.75});
   var frost=std({color:'#e9f1f4',roughness:0.15,transparent:true,opacity:0.6});
   box(FX1,FX1+0.018,0,H,0,0.62,M.kW);box(FX2-0.018,FX2,0,H,0,0.62,M.kW);
@@ -414,7 +419,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   // fridge (right): glass shelves, crisper drawers, food
   [0.46,0.82,1.14,1.46].forEach(function(y){box(FM+0.02,FB-0.03,y,y+0.008,-0.58,-0.06,glass,{parent:FF,cast:false,noHit:true});});
   box(FM+0.04,FB-0.04,0.12,0.42,-0.56,-0.08,std({color:'#dfe9e4',roughness:0.1,transparent:true,opacity:0.55}),{parent:FF,cast:false,noHit:true});
-  [[1.58,'#7da05a'],[1.68,'#c8553d'],[1.8,'#e2b84a'],[1.9,'#7da05a']].forEach(function(o){var s=new THREE.Mesh(new THREE.SphereGeometry(0.045,14,10),std({color:o[1],roughness:0.6}));s.position.set(o[0],0.17,-0.35);FF.add(s);});
+  [[1.56,'#7da05a'],[1.66,'#c8553d'],[1.76,'#e2b84a'],[1.86,'#7da05a']].forEach(function(o){var s=new THREE.Mesh(new THREE.SphereGeometry(0.045,14,10),std({color:o[1],roughness:0.6}));s.position.set(o[0],0.17,-0.35);FF.add(s);});
   box(FM+0.05,FM+0.17,0.468,0.62,-0.45,-0.3,M.white,{parent:FF});box(FM+0.2,FB-0.06,0.468,0.53,-0.5,-0.25,std({color:'#e8d9b5',roughness:0.6}),{parent:FF});
   jars(FF,FM+0.05,FB-0.05,-0.4,0.828,4,0.1);box(FM+0.06,FM+0.26,1.148,1.24,-0.5,-0.3,std({color:'#9c6b4a',roughness:0.6}),{parent:FF});
   cyl(FB-0.12,-0.3,0.06,1.148,1.21,M.white,24,null,FF);
@@ -442,11 +447,13 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   carcass(FF,FX1+0.018,FX2-0.018,1.87,H,0.6,M.kW);
   door(FF,FX1+0.02,FM,1.87,H,true,M.kW,'левия шкаф над хладилника',1.6);
   door(FF,FM,FX2-0.02,1.87,H,false,M.kW,'десния шкаф над хладилника',1.6);
-  jars(scene,1.08,1.92,0.3,1.888,5,0.18);
+  jars(scene,1.08,1.88,0.3,1.888,5,0.18);
+  });
+  box(1.89,2.0,0.1,0.86,0.58,0.6,M.kG);box(1.89,2.0,0.86,0.9,0,0.62,M.kTop);box(1.89,2.0,0.9,1.45,0,0.012,M.kSplash,{cast:false});box(1.89,2.0,0,0.1,0,0.55,M.black);
 
   // Base run along the wall: drawers, dishwasher, sink cabinet, pot drawers, oven
   var FN=unit(0,0.6,0);
-  box(2.02,5.55,0,0.1,0,0.55,M.black);box(2.0,5.55,0.015,0.03,0.53,0.545,led,{cast:false,noHit:true});
+  box(2.02,5.435,0,0.1,0,0.55,M.black);box(1.9,5.435,0.015,0.03,0.53,0.545,led,{cast:false,noHit:true});
   shiftX(1.2,function(){var FN=unit(0,0.6,0);
   carcass(FN,2.0,2.6,0.1,0.86,0.6,M.kG);
   drawer(FN,2.0,2.6,0.66,0.86,0.6,M.kG,'чекмеджето с приборите',function(g,a,b,y,z1,z2){
@@ -475,9 +482,9 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   });
   shiftX(0.83,function(){var FN=unit(0,0.6,0);
   // Wide pot drawers
-  carcass(FN,3.8,4.72,0.1,0.86,0.6,M.kG);
-  drawer(FN,3.8,4.72,0.5,0.86,0.6,M.kG,'чекмеджето за тигани',function(g,a,b,y,z1,z2){cyl(a+0.18,(z1+z2)/2,0.13,y,y+0.05,M.matteBlack,32,null,g);cyl(a+0.48,(z1+z2)/2,0.12,y,y+0.05,M.matteBlack,32,null,g);for(var i=0;i<4;i++)box(b-0.2,b-0.04,y,y+0.02,z1+0.05+i*0.11,z1+0.13+i*0.11,M.kW,{parent:g});});
-  drawer(FN,3.8,4.72,0.1,0.5,0.6,M.kG,'чекмеджето за тенджери',function(g,a,b,y,z1,z2){pot(g,a+0.17,(z1+z2)/2,y,0.13,0.14);pot(g,a+0.47,(z1+z2)/2,y,0.11,0.11);pot(g,b-0.13,(z1+z2)/2,y,0.09,0.16);});
+  carcass(FN,3.8,4.605,0.1,0.86,0.6,M.kG);
+  drawer(FN,3.8,4.605,0.5,0.86,0.6,M.kG,'чекмеджето за тигани',function(g,a,b,y,z1,z2){cyl(a+0.18,(z1+z2)/2,0.13,y,y+0.05,M.matteBlack,32,null,g);cyl(a+0.48,(z1+z2)/2,0.12,y,y+0.05,M.matteBlack,32,null,g);for(var i=0;i<4;i++)box(b-0.2,b-0.04,y,y+0.02,z1+0.05+i*0.11,z1+0.13+i*0.11,M.kW,{parent:g});});
+  drawer(FN,3.8,4.605,0.1,0.5,0.6,M.kG,'чекмеджето за тенджери',function(g,a,b,y,z1,z2){pot(g,a+0.17,(z1+z2)/2,y,0.13,0.14);pot(g,a+0.47,(z1+z2)/2,y,0.11,0.11);pot(g,b-0.13,(z1+z2)/2,y,0.09,0.16);});
   });
   shiftX(-0.92,function(){var FN=unit(0,0.6,0);
   // Oven tower 4.72–5.55
@@ -497,8 +504,8 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
   });
   // Worktop, splashback, sink, cooktop, hood
-  box(2.0,5.55,0.86,0.9,0,0.62,M.kTop);
-  box(2.0,5.55,0.9,1.45,0,0.012,M.kSplash,{cast:false});
+  box(2.0,5.435,0.86,0.9,0,0.62,M.kTop);
+  box(2.0,5.435,0.9,1.45,0,0.012,M.kSplash,{cast:false});
   box(2.6,3.2,0.895,0.905,0.1,0.5,M.black,{cast:false});
   cyl(2.9,0.07,0.015,0.9,1.25,M.black);box(2.88,2.92,1.22,1.25,0.07,0.3,M.black);box(2.885,2.915,1.15,1.25,0.28,0.3,M.black);
   box(3.86,4.54,0.9,0.906,0.08,0.55,M.black,{cast:false});
@@ -509,23 +516,23 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   var garageLight;shiftX(2.6,function(){
   // Appliance garage: lift-up front hides microwave and coffee machine
   var FG=unit(0,0.38,0);
-  carcass(FG,2.0,2.95,0.9,1.43,0.38,M.kW);
-  box(2.03,2.92,1.395,1.405,-0.12,-0.1,led,{parent:FG,cast:false,noHit:true});
+  carcass(FG,2.0,2.83,0.9,1.43,0.38,M.kW);
+  box(2.03,2.8,1.395,1.405,-0.12,-0.1,led,{parent:FG,cast:false,noHit:true});
   var appDark=std({color:'#0b0b0c',roughness:0.15});
-  box(2.05,2.55,0.9,1.18,0.04,0.34,M.black);box(2.07,2.41,0.93,1.15,0.34,0.343,appDark,{cast:false});box(2.44,2.53,0.95,1.13,0.34,0.345,M.steel,{cast:false});
-  box(2.62,2.9,0.9,1.26,0.05,0.33,M.matteBlack);box(2.68,2.84,1.0,1.02,0.33,0.35,M.steel,{cast:false});cyl(2.76,0.28,0.035,0.9,0.98,M.white,16);
+  box(2.04,2.47,0.9,1.16,0.04,0.34,M.black);box(2.06,2.35,0.93,1.13,0.34,0.343,appDark,{cast:false});box(2.37,2.45,0.95,1.11,0.34,0.345,M.steel,{cast:false});
+  box(2.52,2.8,0.9,1.26,0.05,0.33,M.matteBlack);box(2.58,2.74,1.0,1.02,0.33,0.35,M.steel,{cast:false});cyl(2.66,0.28,0.035,0.9,0.98,M.white,16);
   var garage=new THREE.Group();garage.position.z=0.02;FG.add(garage);
-  box(2.002,2.948,0.902,1.428,-0.02,0,M.kW,{parent:garage});
-  box(2.04,2.91,0.906,0.914,0,0.003,M.matteBlack,{parent:garage,cast:false});
+  box(2.002,2.828,0.902,1.428,-0.02,0,M.kW,{parent:garage});
+  box(2.04,2.79,0.906,0.914,0,0.003,M.matteBlack,{parent:garage,cast:false});
   makeInter(garage,'шкафа за уредите',function(o,k){o.position.y=0.5*k;o.position.z=0.02-0.07*k;});
-  garageLight=pl(2.47,1.3,0.25,'#ffd2a0',0.35,1.2);
+  garageLight=pl(2.41,1.3,0.25,'#ffd2a0',0.35,1.2);
   });
 
   // Upper cabinets in two rows: smaller, shallower hinged row below (30 cm deep),
   // bigger lift-up row on top that is deeper (42 cm) and protrudes 12 cm forward
   var UY=1.95,LD=0.30,TD=0.42;
   var FU=unit(0,LD,0),FT2=unit(0,TD,0);
-  var useg=[[2.0,2.6],[2.6,3.2],[3.2,3.8],[3.8,4.72],[4.72,5.55]];
+  var useg=[[1.89,2.6],[2.6,3.2],[3.2,3.8],[3.8,4.72],[4.72,5.435]];
   useg.forEach(function(s,i){
     carcass(FU,s[0],s[1],1.45,UY,LD,M.upLow);shelf(FU,s[0],s[1],1.70,LD);
     carcass(FT2,s[0],s[1],UY,H,TD,M.upTop);shelf(FT2,s[0],s[1],2.33,TD);
@@ -538,7 +545,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     flapUp(FT2,s[0],s[1],UY,H,M.upTop,'големия горен шкаф');
   });
   // LED under the protruding top row lights the smaller fronts below
-  box(2.02,5.53,UY-0.016,UY-0.012,LD+0.03,TD-0.01,led,{cast:false,noHit:true});
+  box(1.91,5.42,UY-0.016,UY-0.012,LD+0.03,TD-0.01,led,{cast:false,noHit:true});
   box(2.95,4.7,1.435,1.445,LD-0.06,LD-0.025,led,{cast:false,noHit:true});
   [3.2,4.1].forEach(function(x){pl(x,1.38,0.28,'#ffd2a0',0.55,1.8);});
 
@@ -782,6 +789,51 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   box(0.92,1.15,0.38,0.41,2.7,2.95,M.travertine,{parent:topG});cyl(1.05,3.2,0.06,0.38,0.52,M.pot,20,0.04,topG);
   makeInter(topG,'плота на масичката',function(o,k){o.position.y=0.15*k;o.position.x=0.2*k;},0,['Вдигни ','Свали ']);
 
+
+  // ---------- Real points from Stelian's measured wall sketches (07.12) ----------
+  // kitchen wall (N, z=0): x from the right edge of the entry door (0.92); east wall (x=W): z from the chimney face (0.52)
+  var faceM=std({color:'#f7f6f2',roughness:0.45}),holeM=std({color:'#3a3936',roughness:0.6}),chromeM=std({color:'#c9cbcd',roughness:0.2,metalness:0.9});
+  var markers=new THREE.Group();markers.visible=false;scene.add(markers);
+  var MK={socket:'#f2b234',switch:'#e0503c',point:'#4f8fe0',water:'#2fb4c8',ac:'#8e6fd6'};
+  function marker(x,y,z,kind,w,h,nrm){
+    var m=new THREE.MeshBasicMaterial({color:MK[kind],depthTest:false,toneMapped:false});
+    var g=nrm==='N'?new THREE.BoxGeometry(w+0.04,h+0.04,0.01):new THREE.BoxGeometry(0.01,h+0.04,w+0.04);
+    var o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.renderOrder=999;o.userData.noHit=true;markers.add(o);
+  }
+  // wall: 'N' -> u is x, plate on z=0 ; 'E' -> u is z, plate on x=W
+  function wbox(wall,u1,u2,y1,y2,d1,d2,mat){return wall==='N'?box(u1,u2,y1,y2,d1,d2,mat,{cast:false,noHit:true}):box(W-d2,W-d1,y1,y2,u1,u2,mat,{cast:false,noHit:true});}
+  function wcyl(wall,u,y,r,d1,d2,mat){var c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d2-d1,20),mat);if(wall==='N'){c.rotation.x=Math.PI/2;c.position.set(u,y,(d1+d2)/2);}else{c.rotation.z=Math.PI/2;c.position.set(W-(d1+d2)/2,y,u);}c.userData.noHit=true;scene.add(c);return c;}
+  function mk(wall,uc,y,kind,w,h){if(wall==='N')marker(uc,y,0.02,kind,w,h,'N');else marker(W-0.02,y,uc,kind,w,h,'E');}
+  function sockets(wall,u1,yc,n){var M7=0.071;wbox(wall,u1,u1+n*M7+0.01,yc-0.042,yc+0.042,0,0.009,faceM);for(var i=0;i<n;i++)wcyl(wall,u1+0.005+M7*(i+0.5),yc,0.022,0.009,0.011,holeM);mk(wall,u1+n*M7/2,yc,'socket',n*M7,0.085);}
+  function switches(wall,u1,yc,n){var M7=0.071;wbox(wall,u1,u1+n*M7+0.01,yc-0.042,yc+0.042,0,0.009,faceM);for(var i=0;i<n;i++)wbox(wall,u1+0.017+M7*i,u1+M7*(i+1)-0.007,yc-0.03,yc+0.03,0.009,0.013,faceM);mk(wall,u1+n*M7/2,yc,'switch',n*M7,0.085);}
+  function point(wall,u,y){wcyl(wall,u,y,0.035,0,0.008,faceM);mk(wall,u,y,'point',0.07,0.07);}
+  function valve(wall,u,y,drain){if(drain){wcyl(wall,u,y,0.028,0,0.06,std({color:'#8d8f91',roughness:0.5}));}else{wcyl(wall,u,y,0.012,0,0.07,chromeM);wcyl(wall,u,y,0.02,0.04,0.05,chromeM);}mk(wall,u,y,'water',0.06,0.06);}
+  // kitchen wall
+  switches('N',1.04,1.18,3);           // 12 cm from the door, light switches (behind the fridge column)
+  point('N',1.73,1.48);                // 81 cm, h 148
+  sockets('N',1.39,0.145,1);           // 47 cm, h 14,5 (fridge)
+  sockets('N',1.89,1.03,4);            // 97 cm, h 103 (4 sockets above the worktop)
+  point('N',2.77,1.68);                // 185 cm, h 168
+  switches('N',2.71,1.04,1);           // single box 52 cm after the strip
+  sockets('N',3.73,1.045,4);           // 93,5 cm further, h 104,5
+  point('N',2.42,0.52);                // 150 cm, h 52
+  sockets('N',2.48,0.55,1);            // 156 cm, h 55 (dishwasher)
+  valve('N',2.84,0.55);valve('N',2.92,0.55);valve('N',3.0,0.55);  // water 188–212 cm
+  valve('N',2.88,0.34,true);valve('N',2.98,0.45,true);             // drains h 34 / 45
+  point('N',5.135,1.62);point('N',5.135,0.67);                     // 30 cm left of the pipe
+  // east wall (dining side)
+  sockets('E',1.01,1.15,2);            // 49 cm from the chimney, h 115
+  point('E',1.95,1.77);                // 143 cm, h 177
+  point('E',1.045,0.235);              // 52,5 cm, h 23,5
+  sockets('E',2.08,0.265,2);           // 156,25 cm, h 26,5
+  sockets('E',4.238,0.235,2);          // 33 cm from the window corner, h 23,5
+  point('E',3.61,2.2);                 // AC line, 110 cm from the corner, h 220
+  // AC indoor unit above the dining nook
+  var acM=std({color:'#f4f3ef',roughness:0.4});
+  box(W-0.22,W-0.005,2.3,2.6,3.19,4.03,acM);box(W-0.225,W-0.215,2.33,2.36,3.24,3.98,std({color:'#cfcdc6',roughness:0.5}),{cast:false});
+  box(W-0.226,W-0.22,2.52,2.54,3.85,3.92,std({color:'#7fd1ff',emissive:'#7fd1ff',emissiveIntensity:0.5}),{cast:false,noHit:true});
+  marker(W-0.24,2.45,3.61,'ac',0.84,0.3,'E');
+
   // ---------- Plants ----------
   var seed=rnd(21);
   function olive(x,z,h){
@@ -911,9 +963,9 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
       var c=box(-0.05,0.05,-0.2,0.2,-(s[1]-s[0])/2+0.01,(s[1]-s[0])/2-0.01,s[2]);c.position.set(W-0.11,0.72,(s[0]+s[1])/2);c.rotation.z=-0.12;
     });
     // accent artwork above the niche: black frame, cream passe-partout, two colour blocks in the accent colours
-    box(W-0.045,W-0.03,1.82,2.46,3.35,4.25,M.black);box(W-0.05,W-0.044,1.85,2.43,3.38,4.22,M.white,{cast:false});
-    var dsc=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.006,48),M.accA);dsc.rotation.z=Math.PI/2;dsc.position.set(W-0.053,2.2,3.66);scene.add(dsc);
-    box(W-0.056,W-0.05,1.93,2.3,3.86,4.12,M.accB,{cast:false});box(W-0.057,W-0.05,1.93,1.97,3.5,3.84,M.accC,{cast:false});
+    box(W-0.045,W-0.03,1.78,2.2,3.35,4.25,M.black);box(W-0.05,W-0.044,1.81,2.17,3.38,4.22,M.white,{cast:false});
+    var dsc=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.006,48),M.accA);dsc.rotation.z=Math.PI/2;dsc.position.set(W-0.053,1.99,3.66);scene.add(dsc);
+    box(W-0.056,W-0.05,1.86,2.12,3.86,4.12,M.accB,{cast:false});box(W-0.057,W-0.05,1.86,1.9,3.5,3.84,M.accC,{cast:false});
     // a lumbar pillow across the bench in the accent colour
     var lp=box(-0.06,0.06,-0.1,0.1,-0.25,0.25,M.accB);lp.position.set(W-0.22,0.6,BZ2-0.35);lp.rotation.z=-0.2;
     pl(5.7,1.6,3.8,'#ffd2a0',0.4,1.6);pl(5.7,0.25,BM,'#ffd2a0',0.3,1.4);
@@ -1094,6 +1146,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   bindGroup('data-kitchen',setKitchen);
   bindGroup('data-spot',setSpot);
   bindGroup('data-acc',setAcc);
+  (function(){var pb=document.getElementById('ptsBtn');function sp(on){markers.visible=on;document.getElementById('ptsLegend').style.display=on?'block':'none';pb.setAttribute('aria-pressed',on?'true':'false');}pb.addEventListener('click',function(){sp(!markers.visible);});if(/[?&]tochki=1/.test(location.search))sp(true);window.__room.points=sp;})();
   document.getElementById('guestBtn').addEventListener('click',function(){var it=tableG.userData.inter;it.target=it.target>0.5?0:1;});
   (function(){var q=new URLSearchParams(location.search),n=q.get('kat'),u=q.get('kuhnya');
     var sp=q.get('plot');if(!nooks[n])n='e';if(!KITCHEN[u])u='5';if(!spots[sp])sp='2';
