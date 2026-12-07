@@ -64,6 +64,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../tavan.js?v=t1"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -336,7 +337,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   var ceilingObjs=[ceil];
   ceilingObjs.push(cyl(1.4,2.0,0.004,2.4,H,M.cream,6));
   var lantern=new THREE.Mesh(new THREE.SphereGeometry(0.25,32,20),paper);lantern.scale.set(1,0.85,1);lantern.position.set(1.4,2.2,2.0);scene.add(lantern);ceilingObjs.push(lantern);
-  var lanternLight=pl(1.4,2.12,2.0,'#ffd8a8',0.9,5);
+  var lanternLight=pl(1.4,2.12,2.0,'#ffd8a8',0.9,5);var tvOldO=ceilingObjs.slice(1);
 
   // ---------- Global light ----------
   var hemi=new THREE.HemisphereLight('#fbf5ea','#6f6254',0.6);scene.add(hemi);
@@ -347,7 +348,9 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;scene.add(sun);
   var fill=new THREE.PointLight('#fff4e6',0,6,2);fill.position.set(1.4,2.3,2.2);scene.add(fill);
 
+  var isNight=false;
   function setMood(night){
+    isNight=night;
     sun.intensity=night?0:1.9;
     hemi.intensity=night?0.12:0.6;
     hemi.color.set(night?'#ffd9b0':'#fbf5ea');
@@ -357,6 +360,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     renderer.toneMappingExposure=night?1.25:1.05;
     scene.background=new THREE.Color(night?'#15120f':'#e7e1d8');
     ground.material.color.set(night?'#26221e':'#cfc9bd');
+    if(window.__tavan)window.__tavan.mood();
   }
 
   // ---------- Views ----------
@@ -383,6 +387,27 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   bindGroup('data-mood',function(m){setMood(m==='night');});
   window.__mood=setMood;
   setMood(false);
+
+  // ---------- Таванско осветление: варианти 1–6 (0 = досегашния хартиен фенер) ----------
+  if(window.Tavan)Tavan({THREE:THREE,scene:scene,H:H,gain:1.2,
+    old:{objs:tvOldO,lights:[lanternLight]},
+    addCeil:function(g){ceilingObjs.push(g);},
+    level:function(){return isNight?1:0;},
+    toEvening:function(){if(!isNight)document.querySelector('button[data-mood="night"]').click();},
+    currentName:'Досегашното: хартиен фенер в средата',
+    variants:[
+      {name:'Окачен таван с 6 спота (нито един над кошарата, за да не блести в очите на бебето)',build:function(L){
+        L.drop([[0,W,0,D]],0.1).spots([[1.35,0.75],[1.7,1.6],[1.7,2.8],[1.4,3.75],[0.55,3.35],[2.25,3.3]],1.1);}},
+      {name:'Плаващ таван със скрита LED ивица (мека, непряка светлина) + спот над повивалника',build:function(L){
+        L.cove([0,WX,0,D],0.35,0.12,0.55);L.spot(1.35,0.2,1.0,{aim:[1.35,0.9,0.7]});}},
+      {name:'Звездно небе + скрита LED ивица (за заспиване)',build:function(L){
+        L.cove([0,WX,0,D],0.35,0.12,0.45);L.stars([0.4,WX-0.4,0.4,D-0.4],140);}},
+      {name:'LED в корниз по стените + висяща лампа-глобус в средата',build:function(L){
+        L.cornice([[0,0.02,0,D,1,0],[0,D-0.001,WX,D-0.001,0,-1],[0.02,0.001,1.7,0.001,0,1]],0.6);L.pendant(1.4,2.0,2.0,'globe',1.0);}},
+      {name:'Релса по средата: спотове към повивалника, гардероба и люлеещия се стол + линеен модул',build:function(L){
+        L.track(1.65,0.45,1.65,3.95,[[0.06,[1.35,0.9,0.7]],[0.4,[2.0,1.2,1.7]],[0.92,[0.45,0.8,3.3]]],[[0.48,0.75]],1.3);}},
+      {name:'Един плосък кръгъл плафон Ø60 (най-евтино)',build:function(L){L.plafond(1.45,2.2,0.3,1.8);}}
+    ]});
 
   function updateCutaway(){
     var p=camera.position;
