@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<a class="__all" href="../../apartament/?v=l5" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
+<a class="__all" href="../../apartament/?v=l6" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
 <!doctype html>
 <html lang="bg">
 <head>
@@ -737,13 +737,31 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   box(0,0.4,0.265,0.275,2.22,3.86,led,{cast:false,noHit:true});
   pl(0.35,0.18,2.6,'#ffd2a0',0.45,1.3);pl(0.35,0.18,3.5,'#ffd2a0',0.45,1.3);
   pl(0.3,2.5,2.9,'#ffd2a0',0.35,1.6);
-  box(0.03,0.08,1.02,1.85,2.38,3.82,M.black);
+  box(0.07,0.12,1.02,1.85,2.38,3.82,M.black);box(0.03,0.07,1.3,1.6,2.9,3.3,M.black);
   var screenMat=std({color:'#0d0e10',roughness:0.15,emissive:'#6f8fb8',emissiveIntensity:0});
-  box(0.081,0.085,1.05,1.82,2.41,3.79,screenMat,{cast:false});
+  box(0.121,0.125,1.05,1.82,2.41,3.79,screenMat,{cast:false});
   box(0.05,0.14,0.55,0.62,2.7,3.5,M.black);
   cyl(0.2,3.72,0.07,0.55,0.85,M.pot,24,0.045);
   box(0.1,0.32,0.55,0.61,2.35,2.6,M.kWD);box(0.12,0.3,0.61,0.64,2.38,2.57,M.travertine);
   var tvGlow=new THREE.PointLight('#7fa3d6',0,3,2);tvGlow.position.set(0.6,1.4,3.1);scene.add(tvGlow);
+  // LED in the TV zone (evening): warm backlight behind the TV, strips along the slat panel and a ceiling cove, glow under the floating cabinet
+  var glowMats=[];
+  function glowTex(){return canvasTex(256,256,function(g,w,h){var r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'rgba(255,214,160,1)');r.addColorStop(0.45,'rgba(255,196,130,0.55)');r.addColorStop(1,'rgba(255,180,110,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});}
+  function glowPlane(w,h,o,pos,rotY,rotX){
+    var m=new THREE.MeshBasicMaterial({map:glowTex(),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});m.userData.o=o;glowMats.push(m);
+    var pm=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);pm.position.set(pos[0],pos[1],pos[2]);pm.rotation.y=rotY||0;pm.rotation.x=rotX||0;pm.userData.noHit=true;scene.add(pm);return pm;
+  }
+  var halo=glowPlane(2.3,1.55,1.0,[0.033,1.435,3.1],Math.PI/2);
+  halo.material.map=canvasTex(512,352,function(g,w,h){g.shadowColor='rgba(255,200,135,1)';g.shadowBlur=70;g.fillStyle='rgba(255,214,165,1)';for(var i=0;i<3;i++)g.fillRect(w*0.19,h*0.2,w*0.62,h*0.6);});            // halo behind the TV
+  box(0.06,0.07,1.08,1.79,2.44,2.45,led,{cast:false,noHit:true});box(0.06,0.07,1.08,1.79,3.75,3.76,led,{cast:false,noHit:true});
+  box(0.06,0.07,1.08,1.09,2.44,3.76,led,{cast:false,noHit:true});box(0.06,0.07,1.78,1.79,2.44,3.76,led,{cast:false,noHit:true});
+  pl(0.05,1.45,2.6,'#ffc98a',0.5,1.3);pl(0.05,1.45,3.6,'#ffc98a',0.5,1.3);
+  box(0,0.012,0.02,H-0.02,1.935,1.945,led,{cast:false,noHit:true});box(0,0.012,0.02,H-0.02,3.9,3.91,led,{cast:false,noHit:true}); // vertical strips at the panel edges
+  glowPlane(0.5,2.6,0.55,[0.035,1.35,1.94],Math.PI/2);glowPlane(0.5,2.6,0.55,[0.035,1.35,3.9],Math.PI/2);
+  var tvCove=box(0,0.06,H-0.03,H-0.022,1.47,3.9,led,{cast:false,noHit:true});      // ceiling cove over the wall
+  glowPlane(2.6,0.9,0.6,[0.035,H-0.4,2.68],Math.PI/2);
+  glowPlane(0.7,1.9,0.75,[0.3,0.004,3.04],0,-Math.PI/2);          // light pool on the floor under the cabinet
+  pl(0.2,2.4,2.0,'#ffd2a0',0.3,1.4);pl(0.2,2.4,3.8,'#ffd2a0',0.3,1.4);
 
   box(0.55,2.55,0,0.012,1.8,4.42,M.rug,{cast:false});
   // L sofa with high backs, chaise toward the TV
@@ -794,7 +812,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   for(var hb=0;hb<26;hb++){var ha=seed()*6.283,hr=seed()*0.07;var hs=new THREE.Mesh(new THREE.IcosahedronGeometry(0.015+seed()*0.015,0),M.leaf);hs.scale.set(1,1.6,0.4);hs.rotation.set(seed()*3,seed()*3,0);hs.position.set(2.3+Math.cos(ha)*hr,1.04+seed()*0.12,0.18+Math.sin(ha)*hr);scene.add(hs);}
 
   // Ceiling track lights
-  var ceilingObjs=[ceil];
+  var ceilingObjs=[ceil,tvCove];
   function rail(x1,x2,z1,z2){ceilingObjs.push(box(x1,x2,H-0.025,H,z1,z2,M.black,{cast:false}));}
   rail(0.9,5.1,2.78,2.82);rail(1.03,1.07,1.5,4.3);rail(3.08,3.12,0.7,2.78);
   // Dining nook variants B–D (built here because they use the plants and ceiling helpers above)
@@ -922,7 +940,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     hemi.intensity=night?0.1:0.55;
     hemi.color.set(night?'#ffd9b0':'#fbf5ea');
     nightLights.forEach(function(l){l.intensity=night?l.userData.night:0;});
-    led.emissiveIntensity=night?1.6:0;M.paper.emissiveIntensity=night?0.55:0;
+    led.emissiveIntensity=night?1.6:0;if(typeof glowMats!=='undefined')glowMats.forEach(function(m){m.opacity=night?m.userData.o:0;});M.paper.emissiveIntensity=night?0.55:0;
     tvGlow.intensity=night?0.4:0;screenMat.emissiveIntensity=night?0.25:0;ovenGlass.emissiveIntensity=night?0.15:0;
     renderer.toneMappingExposure=night?1.25:1.0;
     scene.background=new THREE.Color(night?'#15120f':'#e7e1d8');
