@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<a class="__all" href="../../apartament/?v=l3" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
+<a class="__all" href="../../apartament/?v=l4" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
 <!doctype html>
 <html lang="bg">
 <head>
@@ -92,6 +92,13 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   </div>
   <div class="group" role="group" aria-label="Шкафове">
     <button type="button" id="guestBtn" aria-pressed="false">Режим гости (8)</button>
+  </div>
+  <div class="group vgrp" role="group" aria-label="Акценти в къта">
+    <span class="glab"><span class="lg">Акценти</span><span class="sh">Акцент</span></span>
+    <button type="button" data-acc="0" aria-pressed="false" title="Без акценти, всичко в бежово">0</button>
+    <button type="button" data-acc="1" aria-pressed="true" title="Маслинено зелено и коняк">1</button>
+    <button type="button" data-acc="2" aria-pressed="false" title="Тъмносиньо и горчица">2</button>
+    <button type="button" data-acc="3" aria-pressed="false" title="Черно и бордо">3</button>
     <button type="button" id="openAll" aria-pressed="false">Отвори всички</button>
   </div>
   <div class="group" role="group" aria-label="Осветление">
@@ -241,6 +248,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   // Two rows of upper cabinets get their own materials so their colours can be switched
   M.upLow=M.walnut.clone();M.upTop=M.walnut.clone();M.upTrim=M.walnutDark.clone();
   // Kitchen palette materials (switched by the „Кухня“ buttons); sources for the other palettes
+  M.accA=std({color:'#45552a',roughness:1});M.accB=std({color:'#8a4a22',roughness:1});M.accC=std({color:'#e4dccd',roughness:1});M.accChair=std({color:'#8b5a3c',roughness:0.6});
   M.kW=M.walnut.clone();M.kWD=M.walnutDark.clone();M.kG=M.greige.clone();M.kTop=M.travertine.clone();M.kSplash=M.splash.clone();
   M.honey=std({map:woodTex('#b9844f','#6f4522',9),roughness:0.55});M.honeyD=std({map:woodTex('#93613a','#4f3018',10),roughness:0.5});
   M.lightOak=std({map:woodTex('#d6bf9b','#9c825e',12),roughness:0.55});M.lightOakD=std({map:woodTex('#bfa47e','#86694a',14),roughness:0.5});
@@ -673,8 +681,8 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   function chair(cx,cz,ang){
     var g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=ang;scene.add(g);
     function add(x1,x2,y1,y2,z1,z2,mat){box(x1,x2,y1,y2,z1,z2,mat,{parent:g});}
-    add(-0.22,0.22,0.42,0.48,-0.22,0.2,M.chairFab);
-    add(-0.22,0.22,0.48,0.86,0.16,0.22,M.chairFab);
+    add(-0.22,0.22,0.42,0.48,-0.22,0.2,M.accChair);
+    add(-0.22,0.22,0.48,0.86,0.16,0.22,M.accChair);
     [[-0.19,-0.19],[0.19,-0.19],[-0.19,0.19],[0.19,0.19]].forEach(function(q){add(q[0]-0.012,q[0]+0.012,0,0.42,q[1]-0.012,q[1]+0.012,M.black);});
     return g;
   }
@@ -867,9 +875,15 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     box(BX,W-0.03,0.36,0.42,BZ1,BZ2,M.kW);
     box(BX+0.03,BX+0.05,0.355,0.36,BZ1+0.05,BZ2-0.05,led,{cast:false,noHit:true});
     box(BX+0.01,W-0.04,0.42,0.5,BZ1+0.02,BZ2-0.02,M.fabric);
-    [[BZ1+0.04,BZ1+0.47,M.pillow],[BZ1+0.47,BZ1+0.9,M.fabric2],[BZ1+0.9,BZ2-0.04,M.throwM]].forEach(function(s){
+    [[BZ1+0.04,BZ1+0.47,M.accA],[BZ1+0.47,BZ1+0.9,M.accC],[BZ1+0.9,BZ2-0.04,M.accB]].forEach(function(s){
       var c=box(-0.05,0.05,-0.2,0.2,-(s[1]-s[0])/2+0.01,(s[1]-s[0])/2-0.01,s[2]);c.position.set(W-0.11,0.72,(s[0]+s[1])/2);c.rotation.z=-0.12;
     });
+    // accent artwork above the niche: black frame, cream passe-partout, two colour blocks in the accent colours
+    box(W-0.045,W-0.03,1.82,2.46,3.35,4.25,M.black);box(W-0.05,W-0.044,1.85,2.43,3.38,4.22,M.white,{cast:false});
+    var dsc=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.006,48),M.accA);dsc.rotation.z=Math.PI/2;dsc.position.set(W-0.053,2.2,3.66);scene.add(dsc);
+    box(W-0.056,W-0.05,1.93,2.3,3.86,4.12,M.accB,{cast:false});box(W-0.057,W-0.05,1.93,1.97,3.5,3.84,M.accC,{cast:false});
+    // a lumbar pillow across the bench in the accent colour
+    var lp=box(-0.06,0.06,-0.1,0.1,-0.25,0.25,M.accB);lp.position.set(W-0.22,0.6,BZ2-0.35);lp.rotation.z=-0.2;
     pl(5.7,1.6,3.8,'#ffd2a0',0.4,1.6);pl(5.7,0.25,BM,'#ffd2a0',0.3,1.4);
     cyl(W-0.25,2.6,0.16,0,0.42,M.pot,32,0.13);olive(W-0.25,2.6,1.7);
     globe(4.97,3.55,1.7);globe(4.97,4.25,1.7);
@@ -1025,9 +1039,16 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     mat.needsUpdate=true;
   }
   var SPOT_NAMES={'1':'отворени рафтове','2':'затворени шкафове на два реда','3':'витрина','4':'каменен панел с рафт'};
-  var cur={nook:'e',kitchen:'5',spot:'2'};
+  var ACC={
+    '0':{name:'без акценти',a:'#6c5e52',b:'#c9bdab',c:'#e4dccd',ch:'#b5a898',r:1},
+    '1':{name:'маслинено зелено + коняк',a:'#45552a',b:'#8a4a22',c:'#e4dccd',ch:'#7a4526',r:0.6},
+    '2':{name:'тъмносиньо + горчица',a:'#1f2b45',b:'#b8861f',c:'#e4dccd',ch:'#26324a',r:0.9},
+    '3':{name:'черно + бордо',a:'#561820',b:'#222020',c:'#d9cfbf',ch:'#2b2826',r:0.7}
+  };
+  var cur={nook:'e',kitchen:'5',spot:'2',acc:'1'};
+  function setAcc(k){cur.acc=k;var a=ACC[k];M.accA.color.set(a.a);M.accB.color.set(a.b);M.accC.color.set(a.c);M.accChair.color.set(a.ch);M.accChair.roughness=a.r;showName();saveUrl();}
   function setSpot(k){cur.spot=k;Object.keys(spots).forEach(function(n){spots[n].visible=n===k;});showName();saveUrl();}
-  function showName(){document.getElementById('vname').textContent='Кът: '+NOOK_NAMES[cur.nook]+' · Кухня: '+KITCHEN[cur.kitchen].name+' · Над плота: '+SPOT_NAMES[cur.spot];}
+  function showName(){document.getElementById('vname').textContent='Кът: '+NOOK_NAMES[cur.nook]+' · Кухня: '+KITCHEN[cur.kitchen].name+' · Над плота: '+SPOT_NAMES[cur.spot]+' · Акценти: '+ACC[cur.acc].name;}
   function setNook(k){cur.nook=k;Object.keys(nooks).forEach(function(n){nooks[n].visible=n===k;});showName();saveUrl();}
   function setKitchen(k){
     cur.kitchen=k;var u=KITCHEN[k];
@@ -1035,17 +1056,19 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     paint(M.upTop,u.top);paint(M.upLow,u.low);paint(M.upTrim,M[u.trim]?u.trim:{color:u.trim});
     showName();saveUrl();
   }
-  function saveUrl(){try{var q=new URLSearchParams(location.search);q.delete('shkaf');q.set('kat',cur.nook);q.set('kuhnya',cur.kitchen);q.set('plot',cur.spot);history.replaceState(null,'','?'+q.toString()+location.hash);}catch(e){}}
+  function saveUrl(){try{var q=new URLSearchParams(location.search);q.delete('shkaf');q.set('kat',cur.nook);q.set('kuhnya',cur.kitchen);q.set('plot',cur.spot);q.set('akcent',cur.acc);history.replaceState(null,'','?'+q.toString()+location.hash);}catch(e){}}
   function press(attr,val){document.querySelectorAll('button['+attr+']').forEach(function(o){o.setAttribute('aria-pressed',o.getAttribute(attr)===val?'true':'false');});}
   bindGroup('data-nook',setNook);
   bindGroup('data-kitchen',setKitchen);
   bindGroup('data-spot',setSpot);
+  bindGroup('data-acc',setAcc);
   document.getElementById('guestBtn').addEventListener('click',function(){var it=tableG.userData.inter;it.target=it.target>0.5?0:1;});
   (function(){var q=new URLSearchParams(location.search),n=q.get('kat'),u=q.get('kuhnya');
     var sp=q.get('plot');if(!nooks[n])n='e';if(!KITCHEN[u])u='5';if(!spots[sp])sp='2';
-    press('data-nook',n);press('data-kitchen',u);press('data-spot',sp);setNook(n);setKitchen(u);setSpot(sp);
+    var ac=q.get('akcent');if(!ACC[ac])ac='1';
+    press('data-nook',n);press('data-kitchen',u);press('data-spot',sp);press('data-acc',ac);setNook(n);setKitchen(u);setSpot(sp);setAcc(ac);
     if(q.get('gosti')==='1'){tableG.userData.inter.target=1;}})();
-  window.__room.setNook=setNook;window.__room.setKitchen=setKitchen;window.__room.setSpot=setSpot;window.__room.guests=function(on){tableG.userData.inter.target=on?1:0;};
+  window.__room.setNook=setNook;window.__room.setKitchen=setKitchen;window.__room.setSpot=setSpot;window.__room.setAcc=setAcc;window.__room.guests=function(on){tableG.userData.inter.target=on?1:0;};
   setMood(true);
 
   function updateCutaway(){
