@@ -15,7 +15,7 @@
   // Варианти на една и съща стая: второ падащо меню „Вариант“ до „Стая“.
   var VARIANTS = {
     'hol-kuhnya/': [
-      ['hol-kuhnya/v5/model.html', 'v5 · 4 кътa + цветни шкафове'],
+      ['hol-kuhnya/v5/model.html', 'v5 · 5 гами + 5 кътa'],
       ['hol-kuhnya/v4/model.html', 'v4 · ⭐ пейка + хладилник'],
       ['hol-kuhnya/model-v3.html', 'v3 · с остров'],
       ['hol-kuhnya/model-v2.html', 'v2 · с полуостров'],
