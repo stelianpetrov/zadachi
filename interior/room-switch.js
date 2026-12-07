@@ -2,7 +2,7 @@
 (function () {
   var me = document.currentScript;
   var base = new URL('./', me ? me.src : location.href); // .../interior/
-  var V = '?v=rs3';
+  var V = '?v=rs4';
   var ROOMS = [
     ['apartament/model.html', 'Целият апартамент', 'apartament/'],
     ['koridor/v3/model.html', 'Коридор', 'koridor/'],
@@ -15,8 +15,8 @@
   // Варианти на една и съща стая: второ падащо меню „Вариант“ до „Стая“.
   var VARIANTS = {
     'hol-kuhnya/': [
-      ['hol-kuhnya/v5/model.html', 'v5 · 5 гами + 5 кътa'],
-      ['hol-kuhnya/v4/model.html', 'v4 · ⭐ пейка + хладилник'],
+      ['hol-kuhnya/v5/model.html', 'v5 · ⭐ E / кухня 5 / плот 2'],
+      ['hol-kuhnya/v4/model.html', 'v4 · пейка + хладилник'],
       ['hol-kuhnya/model-v3.html', 'v3 · с остров'],
       ['hol-kuhnya/model-v2.html', 'v2 · с полуостров'],
       ['hol-kuhnya/novo-razpredelenie.html', 'Ново разпределение']
