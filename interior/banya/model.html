@@ -75,7 +75,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tavan.js?v=t4"></script>
+<script src="../tavan.js?v=t5"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -334,14 +334,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   var mirrorOn=1;
   makeInter(mirrorG,'Светлина на огледалото',function(o,k){mirrorOn=k;if(MOODS)applyMood();o.userData.inter.label=k>0.5?'Изгаси огледалото':'Светни огледалото';},1);
 
-  // Two slim pendants beside the mirror
-  var X1=scene.children.length;
-  [0.075,0.925].forEach(function(x){
-    cyl(x,0.14,0.003,1.62,H,M.black,6);
-    cyl(x,0.14,0.028,1.3,1.62,M.black,24);
-    cyl(x,0.14,0.024,1.295,1.302,LED.pend,24);
-    pl(x,1.25,0.14,'#ffd6a0',{full:0.25,eve:0.35,night:0},1.4);
-  });var exPend=scene.children.slice(X1);
+
 
   // ---------- Toilet pier with lit niches above ----------
   var px1=1.12,px2=1.78,pz=0.22;
@@ -367,7 +360,6 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   for(var iv=0;iv<60;iv++){var a=seed()*6.28,rr=seed()*0.09;var ivl=new THREE.Mesh(new THREE.IcosahedronGeometry(0.014+seed()*0.01,0),M.leaf);ivl.scale.set(1,1.4,0.4);ivl.rotation.set(seed()*3,seed()*3,0);ivl.position.set(1.5+Math.cos(a)*rr,2.06-seed()*(iv<35?0.08:0.38),0.13+Math.sin(a)*rr*0.6);scene.add(ivl);}
   // flush plate, base LED
   box(1.36,1.54,0.95,1.08,pz,pz+0.008,M.black);box(1.449,1.451,0.96,1.07,pz+0.008,pz+0.009,M.matteBlack,{cast:false});
-  box(px1+0.02,px2-0.02,0.012,0.022,pz+0.001,pz+0.008,LED.low,{cast:false,noHit:true});
   // floor-standing back-to-wall toilet (ceramic body down to the floor, flush to the pier)
   var bowl=cyl(1.45,0.47,0.15,0,0.4,M.ceramic,48,0.18);bowl.scale.z=1.42;
   box(1.3,1.6,0,0.4,pz,0.47,M.ceramic);
@@ -381,7 +373,6 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   uG.position.set(1.05,0.83,D);uG.scale.z=1.35;uG.castShadow=true;scene.add(uG);
   var uBot=new THREE.Mesh(new THREE.CircleGeometry(0.105,40,Math.PI,Math.PI),M.ceramic);uBot.rotation.x=-Math.PI/2;uBot.position.set(1.05,0.621,D);uBot.scale.y=1.35;scene.add(uBot);
   box(1.01,1.09,1.12,1.19,D-0.008,D,M.black);cyl(1.05,D-0.01,0.008,1.145,1.165,LED.down,12).rotation.x=Math.PI/2;
-  box(0.95,1.15,0.012,0.022,D-0.008,D-0.001,LED.low,{cast:false,noHit:true});
 
   // ---------- Towel hooks on the south wall: oak rail with black pegs ----------
   box(1.38,1.98,1.5,1.58,D-0.025,D,M.oak);
@@ -392,7 +383,6 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     if(i!==1){box(x-0.09,x+0.09,0.95,1.54,D-0.11,D-0.085,i?M.towel:M.towel2);box(x-0.09,x+0.09,0.95,1.54,D-0.06,D-0.035,i?M.towel:M.towel2);}
     else{box(x-0.06,x+0.06,1.2,1.54,D-0.1,D-0.08,M.towel2);}
   });
-  box(1.35,1.95,0.012,0.022,D-0.008,D-0.001,LED.low,{cast:false,noHit:true});
 
   scene.children.slice(southStart).forEach(function(o){walls.S.add(o);});
   walls.S.add(doorG);
@@ -428,8 +418,6 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   cyl(2.95,CZ+0.07,0.022,1.36,1.6,M.black,16);
   var hose=new THREE.Mesh(new THREE.TorusGeometry(0.18,0.006,8,40,Math.PI),M.black);hose.position.set(2.77,1.0,CZ+0.04);hose.rotation.z=Math.PI;scene.add(hose);
 
-  // Floor skirting LED along the south and east walls (night light)
-  box(0.82,1.28,0.03,0.04,D-0.012,D-0.002,LED.low,{cast:false,noHit:true,parent:walls.S});
 
   // ---------- Global light ----------
   var hemi=new THREE.HemisphereLight('#fbf2e4','#6f6254',0.2);scene.add(hemi);
@@ -558,7 +546,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     level:function(){return mood==='full'?1:mood==='eve'?0.7:0;},
     toEvening:function(){if(mood==='night')document.querySelector('button[data-mood="eve"]').click();},
     currentName:'Досегашното: плаващ панел с LED, кръгла лампа Ø40 в средата + 3 луни (светят на „Ярко“)',
-    ledMats:[LED.mirror,LED.pend,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'Висящи лампи до огледалото',objs:exPend},{n:'LED в нишата на душа',objs:exNiche}],
+    def:6,fav:6,ledMats:[LED.mirror,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'LED в нишата на душа',objs:exNiche}],
     variants:[
       {n:2,name:'Скрита LED ивица по периметъра + 2 спота (мивка и душ)',build:function(L){
         L.cove([0,W,0,D],0.26,0.1,0.45);L.spots([[0.5,0.13],[2.57,1.26]],1.0,{dist:4.5});}},
