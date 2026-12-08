@@ -48,7 +48,7 @@
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../../tavan.js?v=d8"></script>
+<script src="../../tavan.js?v=e8"></script>
 <script>
 /* Коридор v1. Units: metres. x along the long walls (0 = wall at the storage room),
    z into the room (0 = north wall with the entrance door), y up. Wall thickness T = 0.2. */
@@ -910,13 +910,11 @@ if (window.Tavan) Tavan({ THREE, scene, H, gain: 1.4,
   addCeil: g => ceiling.add(g), reAdd: g => ceiling.add(g),
   level: () => mode === 'day' ? 0.5 : 1,
   currentName: 'Досегашното: 5 черни спота на тавана',
-  no0: true, def: 7, fav: 7, ledMats: [MX.ledStrip], extra: [{ n: 'Огледало и аплици до него', objs: exMirror }, { n: 'LED в нишата', objs: scene.children.slice(X1, X1 + 2) }],
+  no0: true, def: 5, fav: 5, ledMats: [MX.ledStrip], extra: [{ n: 'Огледало и аплици до него', objs: exMirror }, { n: 'LED в нишата', objs: scene.children.slice(X1, X1 + 2) }],
   variants: [
-    { n: 2, name: 'Един непрекъснат линеен LED профил по целия коридор', build: L => {
-      L.y = H; L.line(0.55, 1.15, 0.55, 0.3, 0.6).line(0.55, 0.92, 6.95, 0.92, 0.65); } },
-    { n: 5, name: 'LED в корниз над вратите (по южната стена) + 3 спота', build: L => {
-      L.cornice([[1.08, 1.385, 7.1775, 1.37, 0, -1]], 0.55, 0.22); L.y = H; L.spots([[0.55, 0.9], [2.6, 0.75], [5.0, 0.75]], 1.6, { dist: 5.5, angle: 0.8 }); } },
-    { n: 7, name: 'По снимката: скрит LED по периметъра на тавана, черни спотове, огледало с ореол, тънък аплик и рейки с вертикален LED', build: L => {
+    { n: 5, name: 'LED в корниз над вратите (акцентът по южната стена) + 6 спота, равномерно по целия коридор', build: L => {
+      L.cornice([[1.08, 1.385, 7.1775, 1.37, 0, -1]], 0.55, 0.22); L.y = H; L.spots([[0.55, 0.9], [1.95, 0.75], [3.05, 0.75], [4.15, 0.75], [5.25, 0.75], [6.4, 0.75]], 1.45, { dist: 5.5, angle: 0.8 }); } },
+    { n: 7, name: 'По снимката: скрит LED по периметъра на тавана, черни спотове, огледало с ореол, тънък аплик, рейки с вертикален LED + акцентът от 5 (LED в корниз над вратите)', build: L => {
       L.cove([1.205, 7.1775, 0, 1.37], 0.3, 0.1, 0.8);
       L.surf(2.9, 0.68, 1.5, { y: H }).surf(4.9, 0.66, 1.5, { y: H }).surf(6.6, 0.66, 1.3, { y: H }).surf(0.55, 1.0, 1.3, { y: H });
       L.halo(5.90, 1.58, 0, 0, 1, 0.5, 0.9, 0.35, false);
@@ -928,7 +926,12 @@ if (window.Tavan) Tavan({ THREE, scene, H, gain: 1.4,
       L.sconce(1.85, 1.6, zS(1.85), 0, -1, 'bar', 0.35);
       // the niche in the wardrobe gets vertical LED at both sides
       L.vstrip(3.13, 0.031, 0.52, 2.06, 0, 1, 0.12).vstrip(3.87, 0.031, 0.52, 2.06, 0, 1, 0.12);
-    } }
+      L.grp('LED в корниз над вратите'); L.cornice([[1.08, 1.385, 7.1775, 1.37, 0, -1]], 0.55, 0.22);
+    } },
+    { n: 8, name: 'Акцентът от 5 (LED в корниз над вратите) + непрекъснат линеен LED профил по средата на тавана', build: L => {
+      L.cornice([[1.08, 1.385, 7.1775, 1.37, 0, -1]], 0.55, 0.22); L.y = H; L.line(0.55, 1.4, 0.55, 0.3, 0.6).line(0.55, 0.78, 6.95, 0.78, 0.75); } },
+    { n: 9, name: 'Акцентът от 5 (LED в корниз над вратите) + 4 красиви плафона с опалово стъкло и месинг', build: L => {
+      L.cornice([[1.08, 1.385, 7.1775, 1.37, 0, -1]], 0.55, 0.22); L.y = H; L.deco(0.55, 0.95, 0.2, 0.9).deco(2.5, 0.72, 0.2, 0.9).deco(4.35, 0.72, 0.2, 0.9).deco(6.2, 0.72, 0.2, 0.9); } }
   ] });
 frame();
 // v6: wardrobe colour options (fronts + side panels)
@@ -956,6 +959,6 @@ document.getElementById('tone').onclick = () => setTone(tone + 1);
 setTone(0);
 window.__api = { setTone, ui: v => { for (const id of ['bar', 'hint']) document.getElementById(id).style.display = v ? '' : 'none'; }, setView, setMode, openAll, eye, checkOverlaps, ready: true };
 </script>
-<script src="../../room-switch.js?v=rs6"></script>
+<script src="../../room-switch.js?v=rs7"></script>
 </body>
 </html>

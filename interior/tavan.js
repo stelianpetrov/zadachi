@@ -59,6 +59,7 @@
         return gradTex(128, 128, function (g, w, h) { var gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
       }
       L.box = box; L.cyl = cyl; L.point = point; L.mat = Mx;
+      L.spotL = function (x, y, z, tx, ty, tz, I, a, d, c) { spotL(x, y, z, tx, ty, tz, I, a, d, c); return L; };
 
       // Suspended ceiling (gypsum board) d metres below the slab over the given rectangles
       L.drop = function (rects, d) {

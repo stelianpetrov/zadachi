@@ -39,11 +39,11 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 </style>
 </head>
 <body>
-<a class="__all" href="../apartament/?v=l8" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
+<a class="__all" href="../apartament/?v=e8" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
 <div id="stage" aria-label="3D визуализация на детската стая"></div>
 <div class="card">
   <h1>Детска стая</h1>
-  <p>Кошара-легло 70 × 140, скрин с повивалник, гардероб, люлеещ се стол за кърмене до прозорците, кът за четене и рафт за играчки. Вратата в долния десен ъгъл е към терасата, до нея има френски прозорци. ≈ 285 × 430 см, таван 270 см.</p>
+  <p>Стая за две деца (≈ 7 г.): 2 легла 90 × 200, 2 бюра под прозорците, гардероби до тавана и шкафове над леглата. Вратата в долния десен ъгъл е към терасата, до нея има френски прозорци. ≈ 285 × 430 см, таван 270 см.</p>
 </div>
 <div class="hint">Влачи за завъртане, скрол или щипване за приближаване</div>
 <div class="bar">
@@ -52,7 +52,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     <button type="button" data-view="entry" aria-pressed="false">От входа</button>
     <button type="button" data-view="door2" aria-pressed="false">От терасата</button>
     <button type="button" data-view="window" aria-pressed="false">От прозорците</button>
-    <button type="button" data-view="crib" aria-pressed="false">Кошарата</button>
+    <button type="button" data-view="crib" aria-pressed="false">Леглата</button>
     <button type="button" data-view="top" aria-pressed="false">Отгоре</button>
   </div>
   <div class="group" role="group" aria-label="Осветление">
@@ -64,7 +64,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tavan.js?v=d8"></script>
+<script src="../tavan.js?v=e8"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -230,109 +230,76 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   function curtain(x1,x2,mat,n){var w=(x2-x1)/n;for(var i=0;i<n;i++){var z=D-0.1-(i%2)*0.025;curtainObjs.push(box(x1+i*w,x1+(i+1)*w+0.01,0.01,2.5,z-0.012,z,mat,{cast:mat!==M.sheer}));}}
   curtain(0.1,0.42,M.linen,6);curtain(0.42,0.85,M.sheer,7);curtain(1.65,2.08,M.sheer,7);curtain(2.08,2.4,M.linen,6);
 
-  // ---------- Painted sage arch behind the crib (west wall) ----------
-  var CZ=2.175;
-  var arch=new THREE.Mesh(new THREE.CircleGeometry(0.78,64,0,Math.PI),M.sage);
-  arch.position.set(0.003,1.05,CZ);arch.rotation.y=Math.PI/2;walls.Wt.add(arch);
-  var archBase=new THREE.Mesh(new THREE.PlaneGeometry(1.56,1.05),M.sage);archBase.position.set(0.003,0.525,CZ);archBase.rotation.y=Math.PI/2;walls.Wt.add(archBase);
-
-  // ---------- Cot bed 70 × 140 (outer 76 × 145) along the west wall ----------
-  var cx1=0.03,cx2=0.79,cz1=CZ-0.725,cz2=CZ+0.725,ch=0.9;
-  [[cx1,cz1],[cx2-0.045,cz1],[cx1,cz2-0.045],[cx2-0.045,cz2-0.045]].forEach(function(p){box(p[0],p[0]+0.045,0,ch,p[1],p[1]+0.045,M.white);});
-  [cx1,cx2-0.045].forEach(function(x){box(x,x+0.045,ch-0.045,ch,cz1,cz2,M.white);box(x,x+0.045,0.2,0.25,cz1,cz2,M.white);
-    for(var sz=cz1+0.08;sz<cz2-0.06;sz+=0.075){box(x+0.01,x+0.035,0.25,ch-0.045,sz,sz+0.025,M.oak);}});
-  [cz1,cz2-0.045].forEach(function(z){box(cx1+0.045,cx2-0.045,0.2,ch-0.02,z,z+0.045,M.white);});
-  box(cx1+0.05,cx2-0.05,0.25,0.37,cz1+0.05,cz2-0.05,M.cream);
-  box(cx1+0.05,cx2-0.05,0.37,0.38,cz1+0.05,cz2-0.05,std({color:'#f8f5ef',roughness:1}),{cast:false});
-  box(cx1+0.07,cx2-0.07,0.38,0.42,CZ-0.05,cz2-0.08,M.blush);box(cx1+0.07,cx2-0.07,0.38,0.45,CZ-0.05,CZ,M.blush);
-  // teddy bear
-  sph(0.41,0.5,cz1+0.3,0.09,M.mustard,0.9,1.1,1);sph(0.41,0.64,cz1+0.3,0.065,M.mustard);
-  sph(0.36,0.69,cz1+0.3,0.025,M.mustard);sph(0.46,0.69,cz1+0.3,0.025,M.mustard);
-  // mobile
-  var MX=0.41,MZ=CZ-0.15;
-  cyl(0.05,cz1+0.35,0.012,ch,1.55,M.oak,12);
-  box(0.04,MX,1.53,1.555,cz1+0.34,cz1+0.37,M.oak);box(MX-0.005,MX+0.005,1.53,1.555,cz1+0.35,MZ,M.oak);
-  var mob=new THREE.Group();scene.add(mob);
-  var hoop=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.006,8,48),M.oak);hoop.rotation.x=Math.PI/2;hoop.position.set(MX,1.5,MZ);mob.add(hoop);
-  [[M.blush,0],[M.sage,1],[M.mustard,2],[M.cream,3],[M.sky,4]].forEach(function(a){var ang=a[1]/5*6.283,x=MX+Math.cos(ang)*0.16,z=MZ+Math.sin(ang)*0.16,y=1.25+(a[1]%2)*0.07;
-    var s=new THREE.Mesh(new THREE.CylinderGeometry(0.002,0.002,1.5-y),M.cream);s.position.set(x,(1.5+y)/2,z);mob.add(s);
-    var b=new THREE.Mesh(a[1]%2?new THREE.SphereGeometry(0.035,16,12):new THREE.OctahedronGeometry(0.04),a[0]);b.position.set(x,y,z);b.castShadow=true;mob.add(b);});
-
-  // Nightstand + mushroom night light (between crib and rocker)
-  var nz1=cz2+0.06,nz2=nz1+0.32;
-  box(0.03,0.36,0.04,0.5,nz1,nz2,M.white);box(0.05,0.34,0,0.04,nz1+0.02,nz2-0.02,M.oak);box(0.36,0.365,0.25,0.26,nz1,nz2,M.oakDark,{cast:false});
-  cyl(0.18,nz1+0.12,0.025,0.5,0.6,M.cream,16);var shroom=new THREE.Mesh(new THREE.SphereGeometry(0.07,24,12,0,6.283,0,Math.PI/2),paper);shroom.position.set(0.18,0.6,nz1+0.12);scene.add(shroom);
-  var nlL=pl(0.28,0.62,nz1+0.12,'#ffcf96',0.25,1.4);
-  box(0.12,0.26,0.5,0.62,nz2-0.08,nz2-0.04,M.white);
-
-  // ---------- Changing dresser 100 × 52 with changing pad (north wall) ----------
-  box(0.80,1.80,0.08,0.9,0,0.52,M.white);box(0.83,1.77,0,0.08,0.03,0.49,M.oak);
-  [0.35,0.62].forEach(function(y){box(0.80,1.80,y-0.003,y+0.003,0.52,0.523,M.oakDark,{cast:false});});
-  box(1.298,1.302,0.08,0.9,0.52,0.523,M.oakDark,{cast:false});
-  [[1.05,0.22],[1.55,0.22],[1.05,0.49],[1.55,0.49],[1.05,0.76],[1.55,0.76]].forEach(function(p){sph(p[0],p[1],0.535,0.017,M.oak);});
-  box(0.80,1.80,0.9,0.93,0,0.52,M.oak);
-  box(0.84,1.54,0.93,1.02,0.04,0.48,M.sage);box(0.88,1.50,0.93,0.99,0.08,0.44,M.cream);
-  box(1.58,1.76,0.93,1.08,0.1,0.38,M.oakDark);box(1.6,1.74,1.08,1.12,0.13,0.35,M.cream);
-  box(0.9,1.7,1.5,1.53,0,0.2,M.oak);box(0.9,1.7,1.85,1.88,0,0.2,M.oak);
+  // ---------- Стая за две деца (≈ 7 г.): 2 легла 90 × 200, 2 бюра под прозорците, гардероби до тавана ----------
   var bseed=rnd(4),bm=[M.blush,M.sage,M.mustard,M.sky,M.cream,M.terracotta];
-  function books(x0,y,n){var x=x0;for(var i=0;i<n;i++){var w=0.02+bseed()*0.02,h=0.15+bseed()*0.08;box(x,x+w,y,y+h,0.03,0.18,bm[Math.floor(bseed()*bm.length)]);x+=w+0.004;}}
-  books(0.95,1.53,8);cyl(1.55,0.1,0.05,1.53,1.65,M.pot,20,0.045);for(var i=0;i<14;i++){sph(1.55+(bseed()-0.5)*0.12,1.7+bseed()*0.1,0.1+(bseed()-0.5)*0.1,0.03,M.leaf,1,1.3,0.6);}
-  sph(1.05,1.95,0.1,0.07,M.cream);sph(1.05,2.06,0.1,0.05,M.cream);books(1.35,1.88,5);
-  [[1.0,2.1,0.24],[1.36,2.12,0.30],[1.6,2.08,0.2]].forEach(function(f,i){box(f[0],f[0]+f[2],f[1],f[1]+f[2]*1.25,0,0.02,M.oak);box(f[0]+0.02,f[0]+f[2]-0.02,f[1]+0.02,f[1]+f[2]*1.25-0.02,0.02,0.022,[M.blush,M.sage,M.sky][i],{cast:false});});
-
-  // ---------- Toy shelf (2 × 2 cubes) in the north-west corner ----------
-  var tx1=0,tx2=0.36,tz1=0.12,tz2=0.92;
-  box(tx1,tx2,0,0.8,tz1,tz2,M.oak);
-  [[0.04,0.4],[0.42,0.78]].forEach(function(y,yi){[[tz1+0.03,tz1+0.39],[tz1+0.41,tz2-0.03]].forEach(function(z,zi){
-    box(tx1+0.03,tx2+0.002,y[0],y[1],z[0],z[1],M.white);
-    if((yi+zi)%2===0)box(tx1+0.06,tx2-0.01,y[0]+0.01,y[1]-0.04,z[0]+0.02,z[1]-0.02,[M.sage,M.blush][zi]);
-    else{for(var k=0;k<4;k++)box(tx2-0.08,tx2-0.05,y[0],y[0]+0.18+k*0.02,z[0]+0.04+k*0.06,z[0]+0.08+k*0.06,bm[k]);}
-  });});
-  cyl(0.18,tz1+0.2,0.06,0.8,0.95,M.pot,20,0.05);for(var j=0;j<12;j++)sph(0.18+(bseed()-0.5)*0.15,1.0+bseed()*0.12,tz1+0.2+(bseed()-0.5)*0.15,0.035,M.leaf,1,1.3,0.6);
-  [M.terracotta,M.mustard,M.sage].forEach(function(m,i){var t=new THREE.Mesh(new THREE.TorusGeometry(0.1-i*0.025,0.011,8,24,Math.PI),m);t.position.set(0.18,0.82,tz2-0.2);t.rotation.y=Math.PI/2;t.castShadow=true;scene.add(t);});
-
-  // ---------- Rocking / nursing chair by the window + floor lamp ----------
-  var chx1=0.08,chx2=0.78,chz1=3.56,chz2=4.2;
-  var rocker=new THREE.Group();scene.add(rocker);
-  function rb(x1,x2,y1,y2,z1,z2,m){var b=box(x1,x2,y1,y2,z1,z2,m,{parent:rocker});return b;}
-  [[chz1,chz1+0.04],[chz2-0.04,chz2]].forEach(function(z){var r=new THREE.Mesh(new THREE.TorusGeometry(0.6,0.012,8,40,0.9),M.oak);r.position.set(0.43,0.6,(z[0]+z[1])/2);r.rotation.z=-Math.PI/2-0.45;rocker.add(r);});
-  rb(chx1+0.05,chx2-0.04,0.18,0.3,chz1+0.02,chz2-0.02,M.oak);
-  rb(chx1+0.06,chx2-0.05,0.3,0.46,chz1+0.08,chz2-0.08,M.cream);
-  rb(chx1,chx1+0.14,0.3,1.05,chz1+0.04,chz2-0.04,M.cream);
-  [chz1,chz2-0.1].forEach(function(z){rb(chx1+0.04,chx2-0.04,0.3,0.62,z,z+0.1,M.cream);});
-  rb(chx1+0.14,chx1+0.25,0.46,0.8,chz1+0.25,chz2-0.25,M.blush);
-  cyl(0.98,3.55,0.2,0,0.34,M.sage,32,0.18);
-  // floor lamp in the corner
-  cyl(0.17,3.4,0.12,0,0.03,M.black,24);cyl(0.17,3.4,0.012,0.03,1.45,M.black,8);
-  cyl(0.17,3.4,0.2,1.45,1.68,paper,32,0.14);var flL=pl(0.3,1.5,3.4,'#ffd2a0',0.45,2.5);
-
-  // ---------- Wardrobe 150 × 60, full height (east wall) ----------
-  box(2.25,W,0,0.08,1.0,2.5,M.oakDark);
-  box(2.25,W,0.08,H,1.0,2.5,M.white);
-  [1.5,2.0].forEach(function(z){box(2.247,2.25,0.08,H,z-0.002,z+0.002,M.oakDark,{cast:false});});
-  box(2.247,2.25,2.2-0.002,2.2+0.002,1.0,2.5,M.oakDark,{cast:false});
-  [1.46,1.54,1.96,2.04].forEach(function(z){box(2.23,2.247,0.95,1.3,z-0.006,z+0.006,M.oak);});
-  box(2.25,2.85,0,H,0.995,1.0,M.white,{cast:false});
-
-  // ---------- Reading nook: low bookcase with front-facing books + floor cushion ----------
-  var bx1=WX-0.3,bx2=WX,bz1=2.62,bz2=3.45;
-  box(bx1,bx2,0,0.65,bz1,bz2,M.oak);
-  [0.22,0.44,0.64].forEach(function(y,i){box(bx1-0.01,bx1+0.02,y-0.06,y,bz1+0.02,bz2-0.02,M.white);
-    for(var k=0;k<3;k++){var c=box(bx1+0.03,bx1+0.05,y-0.2+0.04,y+0.02,bz1+0.06+k*0.26,bz1+0.27+k*0.26,bm[(i*3+k)%bm.length]);c.rotation.z=0.12;}});
-  cyl(2.0,3.14,0.3,0,0.12,M.blush,40,0.3);cyl(2.0,3.14,0.22,0.12,0.14,M.cream,40,0.26);
-  cyl(2.08,2.6,0.15,0,0.3,std({color:'#c8a878',roughness:1}),32,0.17);sph(2.05,0.3,2.57,0.06,M.blush);sph(2.12,0.31,2.65,0.05,M.sky);
-
-  // ---------- Rug + play area ----------
-  var RX=1.5,RZ=2.0;
-  var rug=new THREE.Mesh(new THREE.CylinderGeometry(0.68,0.68,0.012,64),M.rug);rug.position.set(RX,0.006,RZ);rug.receiveShadow=true;scene.add(rug);
-  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.56,0.025,4,64),M.rugRing);ring.rotation.x=Math.PI/2;ring.position.set(RX,0.013,RZ);scene.add(ring);
-  [[RX-0.3,RZ],[RX+0.3,RZ]].forEach(function(p){[-1,1].forEach(function(s){var l=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.72),M.oak);l.position.set(p[0],0.33,p[1]+s*0.13);l.rotation.x=s*0.4;l.castShadow=true;scene.add(l);});});
-  var bar=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.66),M.oak);bar.rotation.z=Math.PI/2;bar.position.set(RX,0.66,RZ);scene.add(bar);
-  [[RX-0.15,M.blush],[RX,M.mustard],[RX+0.15,M.sage]].forEach(function(p){var s=new THREE.Mesh(new THREE.CylinderGeometry(0.002,0.002,0.18),M.cream);s.position.set(p[0],0.57,RZ);scene.add(s);sph(p[0],0.46,RZ,0.035,p[1]);});
-  box(RX-0.35,RX+0.35,0.012,0.03,RZ-0.25,RZ+0.25,M.sky);
-  [[RX-0.45,RZ+0.5,M.blush],[RX-0.35,RZ+0.57,M.sage],[RX-0.4,RZ+0.55,M.mustard,1]].forEach(function(b){box(b[0]-0.05,b[0]+0.05,0.012+(b[3]?0.1:0),0.112+(b[3]?0.1:0),b[1]-0.05,b[1]+0.05,b[2]);});
-  [M.terracotta,M.mustard,M.sage,M.sky].forEach(function(m,i){var t=new THREE.Mesh(new THREE.TorusGeometry(0.06-i*0.01,0.018,10,24),m);t.rotation.x=Math.PI/2;t.position.set(RX+0.45,0.03+i*0.035,RZ+0.45);t.castShadow=true;scene.add(t);});
-  cyl(RX+0.45,RZ+0.45,0.008,0.012,0.17,M.oak,8);
+  function books(x0,y,z1,z2,n,alongZ){var p=alongZ?z1:x0;for(var i=0;i<n;i++){var w=0.02+bseed()*0.02,h=0.15+bseed()*0.08,m=bm[Math.floor(bseed()*bm.length)];
+    if(alongZ)box(x0,x0+0.15,y,y+h,p,p+w,m);else box(p,p+w,y,y+h,z1,z2,m);p+=w+0.004;}}
+  // painted arches behind the beds (rose)
+  function archW(z,side){var a=new THREE.Mesh(new THREE.CircleGeometry(0.5,64,0,Math.PI),M.sage);var b=new THREE.Mesh(new THREE.PlaneGeometry(1.0,0.9),M.sage);
+    if(side==='Wt'){a.position.set(0.003,0.9,z);b.position.set(0.003,0.45,z);a.rotation.y=b.rotation.y=Math.PI/2;}
+    else{a.position.set(z,0.9,0.003);b.position.set(z,0.45,0.003);}
+    walls[side].add(a);walls[side].add(b);}
+  archW(1.25,'Wt');
+  // bed 90 × 200: x1..x2, z1..z2, head at z1 (dir=1) or z2 (dir=-1)
+  function bed(x1,x2,z1,z2,headZ1,duvet,pillow){
+    var hz=headZ1?z1:z2,s=headZ1?1:-1;
+    box(x1,x2,0.06,0.3,z1,z2,M.oak);box(x1+0.04,x2-0.04,0,0.06,z1+0.05,z2-0.05,M.oakDark);
+    box(x1+0.02,x2-0.02,0.3,0.48,z1+0.02,z2-0.02,M.cream);
+    var dz1=headZ1?z1+0.5:z1+0.02,dz2=headZ1?z2-0.02:z2-0.5;
+    box(x1+0.01,x2-0.01,0.48,0.54,dz1,dz2,duvet);box(x1,x1+0.02,0.3,0.54,dz1,dz2,duvet);box(x2-0.02,x2,0.3,0.54,dz1,dz2,duvet);
+    var pz=hz+s*0.08;box(x1+0.12,x2-0.12,0.48,0.62,Math.min(pz,pz+s*0.34),Math.max(pz,pz+s*0.34),pillow);
+    // upholstered headboard with a gold rim
+    box(x1,x2,0.3,1.0,Math.min(hz,hz+s*0.06),Math.max(hz,hz+s*0.06),M.blush);
+    box(x1,x2,1.0,1.02,Math.min(hz,hz+s*0.06),Math.max(hz,hz+s*0.06),M.brass);
+  }
+  // Bed 1 along the west wall, head to the north wall
+  bed(0.02,0.97,0.03,2.03,true,M.blush,M.cream);
+  // Bed 2 along the east wall (x to 2.695 under the step), head toward the entrance side
+  bed(1.745,2.695,0.98,2.98,true,M.sky,M.cream);
+  // slim book ledge filling the 15,5 cm step behind bed 2
+  box(2.695,W,0,0.62,0.98,2.53,M.white);box(2.69,W,0.62,0.65,0.98,2.53,M.oak);
+  // teddy bears
+  sph(0.5,0.68,0.5,0.08,M.mustard,0.9,1.1,1);sph(0.5,0.8,0.5,0.06,M.mustard);
+  sph(2.22,0.68,1.45,0.08,M.terracotta,0.9,1.1,1);sph(2.22,0.8,1.45,0.06,M.terracotta);
+  // ---------- Wardrobes to the ceiling ----------
+  function wardrobe(x1,x2,z1,z2,front,nd){ // front: 'S' (face +z) or 'E' (face +x)
+    box(x1,x2,0,0.08,z1,z2,M.oakDark);box(x1,x2,0.08,H,z1,z2,M.white);
+    var n=nd||2;
+    for(var i=1;i<n;i++){if(front==='S'){var x=x1+(x2-x1)*i/n;box(x-0.002,x+0.002,0.08,H,z2,z2+0.003,M.oakDark,{cast:false});}
+      else{var z=z1+(z2-z1)*i/n;box(x2,x2+0.003,0.08,H,z-0.002,z+0.002,M.oakDark,{cast:false});}}
+    var yy=2.05;if(front==='S')box(x1,x2,yy-0.002,yy+0.002,z2,z2+0.003,M.oakDark,{cast:false});else box(x2,x2+0.003,yy-0.002,yy+0.002,z1,z2,M.oakDark,{cast:false});
+    for(var j=0;j<n;j++){var c=(j+0.5)/n,o=(j%2?-1:1)*((front==='S'?(x2-x1):(z2-z1))/n/2-0.05);
+      if(front==='S')box(x1+(x2-x1)*c+o-0.01,x1+(x2-x1)*c+o+0.01,0.95,1.35,z2+0.003,z2+0.02,M.brass);
+      else box(x2+0.003,x2+0.02,0.95,1.35,z1+(z2-z1)*c+o-0.01,z1+(z2-z1)*c+o+0.01,M.brass);}
+  }
+  wardrobe(1.0,1.84,0,0.6,'S',2);           // north wall, between bed 1 and the entrance
+  wardrobe(0,0.6,2.1,3.0,'E',2);            // west wall, 2 doors (room for the desk chair)
+  // overhead cabinets above both beds (storage up to the ceiling)
+  box(0,0.38,1.85,H,0.62,2.03,M.white);box(0.38,0.383,1.85,H,1.32,1.33,M.oakDark,{cast:false});box(0.38,0.4,1.95,2.1,0.95,0.97,M.brass);box(0.38,0.4,1.95,2.1,1.68,1.70,M.brass);
+  box(2.35,W,1.85,H,0.98,2.53,M.white);box(2.347,2.35,1.85,H,1.75,1.76,M.oakDark,{cast:false});box(2.33,2.35,1.95,2.1,1.3,1.32,M.brass);box(2.33,2.35,1.95,2.1,2.2,2.22,M.brass);
+  // ---------- Two desks under the French windows ----------
+  var DZ1=3.6,DZ2=4.12;
+  [[0.06,1.0,M.blush],[1.08,2.02,M.sky]].forEach(function(d,i){
+    var x1=d[0],x2=d[1];
+    box(x1,x2,0.7,0.73,DZ1,DZ2,M.oak);
+    box(x1,x1+0.4,0,0.7,DZ1+0.02,DZ2,M.white);[0.24,0.47].forEach(function(y){box(x1,x1+0.4,y-0.002,y+0.002,DZ1+0.017,DZ1+0.02,M.oakDark,{cast:false});});
+    box(x2-0.04,x2,0,0.7,DZ1+0.03,DZ2,M.white);
+    // shelf + books on the desk, small pinboard
+    box(x1+0.5,x2-0.08,0.73,0.95,DZ2-0.18,DZ2-0.02,M.white);books(x1+0.52,0.95,DZ2-0.16,DZ2-0.04,6);
+    box(x1+0.06,x1+0.3,0.73,0.75,DZ1+0.15,DZ1+0.45,d[2]);
+    // chair
+    var cx=(x1+x2)/2+0.12,cz=DZ1-0.32;
+    cyl(cx,cz,0.24,0.02,0.04,M.black,5);cyl(cx,cz,0.025,0.04,0.42,M.black,12);
+    box(cx-0.22,cx+0.22,0.42,0.48,cz-0.2,cz+0.2,d[2]);box(cx-0.22,cx+0.22,0.48,0.9,cz-0.24,cz-0.19,d[2]);
+  });
+  // small bookcase by the terrace door
+  box(2.38,WX,0,1.2,2.98,3.5,M.oak);[0.4,0.8].forEach(function(y){box(2.38,WX-0.02,y-0.02,y,3.0,3.48,M.white);});
+  books(2.4,0.0,3.02,3.46,10,true);books(2.4,0.4,3.02,3.46,9,true);books(2.4,0.8,3.02,3.46,8,true);
+  cyl(2.53,3.24,0.06,1.2,1.34,M.pot,20,0.05);for(var j=0;j<12;j++)sph(2.53+(bseed()-0.5)*0.14,1.4+bseed()*0.12,3.24+(bseed()-0.5)*0.14,0.035,M.leaf,1,1.3,0.6);
+  // ---------- Rug in the free floor between the beds and the wardrobe ----------
+  var rug=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.012,64),M.rug);rug.position.set(1.33,0.006,2.7);rug.receiveShadow=true;scene.add(rug);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.45,0.022,4,64),M.rugRing);ring.rotation.x=Math.PI/2;ring.position.set(1.33,0.013,2.7);scene.add(ring);
+  [[1.15,2.55,M.blush],[1.28,2.62,M.sage],[1.2,2.58,M.mustard,1]].forEach(function(b){box(b[0]-0.05,b[0]+0.05,0.012+(b[3]?0.1:0),0.112+(b[3]?0.1:0),b[1]-0.05,b[1]+0.05,b[2]);});
   // ---------- Pendant (paper lantern) ----------
   var ceilingObjs=[ceil];
   ceilingObjs.push(cyl(1.4,2.0,0.004,2.4,H,M.cream,6));
@@ -369,7 +336,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     entry:{pos:[2.3,1.6,0.2],tgt:[0.6,0.8,3.6]},
     door2:{pos:[2.45,1.55,3.95],tgt:[0.4,0.9,1.3]},
     window:{pos:[1.7,1.5,4.05],tgt:[0.9,0.8,0.3]},
-    crib:{pos:[2.0,1.6,3.3],tgt:[0.3,0.6,1.9]},
+    crib:{pos:[1.35,1.6,3.3],tgt:[1.35,0.6,0.6]},
     top:{pos:[W/2,7.5,D/2+0.01],tgt:[W/2,0,D/2]}
   };
   window.__views=views;
@@ -395,14 +362,13 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     level:function(){return isNight?1:0;},
     toEvening:function(){if(!isNight)document.querySelector('button[data-mood="night"]').click();},
     currentName:'Досегашното: хартиен фенер в средата',
-    no0:true,def:2,extra:[{n:'Нощна лампа-гъбка',objs:[nlL]},{n:'Лампион до стола',objs:[flL]}],
+    no0:true,def:8,fav:8,
     variants:[
-      {n:2,name:'Плаващ таван със скрита LED ивица (мека, непряка светлина) + спот над повивалника',build:function(L){
-        L.cove([0,WX,0,D],0.35,0.12,0.55);L.spot(1.35,0.2,1.0,{aim:[1.35,0.9,0.7]});}},
-      {n:7,name:'LED в корниза за пердетата + плаващ таван със скрита LED + спот над повивалника',build:function(L){
-        L.pelmet(0,WX,D-0.28,D,0.32);L.cove([0,WX,0,D-0.3],0.35,0.12,0.5);L.spot(1.35,0.2,1.0,{aim:[1.35,0.9,0.7]});}},
-      {n:8,name:'LED в корниза за пердетата + две красиви лампи с опалово стъкло (над кътa за игра и над повивалника)',build:function(L){
-        L.pelmet(0,WX,D-0.28,D,0.35);L.y=H;L.deco(1.5,2.1,0.26,1.2).deco(1.3,0.75,0.18,0.8);}}
+      {n:8,name:'Без окачен таван: LED в корниза за пердетата, голяма лампа в центъра на стаята, лампа над двете бюра и лампи за четене до двете легла',build:function(L){
+        L.pelmet(0,WX,D-0.28,D,0.35);L.y=H;
+        L.grp('Лампа в центъра');L.deco(1.35,2.05,0.3,1.4);
+        L.grp('Лампа над бюрата');L.deco(1.04,3.72,0.22,1.0);
+        L.grp('Лампи за четене до леглата');L.sconce(0.003,1.25,0.45,1,0,'tube',0.35).sconce(W-0.003,1.25,1.25,-1,0,'tube',0.35);}}
     ]});
 
   // ---------- Цветове: избраната схема „Розово и злато“ (момиче) ----------
@@ -428,12 +394,11 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   function loop(now){
     var dt=Math.min((now-last)/1000,0.05);last=now;
     if(tween){tween.t=Math.min(1,tween.t+dt/0.9);var k=ease(tween.t);camera.position.lerpVectors(tween.fp,tween.tp,k);controls.target.lerpVectors(tween.ft,tween.tt,k);if(tween.t>=1)tween=null;}
-    mob.rotation.y+=dt*0.15;var c_=Math.cos(mob.rotation.y),s_=Math.sin(mob.rotation.y);mob.position.x=MX-(MX*c_+MZ*s_);mob.position.z=MZ-(-MX*s_+MZ*c_);
     controls.update();updateCutaway();renderer.render(scene,camera);requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 })();
 </script>
-<script src="../room-switch.js?v=rs6"></script>
+<script src="../room-switch.js?v=rs7"></script>
 </body>
 </html>
