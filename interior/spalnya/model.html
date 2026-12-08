@@ -76,7 +76,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tavan.js?v=t3"></script>
+<script src="../tavan.js?v=t4"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -257,8 +257,8 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   }
   curtainObjs.push(box(0.2,2.86,2.64,2.68,D-0.12,D-0.03,M.frame,{cast:false}));
   curtain(0.2,0.55,M.drape,6);curtain(0.52,1.05,M.sheer,8);curtain(1.75,2.25,M.sheer,8);curtain(2.22,2.62,M.drape,6);
-  curtainObjs.push(box(0.2,2.86,2.66,2.68,D-0.2,D-0.16,led,{cast:false}));
-  pl(1.5,2.5,D-0.3,'#ffd6a8',0.45,2.0);
+  var X0=scene.children.length;curtainObjs.push(box(0.2,2.86,2.66,2.68,D-0.2,D-0.16,led,{cast:false}));
+  pl(1.5,2.5,D-0.3,'#ffd6a8',0.45,2.0);var exCurt=scene.children.slice(X0);
 
   // ---------- Wardrobe with sliding doors ----------
   var mirror=std({color:'#c3cdd0',roughness:0.08,metalness:0.15});
@@ -275,11 +275,11 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   var duvet=std({color:'#d8cebf',roughness:1});
   box(0,0.03,0,H,0.58,2.64,M.sPl);
   for(var hi=0;hi<17;hi++){var zz=0.58+hi*0.12;box(0.03,0.11,0.18,1.25,zz+0.005,zz+0.115,head);}
-  box(0.02,0.16,1.25,1.29,0.58,2.64,M.sWD);box(0.03,0.05,1.29,1.3,0.6,2.62,led,{cast:false});
+  var X1=scene.children.length;box(0.02,0.16,1.25,1.29,0.58,2.64,M.sWD);box(0.03,0.05,1.29,1.3,0.6,2.62,led,{cast:false});
   pl(0.2,1.4,1.2,'#ffd2a0',0.3,1.2);pl(0.2,1.4,2.45,'#ffd2a0',0.3,1.2);
   box(0.3,1.95,0,0.08,1.12,2.52,M.black);
   box(0.3,1.95,0.01,0.02,1.12,2.52,led,{cast:false});
-  pl(1.1,0.05,1.82,'#ffd2a0',0.35,1.2);
+  pl(1.1,0.05,1.82,'#ffd2a0',0.35,1.2);var exBed=scene.children.slice(X1);
   box(0.1,2.1,0.08,0.32,1.02,2.62,M.sWD);
   box(0.12,2.08,0.32,0.54,1.04,2.6,mattress);
   box(0.3,2.1,0.52,0.61,1.02,2.62,duvet);box(0.28,0.42,0.53,0.63,1.02,2.62,duvet);
@@ -302,11 +302,11 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   box(0.399,0.402,0.59,0.592,VZ1+0.01,VZ2-0.01,M.matteBlack,{cast:false}); // drawer joint
   [0.68,0.51].forEach(function(yy){box(0.4,0.415,yy-0.006,yy+0.006,VZ-0.08,VZ+0.08,M.black);});
   box(0,0.42,0.76,0.785,VZ1-0.01,VZ2+0.01,M.sTop);                   // stone top
-  box(0.02,0.38,0.415,0.42,VZ1+0.02,VZ2-0.02,led,{cast:false});pl(0.25,0.3,VZ,'#ffd2a0',0.2,0.8);
+  var X2=scene.children.length;box(0.02,0.38,0.415,0.42,VZ1+0.02,VZ2-0.02,led,{cast:false});pl(0.25,0.3,VZ,'#ffd2a0',0.2,0.8);
   var mrr=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.012,64),std({color:'#c9d0d2',roughness:0.12,metalness:0.55}));mrr.rotation.z=Math.PI/2;mrr.position.set(0.016,1.3,VZ);scene.add(mrr);
   var mfr=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.008,10,64),M.black);mfr.rotation.y=Math.PI/2;mfr.position.set(0.022,1.3,VZ);scene.add(mfr);
   var mled=new THREE.Mesh(new THREE.TorusGeometry(0.29,0.006,8,64),led);mled.rotation.y=Math.PI/2;mled.position.set(0.006,1.3,VZ);scene.add(mled);
-  pl(0.35,1.3,VZ,'#ffd9b0',0.35,1.3);
+  pl(0.35,1.3,VZ,'#ffd9b0',0.35,1.3);var exVan=scene.children.slice(X2);
   box(0.12,0.3,0.785,0.795,VZ-0.2,VZ-0.04,M.travertine);                  // tray with jars
   cyl(0.18,VZ-0.15,0.025,0.795,0.87,M.pot,16);cyl(0.24,VZ-0.09,0.02,0.795,0.85,std({color:'#d8cebf',roughness:0.4}),16);
   cyl(0.2,VZ+0.17,0.04,0.785,0.92,M.travertine,20,0.03);
@@ -323,7 +323,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   box(2.65,W,0.8,0.84,1.03,2.87,M.sTop);
   box(W-0.03,W,0.84,H,1.05,2.85,M.sPl);
   box(2.77,W,0.84,H,1.05,1.09,M.sW);box(2.77,W,0.84,H,2.81,2.85,M.sW);box(2.77,W,0.84,H,1.93,1.97,M.sW);
-  [1.3,1.72,2.14].forEach(function(yy){box(2.77,W,yy,yy+0.035,1.09,2.81,M.sW);box(2.79,2.81,yy-0.008,yy,1.09,2.81,led,{cast:false});pl(2.88,yy-0.05,1.5,'#ffd2a0',0.2,0.9);pl(2.88,yy-0.05,2.4,'#ffd2a0',0.2,0.9);});
+  var X3=scene.children.length;[1.3,1.72,2.14].forEach(function(yy){box(2.77,W,yy,yy+0.035,1.09,2.81,M.sW);box(2.79,2.81,yy-0.008,yy,1.09,2.81,led,{cast:false});pl(2.88,yy-0.05,1.5,'#ffd2a0',0.2,0.9);pl(2.88,yy-0.05,2.4,'#ffd2a0',0.2,0.9);});var exShelf=scene.children.slice(X3);
   var bseed=rnd(5);
   var bookMats=[M.pillow,M.fabric2,M.travertine,M.walnutDark,std({color:'#d8cebf',roughness:1})];
   function books(z0,y,n){var z=z0;for(var i=0;i<n;i++){var w=0.025+bseed()*0.02,h=0.18+bseed()*0.1;box(2.8,2.98,y,y+h,z,z+w,bookMats[Math.floor(bseed()*bookMats.length)]);z+=w+0.004;}}
@@ -441,27 +441,21 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     level:function(){return isNight?1:0;},
     toEvening:function(){if(!isNight)document.querySelector('button[data-mood="night"]').click();},
     currentName:'Досегашното: черна релса с 3 спота пред гардероба',
+    no0:true,def:7,ledMats:[led],extra:[{n:'LED зад таблата и под леглото',objs:exBed},{n:'Лампа до леглото (глобус)',objs:bedGlobe},{n:'Тоалетка и огледало',objs:exVan},{n:'LED на рафтовете',objs:exShelf},{n:'LED над пердетата',objs:exCurt}],
     variants:[
-      {name:'Окачен таван с 7 вградени спота (около леглото, не над него)',build:function(L){
-        L.drop([[0,W,0,D]],0.1).spots([[0.8,0.95],[1.6,0.95],[2.4,0.95],[2.3,1.75],[2.3,2.55],[0.9,3.1],[1.9,3.1]],1.2);}},
-      {name:'Плаващ таван със скрита LED ивица + 3 спота пред гардероба',build:function(L){
+      {n:2,name:'Плаващ таван със скрита LED ивица + 3 спота пред гардероба',build:function(L){
         L.cove([0,W,0.6,D],0.38,0.12,0.55);L.spots([[0.8,0.79],[1.6,0.79],[2.4,0.79]],1.1);}},
-      {name:'Магнитни релси: спотове към гардероба и рафтовете + линеен модул',build:function(L){
+      {n:3,name:'Магнитни релси: спотове към гардероба и рафтовете + линеен модул',build:function(L){
         L.track(0.4,0.95,2.7,0.95,[[0.12,[0.6,1.2,0.55]],[0.5,[1.55,1.2,0.55]],[0.88,[2.45,1.2,0.55]]],[],1.3);
         L.track(2.2,1.25,2.2,3.25,[[0.15,[2.8,1.4,1.5]],[0.55,[2.8,1.2,2.4]],[0.9,[0.7,0.9,3.0]]],[[0.3,0.75]],1.3);}},
-      {name:'LED в корниз по стените (индиректно) + две висящи лампи до леглото',build:function(L){
-        L.cornice([[0,0.62,0,D,1,0],[0,D-0.001,W,D-0.001,0,-1],[W,D,W,0.62,-1,0]],0.6);
-        L.pendant(0.68,1.15,1.25,'globe',0.7);L.pendant(0.62,2.68,1.35,'globe',0.7);}},
-      {name:'Вградени линейни LED профили (П-образно около леглото)',build:function(L){
-        L.drop([[0,W,0,D]],0.08).line(0.35,0.95,2.7,0.95,0.6).line(2.35,1.25,2.35,3.15,0.6).line(0.35,3.15,2.05,3.15,0.6);}},
-      {name:'Един плосък кръгъл плафон Ø60 в средата (най-евтино)',build:function(L){
+      {n:6,name:'Един плосък кръгъл плафон Ø60 в средата (най-евтино)',build:function(L){
         L.plafond(1.5,1.95,0.3,1.7);}},
-      {name:'По снимката: стена с рейки зад леглото, LED, който облива стената отгоре, и високи стенни лампи-цилиндри от двете страни',hide:function(){return bedGlobe;},build:function(L){
+      {n:7,name:'По снимката: стена с рейки зад леглото, LED, който облива стената отгоре, и високи стенни лампи-цилиндри от двете страни, красиви плафони с опалово стъкло и месинг',hide:function(){return bedGlobe;},build:function(L){
         L.box(0.03,0.04,1.3,H-0.002,0.58,2.64,M.sWD);
         for(var z=0.6;z<2.63;z+=0.06)L.box(0.04,0.062,1.3,H-0.002,z,z+0.036,M.sW);
         L.wash([[0.063,0.58,0.063,2.64,1,0]],0.32,1.45);
         L.sconce(0.063,1.6,0.86,1,0,'tube',0.45).sconce(0.063,1.6,2.76,1,0,'tube',0.45);
-        L.y=H;L.spots([[0.7,0.85],[1.55,0.85]],0.8,{dist:4});}}
+        L.y=H;L.deco(1.0,0.95,0.2,0.55).deco(1.9,1.95,0.26,0.75);}}
     ]});
 
   function updateCutaway(){

@@ -120,7 +120,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../../tavan.js?v=t3"></script>
+<script src="../../tavan.js?v=t4"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -382,8 +382,10 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   curtainObjs.push(box(0.3,5.7,2.64,2.68,4.6,4.68,M.frame,{cast:false}));
   curtain(0.3,0.62,M.drape,6);curtain(0.62,1.12,M.sheer,8);curtain(1.9,2.4,M.sheer,8);curtain(2.4,2.72,M.drape,6);
   curtain(3.28,3.6,M.drape,6);curtain(3.6,4.1,M.sheer,8);curtain(4.9,5.4,M.sheer,8);curtain(5.4,5.72,M.drape,6);
+  var X0=scene.children.length;
   var cove=box(0.3,5.7,2.66,2.68,4.52,4.56,led,{cast:false});curtainObjs.push(cove);
   pl(1.5,2.5,4.5,'#ffcf94',0.45,2.2);pl(4.5,2.5,4.5,'#ffcf94',0.45,2.2);
+  var exCurt=scene.children.slice(X0);
 
   // ---------- Kitchen: U with peninsula, every front opens ----------
   // Layout follows the interior designer's plan (07.12): dishwasher by the fridge, sink, drawers, hob with the oven under it in the middle, wide drawers to the corner
@@ -546,9 +548,11 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     flapUp(FT2,s[0],s[1],UY,H,M.upTop,'големия горен шкаф');
   });
   // LED under the protruding top row lights the smaller fronts below
+  var X1=scene.children.length;
   box(1.91,5.42,UY-0.016,UY-0.012,LD+0.03,TD-0.01,led,{cast:false,noHit:true});
   box(2.95,4.7,1.435,1.445,LD-0.06,LD-0.025,led,{cast:false,noHit:true});
   [3.2,4.1].forEach(function(x){pl(x,1.38,0.28,'#ffd2a0',0.55,1.8);});
+  var exUnder=scene.children.slice(X1);
 
   // Counter appliances on the right run
   cyl(5.6,0.92,0.13,0.9,1.12,M.kG,40,0.12);var rc=new THREE.Mesh(new THREE.SphereGeometry(0.11,24,12,0,Math.PI*2,0,Math.PI/2),M.kG);rc.position.set(5.6,1.12,0.92);scene.add(rc);
@@ -743,6 +747,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   flapDown(FT,-3.88,-3.32,0.28,0.55,M.kW,'шкафа за техника',1.45);
   flapDown(FT,-3.32,-2.76,0.28,0.55,M.kW,'шкафа за книги',1.45);
   flapDown(FT,-2.76,-2.2,0.28,0.55,M.kW,'шкафа за игри',1.45);
+  var X2=scene.children.length;
   box(0,0.4,0.265,0.275,2.22,3.86,led,{cast:false,noHit:true});
   pl(0.35,0.18,2.6,'#ffd2a0',0.45,1.3);pl(0.35,0.18,3.5,'#ffd2a0',0.45,1.3);
   pl(0.3,2.5,2.9,'#ffd2a0',0.35,1.6);
@@ -771,6 +776,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   glowPlane(2.6,0.9,0.6,[0.035,H-0.4,2.68],Math.PI/2);
   glowPlane(0.7,1.9,0.75,[0.3,0.004,3.04],0,-Math.PI/2);          // light pool on the floor under the cabinet
   pl(0.2,2.4,2.0,'#ffd2a0',0.3,1.4);pl(0.2,2.4,3.8,'#ffd2a0',0.3,1.4);
+  var exTV=scene.children.slice(X2);
 
   box(0.55,2.55,0,0.012,1.8,4.42,M.rug,{cast:false});
   // L sofa with high backs, chaise toward the TV
@@ -1163,41 +1169,45 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     old:{objs:tvOldO,lights:tvOldL},
     addCeil:function(g){ceilingObjs.push(g);},
     level:function(){return isNight?1:0;},
+    ledMats:[led],extra:[{n:'LED около телевизора',objs:exTV},{n:'Скрита LED над пердетата',objs:exCurt},{n:'LED под горните шкафове',objs:exUnder},{n:'Висящи лампи-глобуси',objs:globeObjs}],
     toEvening:function(){if(!isNight)document.querySelector('button[data-mood="night"]').click();},
     currentName:'Досегашното: 3 черни релси и 5 спота',
     def:5,temps:true,
     variants:[
-      {n:5,name:'Вградени линейни LED профили (линии над кухнята, хола и трапезарията)',build:function(L){
-        L.drop([[0,W,0,D]],0.08).line(1.0,0.95,5.3,0.95,0.7).line(1.0,1.5,1.0,4.3,0.7).line(3.2,1.5,3.2,4.3,0.7).line(3.6,2.7,5.6,2.7,0.6);}},
-      {n:6,name:'Дървени рейки на тавана над хола (в цвета на кухнята) с LED линии между тях + спотове над плота',build:function(L){
-        var X1=0.35,X2=3.45,Z1=1.35,Z2=4.45,y=H-0.045;
-        for(var x=X1;x<X2-0.03;x+=0.09)L.box(x,x+0.04,y,H-0.001,Z1,Z2,M.kW);
-        L.box(X1-0.02,X2+0.02,H-0.012,H-0.001,Z1-0.02,Z2+0.02,L.mat.black);
-        L.y=y;[0.89,1.79,2.69].forEach(function(x){L.line(x+0.045,Z1+0.08,x+0.045,Z2-0.08,0.75,0.025);});
-        L.y=H;L.spots([[1.5,0.9],[2.4,0.9],[3.3,0.9],[4.2,0.9],[5.45,1.3],[4.0,2.6]],1.1,{angle:0.55});}},
+      {n:5,name:'Вградени линейни LED профили, подредени в рамки: правоъгълник над хола, правоъгълник над масата и линия над плота',build:function(L){
+        L.drop([[0,W,0,D]],0.08);
+        function frame(x1,x2,z1,z2,I){L.line(x1,z1,x2,z1,I).line(x1,z2,x2,z2,I).line(x1,z1,x1,z2,I).line(x2,z1,x2,z2,I);}
+        L.line(1.95,0.85,5.3,0.85,0.7);
+        frame(0.75,2.95,1.75,4.15,0.55);
+        frame(4.05,5.45,3.25,4.2,0.45);}},
+      {n:6,name:'Стената зад телевизора с дървени рейки, които продължават по тавана, с LED линии между тях + спотове над плота',build:function(L){
+        var Z1=1.47,Z2=3.9,XC=2.9,y=H-0.045;
+        L.grp('Рейки с LED (стена и таван)');
+        L.box(0.03,0.04,0.56,H,Z1,Z2,M.kWD);L.box(0,XC+0.02,H-0.012,H-0.001,Z1-0.02,Z2+0.02,L.mat.black);
+        for(var z=Z1+0.005;z<Z2-0.03;z+=0.07){L.box(0.04,0.066,0.56,H-0.001,z,z+0.04,M.kW);L.box(0.04,XC,y,H-0.013,z,z+0.04,M.kW);}
+        var tex=L.radTex();
+        [7,17,27].forEach(function(k){var zc=Z1+0.005+k*0.07+0.0575;
+          L.box(0.07,XC-0.03,H-0.022,H-0.013,zc-0.01,zc+0.01,L.emi('#ffd9ad',2.6));
+          L.box(0.031,0.042,0.62,H-0.03,zc-0.01,zc+0.01,L.emi('#ffd9ad',2.6));
+          L.glow(XC,0.45,tex,[XC/2,H-0.047,zc],Math.PI/2,0,0.45);
+          L.glow(0.45,H-0.6,tex,[0.068,(0.6+H)/2,zc],0,Math.PI/2,0.4);
+          for(var x=0.5;x<XC;x+=0.6)L.point(x,H-0.2,zc,0.3,1.8);
+          [1.0,1.8].forEach(function(yy){L.point(0.18,yy,zc,0.22,1.3);});});
+        L.grp('Подсветка зад телевизора');L.halo(0.066,1.435,3.1,1,0,1.4,0.77,0.45,false);
+        L.grp();L.y=H;L.spots([[1.5,0.9],[2.4,0.9],[3.3,0.9],[4.2,0.9],[5.45,1.3],[4.0,2.6]],1.1,{angle:0.55});}},
       {n:7,name:'Светещи опънати тавани (светлинни панели) над хола и по цялата кухня',build:function(L){
         L.drop([[0,W,0,D]],0.06);
         L.panel([1.0,5.3,0.72,1.32],0.45,0.9);L.panel([0.55,3.15,1.7,4.2],0.42,1.0);L.panel([3.75,5.45,2.45,2.85],0.3,0.85);}},
-      {n:8,name:'По снимката: стъклени висящи лампи над плота и масата, малки вградени спотове, LED само в корниза за пердетата и около телевизора, LED под шкафовете',hide:function(){return globeObjs;},build:function(L){
+      {n:8,name:'По снимката: стъклени висящи лампи над плота и масата, красиви плафони с опалово стъкло и месинг, LED само в корниза за пердетата и около телевизора, LED под шкафовете',hide:function(){return globeObjs;},build:function(L){
         L.y=H;
-        // small recessed spots: along the kitchen run, around the sofa and the dining zone (no light strips on the ceiling)
-        L.spots([[2.25,0.82],[3.05,0.82],[3.85,0.82],[4.65,0.82],[1.45,1.75],[1.45,2.9],[1.45,4.0],[3.1,1.8],[3.1,3.0],[3.1,4.05],[3.9,2.95]],0.75,{r:0.035,angle:0.5,dist:5});
-        // clear glass bell pendants with brass caps: 3 over the peninsula, 2 over the table
+        // decorative semi-flush lamps instead of small recessed spots
+        L.deco(2.65,0.95,0.16,0.7).deco(3.95,0.95,0.16,0.7).deco(1.3,2.35,0.2,0.85).deco(1.3,3.5,0.2,0.85).deco(3.15,3.0,0.16,0.7);
         [4.6,5.05,5.5].forEach(function(x){L.glassPendant(x,2.0,1.78,0.85,1.1);});
         [4.4,5.0].forEach(function(x){L.glassPendant(x,3.7,1.72,0.85,1.1);});
-        // hidden curtain cornice (gypsum pelmet) along the window wall: LED on top lights the ceiling, LED inside washes the curtains
-        var PZ=4.42,X1=0,X2=W-0.03,pw=X2-X1,pm=(X1+X2)/2;
-        L.box(X1,X2,H-0.15,H-0.045,PZ-0.02,PZ,M.ceiling);L.box(X1,X2,H-0.15,H-0.13,PZ,PZ+0.05,M.ceiling);
-        L.box(X1+0.02,X2-0.02,H-0.052,H-0.044,PZ+0.005,PZ+0.02,L.emi('#ffd9ad',2.6));
-        L.glow(pw,0.9,L.edgeTex(0.9),[pm,H-0.003,PZ-0.45],Math.PI/2,0,0.6);
-        L.box(X1+0.02,X2-0.02,H-0.012,H-0.004,PZ+0.08,PZ+0.095,L.emi('#ffd9ad',2.4));
-        L.glow(pw,1.5,L.edgeTex(1),[pm,H-0.75-0.13,4.6],0,Math.PI,0.55);
-        for(var i=0;i<5;i++){var x=X1+(i+0.5)*pw/5;L.point(x,H-0.12,PZ-0.2,0.35,2.2);L.point(x,H-0.35,4.55,0.3,1.6);}
-        // TV wall: LED slot in the ceiling washes the whole wall down to the TV (adds to the backlight behind the TV)
-        L.wash([[0.052,1.47,0.052,3.9,1,0]],0.3,1.2);
-        // LED under the wall cabinets washes the backsplash over the worktop
-        L.glow(3.45,0.55,L.edgeTex(1),[3.68,1.175,0.004],0,0,0.65);
-        [2.3,3.2,4.1,5.0].forEach(function(x){L.point(x,1.38,0.2,0.3,1.4);});}}
+        L.pelmet(0,W-0.03,4.42,D,0.35);
+        L.grp('LED над телевизора').wash([[0.052,1.47,0.052,3.9,1,0]],0.3,1.2);
+        L.grp('LED под шкафовете (по гърба на плота)');L.glow(3.45,0.55,L.edgeTex(1),[3.68,1.175,0.004],0,0,0.65);
+        [2.3,3.2,4.1,5.0].forEach(function(x){L.point(x,1.38,0.2,0.3,1.4);});L.grp();}}
     ]});
   window.__room.setNook=setNook;window.__room.setKitchen=setKitchen;window.__room.setSpot=setSpot;window.__room.setAcc=setAcc;window.__room.guests=function(on){tableG.userData.inter.target=on?1:0;};
   setMood(true);
