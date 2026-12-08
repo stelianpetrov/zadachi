@@ -48,7 +48,7 @@
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../../tavan.js?v=t3"></script>
+<script src="../../tavan.js?v=t4"></script>
 <script>
 /* Коридор v1. Units: metres. x along the long walls (0 = wall at the storage room),
    z into the room (0 = north wall with the entrance door), y up. Wall thickness T = 0.2. */
@@ -617,6 +617,7 @@ scDoors.forEach(r => owner.set(r, 'шкафчето под огледалото'
 { const p = new THREE.PointLight(0xffc27a, 0.2, 0.9, 2); p.position.set(cx, 0.15, 0.25); scene.add(p); extraLights.push([p, 0.0, 0.2]); }
 const ovalMirror = mirrorMat(cx, 1.58, 0.35);
 const OW = unit(cx, 0, 0, walls.N);
+const X0 = scene.children.length;
 // rectangular mirror 50 x 90 with a black frame and an LED halo behind it
 box(-0.25, 0.25, 1.13, 2.03, 0.0, 0.006, MX.ledStrip, { parent: OW, noHit: true, cast: false });
 box(-0.24, 0.24, 1.14, 2.02, 0.006, 0.026, MX.matteBlack, { parent: OW, noHit: true });
@@ -629,6 +630,7 @@ for (const sx of [-0.36, 0.36]) {
   for (const yy of [1.5, 1.76]) { const p = new THREE.PointLight(0xffc27a, 0.3, 1.3, 2); p.position.set(cx + sx, yy, 0.09); scene.add(p); extraLights.push([p, 0.05, 0.32]); }
 }
 { const p = new THREE.PointLight(0xffd6a0, 0.25, 1.4, 2); p.position.set(cx, 1.58, 0.12); scene.add(p); extraLights.push([p, 0.0, 0.25]); }
+const exMirror = [OW].concat(scene.children.slice(X0));
 
 // ---------- 5) floor finishes, runner, plants ----------
 {
@@ -688,6 +690,7 @@ for (const [x, z] of spots) {
   tvOldO.push(cyl(x, z, H - 0.124, H - 0.12, 0.03, M.led, { parent: ceiling, noHit: true, cast: false }));
   const p = new THREE.PointLight(0xffd6a0, 0.5, 4.2, 2); p.position.set(x, H - 0.2, z); scene.add(p); pls.push(p);
 }
+const X1 = scene.children.length;
 { const p = new THREE.PointLight(0xffc98a, 0.35, 1.8, 2); p.position.set(3.5, 1.95, 0.3); scene.add(p); extraLights.push([p, 0.05, 0.4]); }
 { const p = new THREE.PointLight(0xffc98a, 0.15, 0.8, 2); p.position.set(3.5, 0.05, 0.5); scene.add(p); extraLights.push([p, 0.0, 0.18]);
 }
@@ -907,19 +910,15 @@ if (window.Tavan) Tavan({ THREE, scene, H, gain: 1.4,
   addCeil: g => ceiling.add(g), reAdd: g => ceiling.add(g),
   level: () => mode === 'day' ? 0.5 : 1,
   currentName: 'Досегашното: 5 черни спота на тавана',
+  no0: true, def: 7, fav: 7, ledMats: [MX.ledStrip], extra: [{ n: 'Огледало и аплици до него', objs: exMirror }, { n: 'LED в нишата', objs: scene.children.slice(X1, X1 + 2) }],
   variants: [
-    { name: 'Вградени спотове: 7 в една линия по дължината + 2 при закачалката', build: L => {
+    { n: 1, name: 'Вградени спотове: 7 в една линия по дължината + 2 при закачалката', build: L => {
       L.y = H; L.spots([[0.45, 1.05], [0.75, 0.4], [1.75, 0.92], [2.65, 0.9], [3.55, 0.9], [4.45, 0.9], [5.35, 0.9], [6.25, 0.9], [6.95, 0.95]], 1.7, { dist: 5.5, angle: 0.8 }); } },
-    { name: 'Един непрекъснат линеен LED профил по целия коридор', build: L => {
+    { n: 2, name: 'Един непрекъснат линеен LED профил по целия коридор', build: L => {
       L.y = H; L.line(0.55, 1.15, 0.55, 0.3, 0.6).line(0.55, 0.92, 6.95, 0.92, 0.65); } },
-    { name: 'Скрита LED ивица по двете дълги стени (плаващ таван)', build: L => {
-      L.cove([1.205, 7.1775, 0, 1.37], 0.3, 0.1, 0.95); L.spots([[0.55, 0.6], [0.55, 1.3]], 1.4, { dist: 5 }); } },
-    { name: 'Магнитна релса по дължината: спотове към гардероба, нишата и огледалото', build: L => {
-      L.y = H; L.track(0.6, 0.95, 6.95, 0.95, [[0.02, [0.5, 1.0, 0.3]], [0.2, [1.9, 1.2, 0.3]], [0.36, [2.9, 1.0, 0.3]], [0.6, [4.3, 1.0, 1.3]], [0.82, [6.1, 1.3, 1.3]], [0.97, [7.0, 1.2, 0.5]]], [[0.42, 0.55], [0.66, 0.78]], 2.0); } },
-    { name: 'LED в корниз над вратите (по южната стена) + 3 спота', build: L => {
+    { n: 5, name: 'LED в корниз над вратите (по южната стена) + 3 спота', build: L => {
       L.cornice([[1.08, 1.385, 7.1775, 1.37, 0, -1]], 0.55, 0.22); L.y = H; L.spots([[0.55, 0.9], [2.6, 0.75], [5.0, 0.75]], 1.6, { dist: 5.5, angle: 0.8 }); } },
-    { name: 'Три плоски кръгли плафона (най-евтино)', build: L => { L.y = H; L.plafond(0.55, 0.95, 0.2, 1.2).plafond(3.0, 0.8, 0.22, 1.4).plafond(5.6, 0.8, 0.22, 1.4); } },
-    { name: 'По снимката: скрит LED по периметъра на тавана, черни спотове, огледало с ореол, тънък аплик и рейки с вертикален LED', build: L => {
+    { n: 7, name: 'По снимката: скрит LED по периметъра на тавана, черни спотове, огледало с ореол, тънък аплик и рейки с вертикален LED', build: L => {
       L.cove([1.205, 7.1775, 0, 1.37], 0.3, 0.1, 0.8);
       L.surf(2.9, 0.68, 1.5, { y: H }).surf(4.9, 0.66, 1.5, { y: H }).surf(6.6, 0.66, 1.3, { y: H }).surf(0.55, 1.0, 1.3, { y: H });
       L.halo(5.90, 1.58, 0, 0, 1, 0.5, 0.9, 0.35, false);

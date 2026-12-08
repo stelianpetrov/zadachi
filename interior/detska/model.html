@@ -64,7 +64,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tavan.js?v=t3"></script>
+<script src="../tavan.js?v=t4"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -262,7 +262,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   var nz1=cz2+0.06,nz2=nz1+0.32;
   box(0.03,0.36,0.04,0.5,nz1,nz2,M.white);box(0.05,0.34,0,0.04,nz1+0.02,nz2-0.02,M.oak);box(0.36,0.365,0.25,0.26,nz1,nz2,M.oakDark,{cast:false});
   cyl(0.18,nz1+0.12,0.025,0.5,0.6,M.cream,16);var shroom=new THREE.Mesh(new THREE.SphereGeometry(0.07,24,12,0,6.283,0,Math.PI/2),paper);shroom.position.set(0.18,0.6,nz1+0.12);scene.add(shroom);
-  pl(0.28,0.62,nz1+0.12,'#ffcf96',0.25,1.4);
+  var nlL=pl(0.28,0.62,nz1+0.12,'#ffcf96',0.25,1.4);
   box(0.12,0.26,0.5,0.62,nz2-0.08,nz2-0.04,M.white);
 
   // ---------- Changing dresser 100 × 52 with changing pad (north wall) ----------
@@ -304,7 +304,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   cyl(0.98,3.55,0.2,0,0.34,M.sage,32,0.18);
   // floor lamp in the corner
   cyl(0.17,3.4,0.12,0,0.03,M.black,24);cyl(0.17,3.4,0.012,0.03,1.45,M.black,8);
-  cyl(0.17,3.4,0.2,1.45,1.68,paper,32,0.14);pl(0.3,1.5,3.4,'#ffd2a0',0.45,2.5);
+  cyl(0.17,3.4,0.2,1.45,1.68,paper,32,0.14);var flL=pl(0.3,1.5,3.4,'#ffd2a0',0.45,2.5);
 
   // ---------- Wardrobe 150 × 60, full height (east wall) ----------
   box(2.25,W,0,0.08,1.0,2.5,M.oakDark);
@@ -395,19 +395,47 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     level:function(){return isNight?1:0;},
     toEvening:function(){if(!isNight)document.querySelector('button[data-mood="night"]').click();},
     currentName:'Досегашното: хартиен фенер в средата',
+    no0:true,def:2,extra:[{n:'Нощна лампа-гъбка',objs:[nlL]},{n:'Лампион до стола',objs:[flL]}],
     variants:[
-      {name:'Окачен таван с 6 спота (нито един над кошарата, за да не блести в очите на бебето)',build:function(L){
-        L.drop([[0,W,0,D]],0.1).spots([[1.35,0.75],[1.7,1.6],[1.7,2.8],[1.4,3.75],[0.55,3.35],[2.25,3.3]],1.1);}},
-      {name:'Плаващ таван със скрита LED ивица (мека, непряка светлина) + спот над повивалника',build:function(L){
+      {n:2,name:'Плаващ таван със скрита LED ивица (мека, непряка светлина) + спот над повивалника',build:function(L){
         L.cove([0,WX,0,D],0.35,0.12,0.55);L.spot(1.35,0.2,1.0,{aim:[1.35,0.9,0.7]});}},
-      {name:'Звездно небе + скрита LED ивица (за заспиване)',build:function(L){
-        L.cove([0,WX,0,D],0.35,0.12,0.45);L.stars([0.4,WX-0.4,0.4,D-0.4],140);}},
-      {name:'LED в корниз по стените + висяща лампа-глобус в средата',build:function(L){
-        L.cornice([[0,0.02,0,D,1,0],[0,D-0.001,WX,D-0.001,0,-1],[0.02,0.001,1.7,0.001,0,1]],0.6);L.pendant(1.4,2.0,2.0,'globe',1.0);}},
-      {name:'Релса по средата: спотове към повивалника, гардероба и люлеещия се стол + линеен модул',build:function(L){
-        L.track(1.65,0.45,1.65,3.95,[[0.06,[1.35,0.9,0.7]],[0.4,[2.0,1.2,1.7]],[0.92,[0.45,0.8,3.3]]],[[0.48,0.75]],1.3);}},
-      {name:'Един плосък кръгъл плафон Ø60 (най-евтино)',build:function(L){L.plafond(1.45,2.2,0.3,1.8);}}
+      {n:7,name:'LED в корниза за пердетата + плаващ таван със скрита LED + спот над повивалника',build:function(L){
+        L.pelmet(0,WX,D-0.28,D,0.32);L.cove([0,WX,0,D-0.3],0.35,0.12,0.5);L.spot(1.35,0.2,1.0,{aim:[1.35,0.9,0.7]});}},
+      {n:8,name:'LED в корниза за пердетата + две красиви лампи с опалово стъкло (над кътa за игра и над повивалника)',build:function(L){
+        L.pelmet(0,WX,D-0.28,D,0.35);L.y=H;L.deco(1.5,2.1,0.26,1.2).deco(1.3,0.75,0.18,0.8);}},
+      {n:9,name:'LED в корниза за пердетата + звездно небе над кътa за игра + мека LED светлина по стената с арката + лампа над повивалника',build:function(L){
+        L.pelmet(0,WX,D-0.28,D,0.3);L.stars([0.95,2.15,1.35,2.75],90);L.grp('LED по стената с арката').wash([[0.004,1.2,0.004,3.15,1,0]],0.2,1.1);L.grp();L.y=H;L.deco(1.3,0.75,0.18,0.8);}}
     ]});
+
+  // ---------- „Цветове“: цялостни цветови схеми на стаята (момиче: розови акценти) ----------
+  (function(){
+    var PAL={sage:M.sage,sageDeep:M.sageDeep,blush:M.blush,cream:M.cream,mustard:M.mustard,terracotta:M.terracotta,sky:M.sky,rug:M.rug,rugRing:M.rugRing,linen:M.linen};
+    var ORIG={};Object.keys(PAL).forEach(function(k){ORIG[k]='#'+PAL[k].color.getHexString();});ORIG.wall='#'+M.wall.color.getHexString();
+    var CV=[
+      ['Досегашна: градинско зелено и бежово',{}],
+      ['Пудра и крем: розова арка, розово бельо и възглавници, топли бели стени',{sage:'#e6c3bf',sageDeep:'#d6a8a4',blush:'#e9b4b4',mustard:'#efd2bb',terracotta:'#d9a0a0',sky:'#eadbd6',linen:'#ecd3cf',rugRing:'#e3c2bd',wall:'#f6efea'}],
+      ['Розово и маслина: зелената арка остава, всички акценти стават розови',{blush:'#e7a9b5',mustard:'#c9b88f',terracotta:'#d08a98',sky:'#dfe3cf',linen:'#e8c8cd',rugRing:'#d9b8bd'}],
+      ['Розово и злато: арка в пепел от рози, златисти акценти, нежно розови стени',{sage:'#e2aab3',sageDeep:'#cf8f9b',blush:'#f0c4c9',mustard:'#d6b06a',terracotta:'#c97f8c',sky:'#f3e1e3',linen:'#f1d9dc',rug:'#f3e8e2',rugRing:'#d6b06a',wall:'#f7ecec'}],
+      ['Лавандула и розово: лилава арка, розови акценти, светли стени',{sage:'#cbbcdc',sageDeep:'#b4a2c9',blush:'#eab3c3',mustard:'#f1d3b5',terracotta:'#d99aae',sky:'#d9d0ea',linen:'#e5d6ea',rugRing:'#cfc0de',wall:'#f4f0f6'}]
+    ];
+    var bar=document.querySelector('.bar'),moodG=document.querySelector('[data-mood]').closest('.group');
+    var g=document.createElement('div');g.className='group vgrp';g.setAttribute('role','group');g.setAttribute('aria-label','Цветове');
+    g.innerHTML='<span class="glab">Цветове</span>';
+    var nm=document.createElement('div');nm.id='cvName';nm.style.cssText='position:fixed;left:20px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:5;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;max-width:calc(100% - 40px);backdrop-filter:blur(12px)';
+    document.body.appendChild(nm);
+    var bs=CV.map(function(c,i){var b=document.createElement('button');b.type='button';b.textContent=i;b.title=c[0];b.setAttribute('data-cvet',i);b.addEventListener('click',function(){setCv(i,true);});g.appendChild(b);return b;});
+    bar.insertBefore(g,moodG);
+    function setCv(i,user){
+      var c=CV[i][1];
+      Object.keys(PAL).forEach(function(k){PAL[k].color.set(c[k]||ORIG[k]);});
+      Object.keys(wallMats).forEach(function(k){wallMats[k].color.set(c.wall||ORIG.wall);});
+      bs.forEach(function(b,j){b.setAttribute('aria-pressed',j===i?'true':'false');});
+      nm.textContent='Цветове '+i+' · '+CV[i][0];
+      try{var q=new URLSearchParams(location.search);if(i)q.set('cvet',i);else q.delete('cvet');var s2=q.toString();history.replaceState(null,'',(s2?'?'+s2:location.pathname)+location.hash);}catch(e){}
+    }
+    var q0=parseInt(new URLSearchParams(location.search).get('cvet'),10);setCv(q0>=0&&q0<CV.length?q0:0,false);
+    window.__cvet=function(i){setCv(i,false);};
+  })();
 
   function updateCutaway(){
     var p=camera.position;

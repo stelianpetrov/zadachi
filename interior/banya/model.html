@@ -75,7 +75,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tavan.js?v=t3"></script>
+<script src="../tavan.js?v=t4"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -224,8 +224,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   // niche lining: oak back, stone sill, LED on top
   box(nx1,nx2,ny1,ny2,CZ-ND,CZ-ND+0.01,M.oak,{cast:false});
   box(nx1,nx2,ny1-0.005,ny1+0.005,CZ-ND,CZ+0.005,M.stone,{cast:false});
-  box(nx1+0.01,nx2-0.01,ny2-0.012,ny2-0.004,CZ-ND+0.01,CZ-ND+0.03,LED.niche,{cast:false,noHit:true});
-  pl((nx1+nx2)/2,ny2-0.05,CZ-0.02,'#ffd2a0',{full:0.25,eve:0.4,night:0.08},0.7);
+  var X2=scene.children.length;box(nx1+0.01,nx2-0.01,ny2-0.012,ny2-0.004,CZ-ND+0.01,CZ-ND+0.03,LED.niche,{cast:false,noHit:true});
+  pl((nx1+nx2)/2,ny2-0.05,CZ-0.02,'#ffd2a0',{full:0.25,eve:0.4,night:0.08},0.7);var exNiche=scene.children.slice(X2);
   [[2.38,0.2,M.bottle],[2.47,0.17,M.amber],[2.56,0.21,M.bottle]].forEach(function(o){cyl(o[0],CZ-0.04,0.03,ny1+0.005,ny1+0.005+o[1],o[2],20);cyl(o[0],CZ-0.04,0.008,ny1+0.005+o[1],ny1+0.03+o[1],M.black,10);});
   for(var tw0=0;tw0<2;tw0++){var twr=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.18,20),M.towel2);twr.rotation.z=Math.PI/2;twr.position.set(2.74,ny1+0.05+tw0*0.09,CZ-0.04);scene.add(twr);}
   face(2.129,H/2,0.15,0.3,H,-Math.PI/2,tileMat(wallTile,0.3,H));
@@ -240,6 +240,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   ceilingObjs.push(box(0.025,0.045,H-0.015,H-0.005,0.02,D-0.02,LED.top,{cast:false,noHit:true}));
   ceilingObjs.push(box(W-0.045,W-0.025,H-0.015,H-0.005,0.32,D-0.02,LED.top,{cast:false,noHit:true}));
   var tvOldL=[];
+  // medium round ceiling lamp Ø40 in the middle of the floating panel (variant 0), lights the room better
+  ceilingObjs.push(cyl(1.05,0.7,0.2,H-0.115,H-0.08,M.white,48));
+  ceilingObjs.push(cyl(1.05,0.7,0.185,H-0.118,H-0.115,LED.top,48));
+  tvOldL.push(pl(1.05,H-0.35,0.7,'#ffe2bd',{full:0.7,eve:1.0,night:0},4.5));
   [[0.45,0.7],[1.5,0.15],[1.5,1.25],[2.6,0.75]].forEach(function(q){tvOldL.push(pl(q[0],H-0.12,q[1],'#ffcf94',{full:0.3,eve:0.5,night:0},1.8));});
 
   // Recessed downlights
@@ -325,18 +329,19 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   var MW=0.7,MH=0.95,MY=1.63;
   var mirror=new THREE.Mesh(rrect(MW,MH,0.14),mirrorMat);mirror.position.set(0.5,MY,0.03);mirrorG.add(mirror);
   var halo=new THREE.Mesh(rrect(MW+0.035,MH+0.035,0.155),LED.mirror);halo.position.set(0.5,MY,0.02);mirrorG.add(halo);
-  var mBack=box(0.5-MW/2+0.04,0.5+MW/2-0.04,MY-MH/2+0.04,MY+MH/2-0.04,0.004,0.02,M.matteBlack,{parent:mirrorG,cast:false});
-  var mirrorLight=pl(0.5,1.6,0.25,'#ffd6a4',{full:0.45,eve:0.6,night:0},1.6);
+  var X0=scene.children.length;var mBack=box(0.5-MW/2+0.04,0.5+MW/2-0.04,MY-MH/2+0.04,MY+MH/2-0.04,0.004,0.02,M.matteBlack,{parent:mirrorG,cast:false});
+  var mirrorLight=pl(0.5,1.6,0.25,'#ffd6a4',{full:0.45,eve:0.6,night:0},1.6);var exMir=[mirrorG].concat(scene.children.slice(X0));
   var mirrorOn=1;
   makeInter(mirrorG,'Светлина на огледалото',function(o,k){mirrorOn=k;if(MOODS)applyMood();o.userData.inter.label=k>0.5?'Изгаси огледалото':'Светни огледалото';},1);
 
   // Two slim pendants beside the mirror
+  var X1=scene.children.length;
   [0.075,0.925].forEach(function(x){
     cyl(x,0.14,0.003,1.62,H,M.black,6);
     cyl(x,0.14,0.028,1.3,1.62,M.black,24);
     cyl(x,0.14,0.024,1.295,1.302,LED.pend,24);
     pl(x,1.25,0.14,'#ffd6a0',{full:0.25,eve:0.35,night:0},1.4);
-  });
+  });var exPend=scene.children.slice(X1);
 
   // ---------- Toilet pier with lit niches above ----------
   var px1=1.12,px2=1.78,pz=0.22;
@@ -412,8 +417,6 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   // linear drain + floor LED strip
   box(2.86,2.92,0.001,0.004,0.36,1.32,M.matteBlack,{cast:false});
   for(var dr=0;dr<24;dr++){box(2.87,2.91,0.0035,0.0045,0.37+dr*0.039,0.38+dr*0.039,M.black,{cast:false});}
-  box(gx+0.03,W-0.02,0.002,0.006,D-0.035,D-0.02,LED.low,{cast:false,noHit:true});
-  pl(2.5,0.12,1.2,'#ffc488',{full:0.12,eve:0.3,night:0.3},1.2);
   // ceiling rain head
   cyl(2.57,0.82,0.01,2.28,H-0.08,M.black,12);
   cyl(2.57,0.82,0.16,2.255,2.28,M.black,48);
@@ -554,26 +557,26 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     addCeil:function(g){ceilingObjs.push(g);},
     level:function(){return mood==='full'?1:mood==='eve'?0.7:0;},
     toEvening:function(){if(mood==='night')document.querySelector('button[data-mood="eve"]').click();},
-    currentName:'Досегашното: плаващ панел с LED + 3 луни (светят на „Ярко“)',
+    currentName:'Досегашното: плаващ панел с LED, кръгла лампа Ø40 в средата + 3 луни (светят на „Ярко“)',
+    ledMats:[LED.mirror,LED.pend,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'Висящи лампи до огледалото',objs:exPend},{n:'LED в нишата на душа',objs:exNiche}],
     variants:[
-      {name:'Окачен влагоустойчив таван с 4 вградени спота IP44 (мивка, тоалетна, вход, душ IP65)',build:function(L){
-        L.drop([[0,W,0,D]],0.1).spots([[0.5,0.85],[1.45,0.9],[0.9,1.1],[2.57,0.75]],1.0,{dist:4.5});}},
-      {name:'Скрита LED ивица по периметъра + 2 спота (мивка и душ)',build:function(L){
+      {n:2,name:'Скрита LED ивица по периметъра + 2 спота (мивка и душ)',build:function(L){
         L.cove([0,W,0,D],0.26,0.1,0.45);L.spots([[0.5,0.13],[2.57,1.26]],1.0,{dist:4.5});}},
-      {name:'Вградени линейни LED профили (по дължината + в душа)',build:function(L){
-        L.drop([[0,W,0,D]],0.08).line(0.2,0.95,2.0,0.95,0.6).line(2.57,0.45,2.57,1.25,0.6);}},
-      {name:'LED в корниз по двете дълги стени (меко, непряко) + спот в душа',build:function(L){
-        L.cornice([[0.02,D-0.001,2.1,D-0.001,0,-1],[0.02,0.62,0.02,D,1,0]],0.5);L.spot(2.57,0.75,1.0,{dist:4.5});}},
-      {name:'Два плоски влагозащитени плафона IP44 (най-евтино)',build:function(L){L.plafond(0.95,0.75,0.2,1.2).plafond(2.57,0.75,0.17,1.0);}},
-      {name:'По снимката: голяма квадратна плоска лампа с черен кант и ореол, кръгло огледало Ø80 с подсветка, светеща ниша в душа + спот IP65',build:function(L){
-        L.square(1.08,0.7,0.5,1.5);
-        L.spot(2.57,1.12,0.9,{dist:4.5});
+      {n:6,name:'По снимката: голяма квадратна плоска лампа с черен кант и ореол, кръгло огледало Ø80 с подсветка, светеща ниша в душа, LED лента по тавана като във вариант 0 + спот IP65',build:function(L){
+        L.grp('LED лента по тавана (като в 0)');
+        L.box(0.07,W-0.07,H-0.08,H-0.04,0.07,D-0.07,M.ceiling);
+        var e=L.emi('#ffd9ad',2.4),tx=L.edgeTex(0.9);
+        L.box(0.02,W-0.02,H-0.015,H-0.005,0.025,0.045,e);L.box(0.02,W-0.02,H-0.015,H-0.005,D-0.045,D-0.025,e);L.box(0.025,0.045,H-0.015,H-0.005,0.02,D-0.02,e);L.box(W-0.045,W-0.025,H-0.015,H-0.005,0.32,D-0.02,e);
+        L.glow(W,0.5,tx,[W/2,H-0.003,0.27],Math.PI/2,0,0.5);L.glow(W,0.5,tx,[W/2,H-0.003,D-0.27],Math.PI/2,Math.PI,0.5);
+        [[0.45,0.7],[1.5,0.15],[1.5,1.25],[2.6,0.75]].forEach(function(q){L.point(q[0],H-0.12,q[1],0.4,1.8);});
+        L.grp();L.y=H-0.08;L.square(1.08,0.7,0.5,1.5);
+        L.spot(2.57,1.12,0.9,{dist:4.5,y:H-0.08});
         L.halo(0.5,1.63,0,0,1,0.8,0.8,0.4,true);
-        L.glow(nx2-nx1-0.02,ny2-ny1-0.01,L.edgeTex(1.2),[(nx1+nx2)/2,(ny1+ny2)/2,CZ-ND+0.012],0,0,0.7);
-        L.point((nx1+nx2)/2,ny2-0.06,CZ-0.03,0.35,0.9);}}
+        L.grp('Ниша в душа (по-силно)');L.glow(nx2-nx1-0.02,ny2-ny1-0.01,L.edgeTex(1.2),[(nx1+nx2)/2,(ny1+ny2)/2,CZ-ND+0.012],0,0,0.7);
+        L.point((nx1+nx2)/2,ny2-0.06,CZ-0.03,0.35,0.9);L.grp();}}
     ],
     onChange:function(i){
-      var r=i===6;mirror.geometry.dispose();halo.geometry.dispose();
+      var r=i===2;mirror.geometry.dispose();halo.geometry.dispose();
       mirror.geometry=r?rrect(0.8,0.8,0.4):rrect(MW,MH,0.14);halo.geometry=r?rrect(0.835,0.835,0.4175):rrect(MW+0.035,MH+0.035,0.155);
       mBack.scale.set(r?0.8:1,r?0.7:1,1);cubeDirty=0;
     }});
