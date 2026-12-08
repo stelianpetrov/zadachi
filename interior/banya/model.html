@@ -195,6 +195,9 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   var ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),M.ground);
   ground.rotation.x=-Math.PI/2;ground.position.set(W/2,-0.01,D/2);ground.receiveShadow=true;ground.userData.noHit=true;scene.add(ground);
   ZONE='f';var floor=new THREE.Mesh(new THREE.PlaneGeometry(W,D),tileMat(floorTile,W,D,0.45));ZONE='w';
+  // separate shower floor (x 2.13–W, z 0.30–D) so the shower can take its own tiles
+  ZONE='sf';var sfloor=new THREE.Mesh(new THREE.PlaneGeometry(W-2.13,D-0.30),tileMat(floorTile,W-2.13,D-0.30,0.45));ZONE='w';
+  sfloor.rotation.x=-Math.PI/2;sfloor.position.set((2.13+W)/2,0.0015,(0.30+D)/2);sfloor.receiveShadow=true;scene.add(sfloor);
   floor.rotation.x=-Math.PI/2;floor.position.set(W/2,0.001,D/2);floor.receiveShadow=true;scene.add(floor);
 
   var walls={N:new THREE.Group(),S:new THREE.Group(),Wt:new THREE.Group(),E:new THREE.Group()};
@@ -221,7 +224,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   box(ch1,W,0,H,0,CZ-ND,M.shell);
   box(ch1,nx1,0,H,CZ-ND,CZ,M.shell);box(nx2,W,0,H,CZ-ND,CZ,M.shell);
   box(nx1,nx2,0,ny1,CZ-ND,CZ,M.shell);box(nx1,nx2,ny2,H,CZ-ND,CZ,M.shell);
-  ZONE='a';face((ch1+nx1)/2,H/2,CZ+0.001,nx1-ch1,H,0,tileMat(wallTile,nx1-ch1,H));
+  ZONE='c';face((ch1+nx1)/2,H/2,CZ+0.001,nx1-ch1,H,0,tileMat(wallTile,nx1-ch1,H));
   face((nx2+W)/2,H/2,CZ+0.001,W-nx2,H,0,tileMat(wallTile,W-nx2,H));
   face((nx1+nx2)/2,ny1/2,CZ+0.001,nx2-nx1,ny1,0,tileMat(wallTile,nx2-nx1,ny1));
   face((nx1+nx2)/2,(ny2+H)/2,CZ+0.001,nx2-nx1,H-ny2,0,tileMat(wallTile,nx2-nx1,H-ny2));
@@ -296,6 +299,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   var vesselG=new THREE.Group();scene.add(vesselG);vesselG.visible=false;
   box(bx1,bx2,ty1,ty2,bz1,bz2,M.top,{parent:vesselG});
   var vOut=cyl(0.5,0.28,0.19,ty2,ty2+0.13,M.ceramic,48,0.2,vesselG);vOut.scale.set(1.22,1,0.88);
+  var vR=new THREE.Group();vesselG.add(vR);
+  box(0.29,0.71,ty2,ty2+0.12,0.12,0.44,M.ceramic,{parent:vR});box(0.31,0.69,ty2+0.119,ty2+0.121,0.14,0.42,std({color:'#e9e6e0',roughness:0.2}),{parent:vR,cast:false});
   var vIn=cyl(0.5,0.28,0.175,ty2+0.129,ty2+0.131,std({color:'#e9e6e0',roughness:0.2}),48,0.175,vesselG);vIn.scale.set(1.22,1,0.88);vIn.castShadow=false;
   pl(0.5,0.12,0.42,'#ffc488',{full:0.15,eve:0.35,night:0.35},1.1);
   function drawer(y1,y2,label,items,boxTop){
@@ -379,7 +384,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   box(1.3,1.6,0,0.4,pz,0.47,M.wc);
   var seat=cyl(1.45,0.47,0.18,0.4,0.43,M.wc,48,0.18);seat.scale.z=1.42;
   // bidet hand shower on the pier side
-  box(px2,px2+0.02,0.7,0.76,0.1,0.14,M.black);cyl(px2+0.035,0.12,0.012,0.6,0.78,M.black,12);cyl(px2+0.03,0.12,0.006,0.3,0.6,M.black,8);
+  box(1.67,1.71,0.7,0.76,pz,pz+0.02,M.black);cyl(1.69,pz+0.035,0.012,0.6,0.78,M.black,12);cyl(1.69,pz+0.03,0.006,0.3,0.6,M.black,8);
+  // the gap between the WC wall and the chimney is not a cavity: it is boxed in flush with the WC wall up to the ceiling
+  box(px2,ch1,0,H,0,pz,M.shell);
+  face((px2+ch1)/2,H/2,pz+0.001,ch1-px2,H,0,tileMat(wallTile,ch1-px2,H));
 
   var southStart=scene.children.length;
   // ---------- Urinal on the south wall ----------
@@ -469,7 +477,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
   // ---------- Walk mode ----------
   var walk=false,yaw=-Math.PI/2,pitch=-0.08,EYE=1.6,R=0.17;
-  var obstacles=[[0,0.97,0,0.52],[1.1,1.8,0,0.24],[1.26,1.64,0,0.73],[0.91,1.19,1.18,D],[2.11,2.15,0.3,0.92],[2.13,W,0,0.3]];
+  var obstacles=[[0,0.97,0,0.52],[1.1,2.15,0,0.24],[1.26,1.64,0,0.73],[0.91,1.19,1.18,D],[2.11,2.15,0.3,0.92],[2.13,W,0,0.3]];
   function free(x,z){
     if(x<R||x>W-R||z<R||z>D-R)return false;
     for(var i=0;i<obstacles.length;i++){var o=obstacles[i];if(x>o[0]-R&&x<o[1]+R&&z>o[2]-R&&z<o[3]+R)return false;}
@@ -719,25 +727,24 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       rust:lazy('rust',function(){return T(micro({base:'#7c5340',dark:'#5a3a2a',light:'#9b6d55',seed:129,tw:512,th:1024,grout:'#6b4636'}),1.2,2.4,0.7);}),
       verde:lazy('verde',function(){return T(slab({kind:'crack',base:'#22392f',vein:'#d5ded6',vein2:'#6f8f80',grout:'#1d3129',seed:131,tw:512,th:1024,n:10,var:0.04}),1.2,2.4,0.15);}),
       emper:lazy('emper',function(){return T(slab({kind:'crack',base:'#5b4130',vein:'#dcc6a8',vein2:'#8b6b4f',grout:'#4f3828',seed:133,tw:512,th:1024,n:11,var:0.04}),1.2,2.4,0.18);}),
+      kitkat:lazy('kitkat',function(){return T(glazed({cols:30,rows:3,base:'#3a3836',cols2:['#353331','#3d3b38','#42403d','#2f2e2c','#393735'],grout:'#262524',var:0.12,gap:2,seed:141}),0.6,0.6,0.12);}),
+      kitkatC:lazy('kitkatC',function(){return T(glazed({cols:30,rows:3,base:'#b8a48c',cols2:['#b29d84','#bca891','#c4b29c','#a8937a','#b7a287'],grout:'#9f8c76',var:0.1,gap:2,seed:143}),0.6,0.6,0.12);}),
+      hexG:lazy('hexG',function(){return hexes({cols:['#2f2e2c','#363432','#3d3b38','#292826'],grout:'#1f1e1d',seed:145,rough:0.3});}),
       greyM:lazy('greyM',function(){return T(slab({kind:'crack',base:'#d6cfc5',vein:'#4a4540',vein2:'#7d766d',grout:'#cac3b9',seed:111,tw:512,th:1024,n:9,var:0.03}),1.2,2.4,0.2);}),
       cremaM:lazy('cremaM',function(){return T(slab({kind:'crack',base:'#e0d4c2',vein:'#7c6650',vein2:'#a8916f',grout:'#d2c6b4',seed:113,tw:512,th:1024,n:8,var:0.03}),1.2,2.4,0.2);}),
     };
     var DES=[
       {n:'Сегашният: топъл беж камък 120×60, дъб, черен обков',wall:'beige',acc:'beige',floor:'beigeF',wood:'oak',fin:'black',shell:'#cfc5b7',stone:'#d9cfc1'},
       {n:'Сив бетон + релеф (по снимка 1): топло сиви плочки 120×60 като бетон, релефна сива стена зад мивката, светъл дъб, черен обков',wall:'conc',acc:'conc',floor:'concF',wood:'light',fin:'black',shell:'#aaa59e',stone:'#b3aea7',flute:'#9a958d'},
-      {n:'Мрамор + черно (по снимка 2): сив мрамор с тъмни жилки, черна тоалетна и обков, дъб, под като бетон 120×60',wall:'greyM',acc:'greyM',floor:'concF',wood:'oak',fin:'black',shell:'#d8d2c9',stone:'#ddd7ce',wc:'#1d1c1b'},
-      {n:'Тъмен бетон + орех (по снимка 3): тъмнокафяв бетон зад мивката и в душа, светли грейж плочки, орехов панел над тоалетната, орехов шкаф с мивка-купа, огледало Ø90, хром',wall:'greige',acc:'darkC',vac:'darkC',floor:'greigeF',wood:'walnutR',panel:'walnutR',fin:'chrome',shell:'#cbc2b6',stone:'#cfc6ba',mirror:'round90',vessel:true,slats:false},
-      {n:'Антрацит + тиково дърво: антрацитен камък зад мивката и в душа, грейж стени, тиков панел и шкаф, мивка-купа, огледало-капсула, черен обков',wall:'greige',acc:'anth',vac:'anth',floor:'greigeF',wood:'teak',panel:'teak',fin:'black',shell:'#cbc2b6',stone:'#cfc6ba',mirror:'pill',vessel:true,slats:false},
-      {n:'Ръждив камък + опушен дъб: теракотено-кафяв камък зад мивката и в душа, грейж стени, тъмен опушен дъб, мивка-купа, огледало Ø90, четкан месинг',wall:'greige',acc:'rust',vac:'rust',floor:'greigeF',wood:'smoked',panel:'smoked',fin:'brass',shell:'#cbc2b6',stone:'#cfc6ba',mirror:'round90',vessel:true,slats:false},
-      {n:'Зелен мрамор + орех: тъмнозелен мрамор с бели жилки зад мивката и в душа, грейж стени, орех, мивка-купа, огледало-арка, месинг',wall:'greige',acc:'verde',vac:'verde',floor:'greigeF',wood:'walnutR',panel:'walnutR',fin:'brass',shell:'#cbc2b6',stone:'#cfc6ba',mirror:'arch',vessel:true,slats:false},
-      {n:'Кафяв мрамор Emperador + тик: кафяв мрамор със светли жилки зад мивката и в душа, грейж стени, тиков панел, мивка-купа, огледало Ø90, черен обков',wall:'greige',acc:'emper',vac:'emper',floor:'greigeF',wood:'teak',panel:'teak',fin:'black',shell:'#cbc2b6',stone:'#cfc6ba',mirror:'round90',vessel:true,slats:false}
+      {n:'Точно по снимката: светли грейж плочки 60×120, тъмнокафяв бетон зад мивката и на задната стена на душа, орехов панел над тоалетната до тавана, орехов шкаф с правоъгълна мивка-купа, огледало Ø90 със студена светлина, хром',wall:'greige',acc:'greige',chim:'darkC',vac:'darkC',floor:'greigeF',wood:'walnutR',panel:'walnutR',fin:'chrome',shell:'#cbc2b6',stone:'#cfc6ba',mirror:'round90',vessel:'rect',slats:false,cool:true},
+      {n:'Като снимката, но душът с различни плочки: тъмни гланцирани вертикални ленти 2×20 (kit-kat) по стените на душа, графитена шестоъгълна мозайка на пода в душа, орех, черен обков',wall:'greige',acc:'kitkat',chim:'kitkat',sfloor:'hexG',vac:'darkC',floor:'greigeF',wood:'walnutR',panel:'walnutR',fin:'black',shell:'#cbc2b6',stone:'#cfc6ba',mirror:'round90',vessel:'rect',slats:false}
     ];
     var woodCache={};
     function setDesign(i,save){
       var d=DES[i];cur=i;
       var tw=TX[d.wall](),ta=TX[d.acc](),tf=TX[d.floor]();
-      var tv=TX[d.vac||d.wall]();
-      TM.forEach(function(e){var t=e.z==='f'?tf:e.z==='a'?ta:e.z==='v'?tv:tw;var m=e.m;
+      var tv=TX[d.vac||d.wall](),tc=TX[d.chim||d.acc](),tsf=TX[d.sfloor||d.floor]();
+      TM.forEach(function(e){var t=e.z==='f'?tf:e.z==='sf'?tsf:e.z==='a'?ta:e.z==='c'?tc:e.z==='v'?tv:tw;var m=e.m;
         if(m.map&&m.map!==t.tex)m.map.dispose();var c=t.tex.clone();c.needsUpdate=true;c.repeat.set(e.w/t.sx,e.h/(t.sy||t.sx));m.map=c;m.roughness=t.rough;m.needsUpdate=true;});
       var wd=WOOD[d.wood];
       if(!woodCache[d.wood])woodCache[d.wood]=[woodTex(wd[0],wd[1],3),woodTex(wd[2],wd[3],5)];
@@ -748,7 +755,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       if(d.flute){M.slatW.map=null;M.slatW.color.set(d.flute).convertSRGBToLinear();M.slatW.roughness=0.85;}else{M.slatW.map=M.oak.map;M.slatW.color.set('#ffffff');M.slatW.roughness=0.55;}
       M.slatW.needsUpdate=true;
       westSlats.forEach(function(m){m.visible=d.slats!==false;});
-      vesselG.visible=!!d.vessel;
+      vesselG.visible=!!d.vessel;vOut.visible=vIn.visible=d.vessel===true;vR.visible=d.vessel==='rect';
+      LED.mirror.emissive.set(d.cool?'#e8f0ff':'#ffd29a');
       if(d.vessel){M.top.map=woodCache[d.wood][0];M.top.color.set('#ffffff');M.top.roughness=0.45;}else{M.top.map=null;M.top.color.copy(M.ceramic.color);M.top.roughness=0.12;}M.top.needsUpdate=true;
       wcPanel.visible=!!d.panel;
       if(d.panel){var pw=WOOD[d.panel],pk='panel_'+d.panel;if(!woodCache[pk])woodCache[pk]=woodTex(pw[0],pw[1],17);M.panel.map=woodCache[pk];M.panel.needsUpdate=true;}
