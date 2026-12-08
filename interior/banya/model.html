@@ -560,10 +560,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     level:function(){return mood==='full'?1:mood==='eve'?0.7:0;},
     toEvening:function(){if(mood==='night')document.querySelector('button[data-mood="eve"]').click();},
     currentName:'Досегашното: плаващ панел с LED, кръгла лампа Ø40 в средата + 3 луни (светят на „Ярко“)',
-    def:6,fav:6,ledMats:[LED.mirror,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'LED в нишата на душа',objs:exNiche}],
+    no0:true,def:6,fav:6,ledMats:[LED.mirror,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'LED в нишата на душа',objs:exNiche}],
     variants:[
-      {n:2,name:'Скрита LED ивица по периметъра + 2 спота (мивка и душ)',build:function(L){
-        L.cove([0,W,0,D],0.26,0.1,0.45);L.spots([[0.5,0.13],[2.57,1.26]],1.0,{dist:4.5});}},
       {n:6,name:'По снимката: голяма квадратна плоска лампа с черен кант и ореол, кръгло огледало Ø80 с подсветка, светеща ниша в душа, LED лента по тавана като във вариант 0 + спот IP65',build:function(L){
         L.grp('LED лента по тавана (като в 0)');
         L.box(0.07,W-0.07,H-0.08,H-0.04,0.07,D-0.07,M.ceiling);
@@ -575,10 +573,25 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
         L.spot(2.57,1.12,0.9,{dist:4.5,y:H-0.08});
         L.halo(0.5,1.63,0,0,1,0.8,0.8,0.4,true);
         L.grp('Ниша в душа (по-силно)');L.glow(nx2-nx1-0.02,ny2-ny1-0.01,L.edgeTex(1.2),[(nx1+nx2)/2,(ny1+ny2)/2,CZ-ND+0.012],0,0,0.7);
+        L.point((nx1+nx2)/2,ny2-0.06,CZ-0.03,0.35,0.9);L.grp();}},
+      {n:7,name:'Като 6 (същият окачен таван с LED лента, огледало Ø80, светеща ниша), но вместо квадратната лампа: 4 вградени спота (мивка, тоалетна, пред душа) + спот IP65 в душа',build:function(L){
+        L.grp('LED лента по тавана (като в 6)');
+        L.box(0.07,W-0.07,H-0.08,H-0.04,0.07,D-0.07,M.ceiling);
+        var e=L.emi('#ffd9ad',2.4),tx=L.edgeTex(0.9);
+        L.box(0.02,W-0.02,H-0.015,H-0.005,0.025,0.045,e);L.box(0.02,W-0.02,H-0.015,H-0.005,D-0.045,D-0.025,e);L.box(0.025,0.045,H-0.015,H-0.005,0.02,D-0.02,e);L.box(W-0.045,W-0.025,H-0.015,H-0.005,0.32,D-0.02,e);
+        L.glow(W,0.5,tx,[W/2,H-0.003,0.27],Math.PI/2,0,0.5);L.glow(W,0.5,tx,[W/2,H-0.003,D-0.27],Math.PI/2,Math.PI,0.5);
+        [[0.45,0.7],[1.5,0.15],[1.5,1.25],[2.6,0.75]].forEach(function(q){L.point(q[0],H-0.12,q[1],0.4,1.8);});
+        L.grp('Спотове');L.y=H-0.08;
+        L.spot(0.5,0.62,1.6,{dist:4.5,aim:[0.5,0.85,0.25]});
+        L.spot(1.45,0.72,1.4,{dist:4.5});
+        L.spot(1.0,1.05,1.3,{dist:4.5});L.spot(1.95,1.05,1.3,{dist:4.5});
+        L.spot(2.57,1.12,1.3,{dist:4.5});
+        L.grp();L.halo(0.5,1.63,0,0,1,0.8,0.8,0.4,true);
+        L.grp('Ниша в душа (по-силно)');L.glow(nx2-nx1-0.02,ny2-ny1-0.01,L.edgeTex(1.2),[(nx1+nx2)/2,(ny1+ny2)/2,CZ-ND+0.012],0,0,0.7);
         L.point((nx1+nx2)/2,ny2-0.06,CZ-0.03,0.35,0.9);L.grp();}}
     ],
     onChange:function(i){
-      var r=i===2;mirror.geometry.dispose();halo.geometry.dispose();
+      var r=i>=1;mirror.geometry.dispose();halo.geometry.dispose();
       mirror.geometry=r?rrect(0.8,0.8,0.4):rrect(MW,MH,0.14);halo.geometry=r?rrect(0.835,0.835,0.4175):rrect(MW+0.035,MH+0.035,0.155);
       mBack.scale.set(r?0.8:1,r?0.7:1,1);cubeDirty=0;
     }});
