@@ -75,7 +75,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tavan.js?v=t1"></script>
+<script src="../tavan.js?v=t3"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -325,7 +325,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   var MW=0.7,MH=0.95,MY=1.63;
   var mirror=new THREE.Mesh(rrect(MW,MH,0.14),mirrorMat);mirror.position.set(0.5,MY,0.03);mirrorG.add(mirror);
   var halo=new THREE.Mesh(rrect(MW+0.035,MH+0.035,0.155),LED.mirror);halo.position.set(0.5,MY,0.02);mirrorG.add(halo);
-  box(0.5-MW/2+0.04,0.5+MW/2-0.04,MY-MH/2+0.04,MY+MH/2-0.04,0.004,0.02,M.matteBlack,{parent:mirrorG,cast:false});
+  var mBack=box(0.5-MW/2+0.04,0.5+MW/2-0.04,MY-MH/2+0.04,MY+MH/2-0.04,0.004,0.02,M.matteBlack,{parent:mirrorG,cast:false});
   var mirrorLight=pl(0.5,1.6,0.25,'#ffd6a4',{full:0.45,eve:0.6,night:0},1.6);
   var mirrorOn=1;
   makeInter(mirrorG,'Светлина на огледалото',function(o,k){mirrorOn=k;if(MOODS)applyMood();o.userData.inter.label=k>0.5?'Изгаси огледалото':'Светни огледалото';},1);
@@ -564,8 +564,19 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
         L.drop([[0,W,0,D]],0.08).line(0.2,0.95,2.0,0.95,0.6).line(2.57,0.45,2.57,1.25,0.6);}},
       {name:'LED в корниз по двете дълги стени (меко, непряко) + спот в душа',build:function(L){
         L.cornice([[0.02,D-0.001,2.1,D-0.001,0,-1],[0.02,0.62,0.02,D,1,0]],0.5);L.spot(2.57,0.75,1.0,{dist:4.5});}},
-      {name:'Два плоски влагозащитени плафона IP44 (най-евтино)',build:function(L){L.plafond(0.95,0.75,0.2,1.2).plafond(2.57,0.75,0.17,1.0);}}
-    ]});
+      {name:'Два плоски влагозащитени плафона IP44 (най-евтино)',build:function(L){L.plafond(0.95,0.75,0.2,1.2).plafond(2.57,0.75,0.17,1.0);}},
+      {name:'По снимката: голяма квадратна плоска лампа с черен кант и ореол, кръгло огледало Ø80 с подсветка, светеща ниша в душа + спот IP65',build:function(L){
+        L.square(1.08,0.7,0.5,1.5);
+        L.spot(2.57,1.12,0.9,{dist:4.5});
+        L.halo(0.5,1.63,0,0,1,0.8,0.8,0.4,true);
+        L.glow(nx2-nx1-0.02,ny2-ny1-0.01,L.edgeTex(1.2),[(nx1+nx2)/2,(ny1+ny2)/2,CZ-ND+0.012],0,0,0.7);
+        L.point((nx1+nx2)/2,ny2-0.06,CZ-0.03,0.35,0.9);}}
+    ],
+    onChange:function(i){
+      var r=i===6;mirror.geometry.dispose();halo.geometry.dispose();
+      mirror.geometry=r?rrect(0.8,0.8,0.4):rrect(MW,MH,0.14);halo.geometry=r?rrect(0.835,0.835,0.4175):rrect(MW+0.035,MH+0.035,0.155);
+      mBack.scale.set(r?0.8:1,r?0.7:1,1);cubeDirty=0;
+    }});
 
   function updateCutaway(){
     var p=camera.position;

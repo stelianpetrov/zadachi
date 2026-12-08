@@ -4,7 +4,7 @@
   window.Tavan = function (o) {
     var THREE = o.THREE || window.THREE, scene = o.scene, H = o.H;
     var WARM = '#ffd9ad', NEUTRAL = '#ffe6c8';
-    var cur = 0, built = {}, oldParents = [];
+    var cur = 0, built = {}, oldParents = [], hidden = [];
     function lab(i) { return i ? (o.variants[i - 1].n != null ? o.variants[i - 1].n : i) : 0; }
     function idxOf(n) { for (var i = 1; i <= o.variants.length; i++) if (String(lab(i)) === String(n)) return i; return -1; }
     var TEMPS = o.temps ? [[2700, 'Топла', '#ffaa5e'], [3000, 'Топло бяла', '#ffc489'], [3500, 'Естествено бяла', '#ffdfbd'], [4000, 'Неутрална', '#f3f2ff']] : null;
@@ -200,6 +200,100 @@
         for (var i = 0; i < n; i++) { s = (s * 9301 + 49297) % 233280; var a = s / 233280; s = (s * 9301 + 49297) % 233280; var b = s / 233280; var p = new THREE.Mesh(g, m); p.position.set(r[0] + a * (r[1] - r[0]), y, r[2] + b * (r[3] - r[2])); add(p); }
         return L;
       };
+      // ---------- v3 (по снимките): стенни лампи, огледала с подсветка, LED по стени, стъклени висящи лампи ----------
+      L.emi = emi; L.glow = glowPlane; L.edgeTex = edgeTex; L.radTex = radTex; L.spotL = spotL;
+      // a box centred at (cx,cy,cz) on a wall with normal (nx,nz): a = size along the wall, h = height, d = depth out of the wall
+      function wbox(cx, cy, cz, a, h, d, nx, nz, mat) {
+        var sx = Math.abs(nx) > 0.5 ? d : a, sz = Math.abs(nx) > 0.5 ? a : d;
+        return box(cx - sx / 2, cx + sx / 2, cy - h / 2, cy + h / 2, cz - sz / 2, cz + sz / 2, mat);
+      }
+      L.wbox = wbox;
+      // LED hidden in a slot in the ceiling next to a wall; the light washes DOWN the wall (seg = [x1,z1,x2,z2,nx,nz])
+      L.wash = function (segs, I, reach) {
+        reach = reach || 1.3; var tW = edgeTex(1);
+        segs.forEach(function (s) {
+          var x1 = s[0], z1 = s[1], x2 = s[2], z2 = s[3], nx = s[4], nz = s[5], len = Math.hypot(x2 - x1, z2 - z1), ang = Math.atan2(nx, nz);
+          var mx = (x1 + x2) / 2, mz = (z1 + z2) / 2, ax = Math.abs(x2 - x1) > Math.abs(z2 - z1);
+          // dark slot 6 cm wide in the ceiling with the LED strip at its wall side
+          var g = 0.06;
+          if (ax) { box(Math.min(x1, x2), Math.max(x1, x2), H - 0.004, H - 0.001, Math.min(z1, z1 + nz * g), Math.max(z1, z1 + nz * g), Mx.black); box(Math.min(x1, x2), Math.max(x1, x2), H - 0.006, H - 0.004, Math.min(z1 + nz * 0.004, z1 + nz * 0.022), Math.max(z1 + nz * 0.004, z1 + nz * 0.022), emi(WARM, 2.6)); }
+          else { box(Math.min(x1, x1 + nx * g), Math.max(x1, x1 + nx * g), H - 0.004, H - 0.001, Math.min(z1, z2), Math.max(z1, z2), Mx.black); box(Math.min(x1 + nx * 0.004, x1 + nx * 0.022), Math.max(x1 + nx * 0.004, x1 + nx * 0.022), H - 0.006, H - 0.004, Math.min(z1, z2), Math.max(z1, z2), emi(WARM, 2.6)); }
+          glowPlane(len, reach, tW, [mx + nx * 0.006, H - reach / 2, mz + nz * 0.006], 0, ang, 0.75);
+          var c = Math.max(2, Math.round(len / 0.6));
+          for (var i = 0; i < c; i++) { var t = (i + 0.5) / c; point(x1 + (x2 - x1) * t + nx * 0.12, H - 0.25, z1 + (z2 - z1) * t + nz * 0.12, I || 0.35, 1.8); }
+        });
+        return L;
+      };
+      // Black surface-mounted cylinder spot
+      L.surf = function (x, z, I, opt) {
+        opt = opt || {}; var y = opt.y || L.y, hh = opt.h || 0.13, r = opt.r || 0.04;
+        cyl(x, z, r, y - hh, y - 0.001, Mx.black, 28);
+        cyl(x, z, r * 0.7, y - hh - 0.003, y - hh, emi(NEUTRAL, 2.8), 24);
+        var t = opt.aim || [x, 0, z];
+        spotL(x, y - hh - 0.01, z, t[0], t[1], t[2], I || 1.4, opt.angle || 0.55, opt.dist || 6);
+        return L;
+      };
+      // Wall sconce: 'bar' = slim black bar lighting up and down, 'tube' = tall frosted cylinder with brass ends
+      L.sconce = function (x, y, z, nx, nz, type, I) {
+        var d = type === 'tube' ? 0.09 : 0.035, cx = x + nx * d, cz = z + nz * d, ang = Math.atan2(nx, nz);
+        if (type === 'tube') {
+          wbox(x + nx * 0.03, y, z + nz * 0.03, 0.03, 0.05, 0.06, nx, nz, Mx.gold);
+          cyl(cx, cz, 0.045, y - 0.17, y + 0.17, emi('#ffd9ad', 1.5), 32);
+          cyl(cx, cz, 0.048, y + 0.17, y + 0.2, Mx.gold, 32); cyl(cx, cz, 0.048, y - 0.2, y - 0.17, Mx.gold, 32);
+          glowPlane(0.6, 1.1, radTex(), [x + nx * 0.004, y, z + nz * 0.004], 0, ang, 0.6);
+          point(cx + nx * 0.06, y, cz + nz * 0.06, I || 0.5, 2.2);
+        } else {
+          wbox(cx, y, cz, 0.032, 0.42, 0.04, nx, nz, Mx.black);
+          wbox(cx, y + 0.212, cz, 0.024, 0.004, 0.03, nx, nz, emi(WARM, 2.6)); wbox(cx, y - 0.212, cz, 0.024, 0.004, 0.03, nx, nz, emi(WARM, 2.6));
+          glowPlane(0.32, 0.6, radTex(), [x + nx * 0.004, y + 0.42, z + nz * 0.004], 0, ang, 0.7);
+          glowPlane(0.32, 0.6, radTex(), [x + nx * 0.004, y - 0.42, z + nz * 0.004], 0, ang, 0.7);
+          point(cx + nx * 0.05, y + 0.3, cz + nz * 0.05, (I || 0.4), 1.3); point(cx + nx * 0.05, y - 0.3, cz + nz * 0.05, (I || 0.4), 1.3);
+        }
+        return L;
+      };
+      // Soft halo on the wall behind a mirror (backlit mirror); w,h = mirror size
+      L.halo = function (cx, cy, cz, nx, nz, w, h, I, round) {
+        var ang = Math.atan2(nx, nz);
+        var tex = gradTex(256, 256, function (g, W2, H2) { g.shadowColor = 'rgba(255,255,255,1)'; g.shadowBlur = 40; g.fillStyle = 'rgba(255,255,255,1)'; for (var i = 0; i < 3; i++) { g.beginPath(); if (round) g.ellipse(W2 / 2, H2 / 2, W2 * 0.3, H2 * 0.3, 0, 0, 6.2832); else g.rect(W2 * 0.2, H2 * 0.2, W2 * 0.6, H2 * 0.6); g.fill(); } });
+        glowPlane(w / 0.6, h / 0.6, tex, [cx + nx * 0.003, cy, cz + nz * 0.003], 0, ang, 0.95);
+        point(cx + nx * 0.25, cy, cz + nz * 0.25, I || 0.35, 1.6);
+        return L;
+      };
+      // Vertical LED strip (in a slat panel or at a niche edge) with a narrow glow
+      L.vstrip = function (x, z, y1, y2, nx, nz, I) {
+        var ang = Math.atan2(nx, nz);
+        wbox(x + nx * 0.004, (y1 + y2) / 2, z + nz * 0.004, 0.012, y2 - y1, 0.008, nx, nz, emi(WARM, 2.8));
+        var tex = gradTex(64, 8, function (g, w, h) { var gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+        glowPlane(0.34, y2 - y1, tex, [x + nx * 0.009, (y1 + y2) / 2, z + nz * 0.009], 0, ang, 0.55);
+        for (var y = y1 + 0.35; y < y2; y += 0.7) point(x + nx * 0.1, y, z + nz * 0.1, I || 0.18, 1.0);
+        return L;
+      };
+      // Large square flush ceiling lamp with a black rounded rim and a halo on the ceiling around it
+      L.square = function (x, z, s, I) {
+        var y = L.y, r = 0.06, sh = new THREE.Shape(), a = s / 2;
+        sh.moveTo(-a + r, -a); sh.lineTo(a - r, -a); sh.quadraticCurveTo(a, -a, a, -a + r); sh.lineTo(a, a - r); sh.quadraticCurveTo(a, a, a - r, a); sh.lineTo(-a + r, a); sh.quadraticCurveTo(-a, a, -a, a - r); sh.lineTo(-a, -a + r); sh.quadraticCurveTo(-a, -a, -a + r, -a);
+        var rim = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false, curveSegments: 6 }), Mx.black);
+        rim.rotation.x = Math.PI / 2; rim.position.set(x, y - 0.001, z); add(rim);
+        var inner = new THREE.Mesh(new THREE.ShapeGeometry(sh, 6), emi('#fff3e0', 1.5)); inner.scale.set((s - 0.035) / s, (s - 0.035) / s, 1);
+        inner.rotation.x = Math.PI / 2; inner.position.set(x, y - 0.0625, z); add(inner);
+        glowPlane(s * 2.3, s * 2.3, radTex(), [x, y - 0.0015, z], Math.PI / 2, 0, 0.85);
+        point(x, y - 0.35, z, I || 1.4, 5.5, NEUTRAL);
+        return L;
+      };
+      // Clear glass bell pendant with a brass cap and a warm filament bulb
+      L.glassPendant = function (x, z, bottom, I, sc) {
+        sc = sc || 1; var y = L.y, prof = [[0.004, 0], [0.06, 0.004], [0.1, 0.03], [0.118, 0.08], [0.112, 0.15], [0.085, 0.21], [0.05, 0.25], [0.03, 0.27]];
+        var pts = prof.map(function (p) { return new THREE.Vector2(p[0] * sc, p[1] * sc); });
+        var gm = std({ color: '#f6efe2', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.3, emissive: '#ffcf96', emissiveIntensity: 0, side: THREE.DoubleSide, depthWrite: false });
+        emissives.push([gm, 0.22]);
+        var bell = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), gm); bell.position.set(x, bottom, z); bell.renderOrder = 3; add(bell);
+        var top = bottom + 0.27 * sc;
+        cyl(x, z, 0.035 * sc, top - 0.01, top + 0.06, Mx.gold, 24); cyl(x, z, 0.002, top + 0.06, y, Mx.cord, 6);
+        cyl(x, z, 0.05, y - 0.02, y - 0.001, Mx.gold, 24);
+        var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.02 * sc, 16, 12), emi('#ffb060', 2.4)); bulb.scale.set(1, 1.5, 1); bulb.position.set(x, bottom + 0.13 * sc, z); add(bulb);
+        point(x, bottom + 0.05, z, I || 0.9, 3.5, WARM);
+        return L;
+      };
       return L;
     }
 
@@ -242,6 +336,9 @@
         var b = build(i); scene.add(b.lit); scene.add(b.fix); if (o.addCeil && !b.reg) { o.addCeil(b.fix); b.reg = 1; } else if (o.reAdd) o.reAdd(b.fix);
         detachOld(true);
       } else detachOld(false);
+      // objects of the room that this variant replaces (e.g. other pendants): taken out while it is on
+      hidden.forEach(function (p) { p[1].add(p[0]); }); hidden = [];
+      if (i > 0) { var hd = o.variants[i - 1].hide; if (typeof hd === 'function') hd = hd(); (hd || []).forEach(function (x) { if (x && x.parent) { hidden.push([x, x.parent]); x.parent.remove(x); } }); }
       if (fromUser && o.toEvening) o.toEvening();
       apply();
       btns.forEach(function (bt) { var on = +bt.getAttribute('data-ti') === i; bt.setAttribute('aria-pressed', on ? 'true' : 'false'); bt.classList.toggle('on', on); });
