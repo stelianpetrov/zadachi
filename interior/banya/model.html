@@ -274,7 +274,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   box(-0.02,0.02,2.05,2.1,0.6,D,M.oakDark);
 
   // Wood slat cladding on the west wall behind the vanity
-  for(var s=0;s<15;s++){var sz=0.01+s*0.04;box(0,0.025,0,H,sz,sz+0.028,M.oak);}
+  M.wc=M.ceramic.clone();M.slatW=M.oak.clone();
+  for(var s=0;s<15;s++){var sz=0.01+s*0.04;box(0,0.025,0,H,sz,sz+0.028,M.slatW);}
 
   // ---------- Vanity: tall floating oak cabinet with three drawers ----------
   var vx1=0.05,vx2=0.95,vz=0.5;
@@ -365,9 +366,9 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   // flush plate, base LED
   box(1.36,1.54,0.95,1.08,pz,pz+0.008,M.black);box(1.449,1.451,0.96,1.07,pz+0.008,pz+0.009,M.matteBlack,{cast:false});
   // floor-standing back-to-wall toilet (ceramic body down to the floor, flush to the pier)
-  var bowl=cyl(1.45,0.47,0.15,0,0.4,M.ceramic,48,0.18);bowl.scale.z=1.42;
-  box(1.3,1.6,0,0.4,pz,0.47,M.ceramic);
-  var seat=cyl(1.45,0.47,0.18,0.4,0.43,M.ceramic,48,0.18);seat.scale.z=1.42;
+  var bowl=cyl(1.45,0.47,0.15,0,0.4,M.wc,48,0.18);bowl.scale.z=1.42;
+  box(1.3,1.6,0,0.4,pz,0.47,M.wc);
+  var seat=cyl(1.45,0.47,0.18,0.4,0.43,M.wc,48,0.18);seat.scale.z=1.42;
   // bidet hand shower on the pier side
   box(px2,px2+0.02,0.7,0.76,0.1,0.14,M.black);cyl(px2+0.035,0.12,0.012,0.6,0.78,M.black,12);cyl(px2+0.03,0.12,0.006,0.3,0.6,M.black,8);
 
@@ -592,6 +593,16 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
           for(var v=0;v<(o.n||14);v++){var x0=r()*w,y0=r()*h,ang=(o.ang||0.9)+(r()-0.5)*0.8;
             for(var pass=0;pass<3;pass++){g.globalAlpha=pass?0.12+r()*0.15:0.05;g.strokeStyle=pass===2&&o.vein2?o.vein2:o.vein;g.lineWidth=pass?0.8+r()*(pass===1?2.6:1.2):10+r()*12;
               g.beginPath();var x=x0,y=y0;g.moveTo(x,y);for(var k=0;k<26;k++){x+=Math.cos(ang)*28+(r()-0.5)*22;y+=Math.sin(ang)*28+(r()-0.5)*22;g.lineTo(x,y);}g.stroke();}}
+        }else if(o.kind==='crack'){
+          for(var cl=0;cl<40;cl++){var cx=r()*w,cy=r()*h,cr=60+r()*200;var cg=g.createRadialGradient(cx,cy,0,cx,cy,cr);cg.addColorStop(0,'rgba(120,112,102,.10)');cg.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=1;g.fillStyle=cg;g.fillRect(cx-cr,cy-cr,cr*2,cr*2);}
+          var paths=[];
+          for(var v=0;v<(o.n||8);v++){var stack=[[r()*w,r()*h,r()*6.28,1]],guard=0;
+            while(stack.length&&guard++<12){var q=stack.pop(),x=q[0],y=q[1],an=q[2],lev=q[3],pt=[[x,y]],L=lev===1?40:10+r()*14;
+              for(var k=0;k<L;k++){an+=(r()-0.5)*0.55;x+=Math.cos(an)*13;y+=Math.sin(an)*13;pt.push([x,y]);if(lev<2&&r()<0.06)stack.push([x,y,an+(r()>0.5?1:-1)*(0.5+r()),lev+1]);}
+              paths.push([pt,lev]);}}
+          [[16,0.07,o.vein2],[5,0.22,o.vein2],[1.8,0.65,o.vein]].forEach(function(ps){
+            paths.forEach(function(P){g.globalAlpha=ps[1]*(P[1]===1?1:0.7);g.strokeStyle=ps[2];g.lineWidth=ps[0]*(P[1]===1?1:0.55);g.lineJoin=g.lineCap='round';g.beginPath();P[0].forEach(function(q,k){g[k?'lineTo':'moveTo'](q[0],q[1]);});g.stroke();});});
+          g.globalAlpha=1;
         }else{
           for(var j=0;j<60;j++){g.globalAlpha=0.03+r()*0.06;g.strokeStyle=o.vein;g.lineWidth=1+r()*3;g.beginPath();var a=r()*w,b=r()*h;g.moveTo(a,b);for(var k2=0;k2<6;k2++){a+=(r()-0.3)*160;b+=(r()-0.5)*60;g.lineTo(a,b);}g.stroke();}
         }
@@ -608,6 +619,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
           wrapDraw(w,h,function(ox,oy){var gr=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,rad);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=0.1+r()*0.1;g.fillStyle=gr;g.fillRect(x+ox-rad,y+oy-rad,rad*2,rad*2);});}
         for(var t=0;t<160;t++){g.globalAlpha=0.04+r()*0.05;g.strokeStyle=r()>0.5?o.dark:o.light;g.lineWidth=2+r()*8;var cx=r()*w,cy=r()*h,R=40+r()*120,a0=r()*6;g.beginPath();g.arc(cx,cy,R,a0,a0+0.6+r()*0.9);g.stroke();}
         speck(g,r,w,h,9000,[o.dark,o.light],0.08);
+        if(o.tw){g.globalAlpha=1;g.fillStyle=o.grout;for(var gx=0;gx<=w;gx+=o.tw)g.fillRect(gx-1,0,2,h);for(var gy=0;gy<=h;gy+=o.th)g.fillRect(0,gy-1,w,2);}
       });
     }
     // small glazed tiles: cols x rows on the canvas, brick bond when bond=true
@@ -668,28 +680,25 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       travF:lazy('travF',function(){return T(slab({kind:'trav',base:'#cdb591',vein:'#9c8160',pit:'#7c6649',grout:'#b29a76',seed:37,tw:512,th:512,var:0.12}),1.2,1.2,0.6);}),
       micro:lazy('micro',function(){return T(micro({base:'#c9bfb2',dark:'#9e9282',light:'#e4ddd2',seed:41}),2.4,2.4,0.75);}),
       microF:lazy('microF',function(){return T(micro({base:'#b7ac9e',dark:'#8c8172',light:'#d3cabd',seed:43}),2.4,2.4,0.55);}),
-      white:lazy('white',function(){return T(slab({base:'#ece7df',vein:'#cfc7bb',grout:'#ddd6cb',seed:51,tw:512,th:1024,var:0.03}),1.2,2.4,0.5);}),
-      zellige:lazy('zellige',function(){return T(glazed({cols:8,rows:2,base:'#86a08a',cols2:['#7d9a82','#8aa68d','#7a9580','#93ad94','#6f8b75'],grout:'#d9d5c9',zellige:true,var:0.18,gap:3,seed:57}),0.6,0.6,0.12);}),
       terra:lazy('terra',function(){return T(terrazzo({base:'#e6ded2',chips:['#b8714f','#c99a78','#8e8a82','#f4efe7','#5a554f','#d4bc98','#a9a39a'],grout:'#d6cdbf',seed:61,n:2}),1.2,1.2,0.4);}),
       terraW:lazy('terraW',function(){return T(terrazzo({base:'#ebe5db',chips:['#c98a63','#a9a39a','#f6f2ec','#d8c3a5'],grout:'#ddd5c9',seed:63,n:4,max:7,cnt:3000}),2.4,2.4,0.45);}),
       cream:lazy('cream',function(){return T(slab({base:'#e8ddcc',vein:'#cbbda7',grout:'#d6cab7',seed:65,tw:512,th:1024,var:0.03}),1.2,2.4,0.55);}),
-      greyS:lazy('greyS',function(){return T(slab({base:'#cfccc6',vein:'#a19c94',grout:'#bdb9b2',seed:71}),2.4,2.4,0.55);}),
-      nero:lazy('nero',function(){return T(slab({kind:'marble',base:'#1f1e1d',vein:'#e9e4da',vein2:'#b79b6b',grout:'#2a2826',seed:73,tw:512,th:1024,n:10,ang:1.1,var:0.04}),1.2,2.4,0.18);}),
-      slate:lazy('slate',function(){return T(slab({base:'#3d3b38',vein:'#5c5853',grout:'#2c2a28',seed:77,tw:1024,th:512,var:0.06}),1.2,0.6,0.6);}),
-      calac:lazy('calac',function(){return T(slab({kind:'marble',base:'#f1eee8',vein:'#6f6c67',vein2:'#c4a774',grout:'#e3ded6',seed:81,tw:512,th:1024,n:12,ang:1.0,var:0.03}),1.2,2.4,0.15);}),
-      calacF:lazy('calacF',function(){return T(slab({kind:'marble',base:'#ece8e1',vein:'#6f6c67',vein2:'#c4a774',grout:'#dcd6cc',seed:83,tw:512,th:512,n:16,ang:0.6,var:0.04}),1.2,1.2,0.2);}),
-      subway:lazy('subway',function(){return T(glazed({cols:4,rows:8,base:'#f3f1ec',grout:'#d8d4cc',bond:true,var:0.05,gap:2.5,seed:91}),0.6,0.6,0.08);}),
-      hex:lazy('hex',function(){return hexes({cols:['#9a9894','#a7a5a0','#8d8b87','#b3b0aa','#f0ede7'],grout:'#cfcbc3',seed:93});})
+      conc:lazy('conc',function(){return T(micro({base:'#a9a49d',dark:'#8a857e',light:'#c2bdb5',seed:101,tw:512,th:256,grout:'#9b968f'}),2.4,2.4,0.8);}),
+      concF:lazy('concF',function(){return T(micro({base:'#a29d96',dark:'#87827b',light:'#b9b4ac',seed:103,tw:1024,th:512,grout:'#928d86'}),1.2,0.6,0.7);}),
+      sand:lazy('sand',function(){return T(micro({base:'#c6b8a4',dark:'#a49580',light:'#ddd1bf',seed:107,tw:512,th:256,grout:'#b5a792'}),2.4,2.4,0.8);}),
+      sandF:lazy('sandF',function(){return T(micro({base:'#bcae9a',dark:'#9c8d79',light:'#d2c6b4',seed:109,tw:1024,th:512,grout:'#ab9d89'}),1.2,0.6,0.7);}),
+      greyM:lazy('greyM',function(){return T(slab({kind:'crack',base:'#d6cfc5',vein:'#4a4540',vein2:'#7d766d',grout:'#cac3b9',seed:111,tw:512,th:1024,n:9,var:0.03}),1.2,2.4,0.2);}),
+      cremaM:lazy('cremaM',function(){return T(slab({kind:'crack',base:'#e0d4c2',vein:'#7c6650',vein2:'#a8916f',grout:'#d2c6b4',seed:113,tw:512,th:1024,n:8,var:0.03}),1.2,2.4,0.2);}),
     };
     var DES=[
       {n:'Сегашният: топъл беж камък 120×60, дъб, черен обков',wall:'beige',acc:'beige',floor:'beigeF',wood:'oak',fin:'black',shell:'#cfc5b7',stone:'#d9cfc1'},
       {n:'Травертин: меден травертин 120×60 по стените, 60×60 на пода, орех, четкан месинг',wall:'trav',acc:'trav',floor:'travF',wood:'walnut',fin:'brass',shell:'#d3bf9e',stone:'#d6c19f'},
       {n:'Микроцимент: безшевни топло сиви стени и под (без фуги), светъл дъб, черен обков',wall:'micro',acc:'micro',floor:'microF',wood:'light',fin:'black',shell:'#c6bcaf',stone:'#cfc6b9'},
-      {n:'Зелиж: ръчни зелени плочки 7,5×30 вертикално в душа, бели 60×120 стени, под терацо, дъб, месинг',wall:'white',acc:'zellige',floor:'terra',wood:'oak',fin:'brass',shell:'#e8e3db',stone:'#ece7df'},
       {n:'Терацо: под и душ в терацо с теракотени зрънца, кремави стени 60×120, светъл дъб, хром',wall:'cream',acc:'terraW',floor:'terra',wood:'light',fin:'chrome',shell:'#e3d8c7',stone:'#e8ddcc'},
-      {n:'Тъмен акцент: черен мрамор с бели жилки в душа, светлосиви стени, тъмен шисти под 60×120, орех, месинг',wall:'greyS',acc:'nero',floor:'slate',wood:'walnut',fin:'brass',shell:'#cbc8c2',stone:'#2a2827'},
-      {n:'Мрамор Калаката: бели плочи с сиви и златисти жилки навсякъде, бутилково-зелен (градински чай) шкаф, месинг',wall:'calac',acc:'calac',floor:'calacF',wood:'sage',fin:'brass',shell:'#ebe8e2',stone:'#efebe5'},
-      {n:'Скандинавски: бели гланцирани метро плочки 7,5×15, под сива шестоъгълна мозайка, светъл дъб, черен обков',wall:'subway',acc:'subway',floor:'hex',wood:'light',fin:'black',shell:'#ebe8e2',stone:'#f0ede7'}
+      {n:'Сив бетон + релеф (по снимка 1): топло сиви плочки 120×60 като бетон, релефна сива стена зад мивката, светъл дъб, черен обков',wall:'conc',acc:'conc',floor:'concF',wood:'light',fin:'black',shell:'#aaa59e',stone:'#b3aea7',flute:'#9a958d'},
+      {n:'Мрамор + черно (по снимка 2): сив мрамор с тъмни жилки, черна тоалетна и обков, дъб, под като бетон 120×60',wall:'greyM',acc:'greyM',floor:'concF',wood:'oak',fin:'black',shell:'#d8d2c9',stone:'#ddd7ce',wc:'#1d1c1b'},
+      {n:'Пясъчен бетон + релеф: топъл бежов бетон 120×60, релефна бежова стена зад мивката, орех, четкан месинг',wall:'sand',acc:'sand',floor:'sandF',wood:'walnut',fin:'brass',shell:'#c3b5a1',stone:'#cbbfad',flute:'#b9a890'},
+      {n:'Бежов мрамор + черно: крем мрамор с топли жилки, черна тоалетна и обков, светъл дъб, под пясъчен бетон',wall:'cremaM',acc:'cremaM',floor:'sandF',wood:'light',fin:'black',shell:'#e2d8c9',stone:'#e6dccd',wc:'#1d1c1b'}
     ];
     var woodCache={};
     function setDesign(i,save){
@@ -702,6 +711,9 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       M.oak.map=woodCache[d.wood][0];M.oakDark.map=woodCache[d.wood][1];M.oak.needsUpdate=M.oakDark.needsUpdate=true;
       var f=FIN[d.fin];M.black.color.set(f.color);M.black.roughness=f.roughness;M.black.metalness=f.metalness;
       M.shell.color.set(d.shell);M.stone.color.set(d.stone);
+      M.wc.color.set(d.wc||'#f6f4f0');M.wc.roughness=d.wc?0.4:0.12;
+      if(d.flute){M.slatW.map=null;M.slatW.color.set(d.flute).convertSRGBToLinear();M.slatW.roughness=0.85;}else{M.slatW.map=M.oak.map;M.slatW.color.set('#ffffff');M.slatW.roughness=0.55;}
+      M.slatW.needsUpdate=true;
       cubeDirty=0;
       dbtns.forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false');});
       var nm=document.getElementById('dizName');if(nm)nm.textContent='Дизайн '+i+': '+d.n;
