@@ -52,7 +52,7 @@ body.walk #joy{display:block}
   <div class="k"><a href="./">Апартамент</a> · финален вариант</div>
   <h1>Целият апартамент</h1>
   <p>Любимите варианти, сглобени по скицата: коридор v3, хол + кухня v5 (кът E, кухня 5 светъл дъб + бежово, над плота 2), спалня, баня, детска. Мокрото помещение е само обем, докато дойдат размерите. Таван 270 см.</p>
-  <p style="margin-top:6px"><b>Обновено 08.12 вечер:</b> детската е за 2 деца (2 легла, 2 бюра, гардероби), осветление: хол 6 (LED над дивана, силна лампа над масата), коридор 5, спалня 7 с лампа в центъра, детска 8, баня 6.</p>
+  <p style="margin-top:6px"><b>Обновено 08.12 вечер:</b> детската с двуетажно легло, 2 бюра и 3 гардероба; в хола контактите и ключовете вече не са зад мебелите (вратата се отваря към хладилника); осветление: хол 6, коридор 5, спалня 3, детска 8, баня 6.</p>
   <div id="where"></div>
 </div>
 <div class="hint" id="hint">Влачи за завъртане, скрол или щипване за приближаване. Натисни „Разходка“, за да влезеш вътре.</div>
@@ -98,11 +98,11 @@ body.walk #joy{display:block}
   // ---------- Apartment layout (metres, x → right, z → down on the plan; origin = corridor inner corner by the storage) ----------
   var H=2.7, T=0.2;
   var ROOMS={
-    koridor:{name:'Коридор',x:0,z:0,file:'koridor',v:'e8'},
-    banya:{name:'Баня',x:7.3775,z:0,file:'banya',v:'e8'},
-    spalnya:{name:'Спалня',x:1.24,z:1.565,file:'spalnya',v:'e8'},
-    hol:{name:'Хол + кухня',x:4.46,z:1.565,file:'hol',v:'e8'},
-    detska:{name:'Детска стая',x:-1.7725,z:2.0,file:'detska',v:'e8'}
+    koridor:{name:'Коридор',x:0,z:0,file:'koridor',v:'f8'},
+    banya:{name:'Баня',x:7.3775,z:0,file:'banya',v:'f8'},
+    spalnya:{name:'Спалня',x:1.24,z:1.565,file:'spalnya',v:'f8'},
+    hol:{name:'Хол + кухня',x:4.46,z:1.565,file:'hol',v:'f8'},
+    detska:{name:'Детска стая',x:-1.7725,z:2.0,file:'detska',v:'f8'}
   };
   // walkable rectangles [x1,z1,x2,z2] – rooms + door openings
   var AREAS=[
@@ -306,6 +306,6 @@ body.walk #joy{display:block}
   window.__api={scene:scene,ortho:function(x1,x2,z1,z2,w,h){var oc=new THREE.OrthographicCamera(x1,x2,-z1,-z2,0.1,50);oc.position.set(0,20,0);oc.up.set(0,0,-1);oc.lookAt(0,0,0);highs.forEach(function(o){o.visible=false;});ceilings.visible=false;renderer.setPixelRatio(1);renderer.setSize(w,h);renderer.render(scene,oc);var u=renderer.domElement.toDataURL('image/png');resize();return u;},setMode:setMode,go:function(x,z,y,p){pos.set(x,EYE,z);yaw=y;pitch=p||0;},cam:function(p,t,fov){camera.position.fromArray(p);controls.target.fromArray(t);if(fov){camera.fov=fov;camera.updateProjectionMatrix();}controls.update();},tour:function(u){tour={s:u*tourLen};},loaded:function(){return left===0;}};
 })();
 </script>
-<script src="../room-switch.js?v=rs7"></script>
+<script src="../room-switch.js?v=rs8"></script>
 </body>
 </html>
