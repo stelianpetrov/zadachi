@@ -22,8 +22,8 @@
       ['hol-kuhnya/novo-razpredelenie.html', 'Ново разпределение']
     ],
     'koridor/': [
-      ['koridor/v7/model.html', 'v7'],
       ['koridor/v3/model.html', 'v3 · ⭐'],
+      ['koridor/v7/model.html', 'v7'],
       ['koridor/v1/model.html', 'v1']
     ]
   };
