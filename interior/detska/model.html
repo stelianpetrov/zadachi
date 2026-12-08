@@ -402,39 +402,14 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
       {n:7,name:'LED в корниза за пердетата + плаващ таван със скрита LED + спот над повивалника',build:function(L){
         L.pelmet(0,WX,D-0.28,D,0.32);L.cove([0,WX,0,D-0.3],0.35,0.12,0.5);L.spot(1.35,0.2,1.0,{aim:[1.35,0.9,0.7]});}},
       {n:8,name:'LED в корниза за пердетата + две красиви лампи с опалово стъкло (над кътa за игра и над повивалника)',build:function(L){
-        L.pelmet(0,WX,D-0.28,D,0.35);L.y=H;L.deco(1.5,2.1,0.26,1.2).deco(1.3,0.75,0.18,0.8);}},
-      {n:9,name:'LED в корниза за пердетата + звездно небе над кътa за игра + мека LED светлина по стената с арката + лампа над повивалника',build:function(L){
-        L.pelmet(0,WX,D-0.28,D,0.3);L.stars([0.95,2.15,1.35,2.75],90);L.grp('LED по стената с арката').wash([[0.004,1.2,0.004,3.15,1,0]],0.2,1.1);L.grp();L.y=H;L.deco(1.3,0.75,0.18,0.8);}}
+        L.pelmet(0,WX,D-0.28,D,0.35);L.y=H;L.deco(1.5,2.1,0.26,1.2).deco(1.3,0.75,0.18,0.8);}}
     ]});
 
-  // ---------- „Цветове“: цялостни цветови схеми на стаята (момиче: розови акценти) ----------
+  // ---------- Цветове: избраната схема „Розово и злато“ (момиче) ----------
   (function(){
-    var PAL={sage:M.sage,sageDeep:M.sageDeep,blush:M.blush,cream:M.cream,mustard:M.mustard,terracotta:M.terracotta,sky:M.sky,rug:M.rug,rugRing:M.rugRing,linen:M.linen};
-    var ORIG={};Object.keys(PAL).forEach(function(k){ORIG[k]='#'+PAL[k].color.getHexString();});ORIG.wall='#'+M.wall.color.getHexString();
-    var CV=[
-      ['Досегашна: градинско зелено и бежово',{}],
-      ['Пудра и крем: розова арка, розово бельо и възглавници, топли бели стени',{sage:'#e6c3bf',sageDeep:'#d6a8a4',blush:'#e9b4b4',mustard:'#efd2bb',terracotta:'#d9a0a0',sky:'#eadbd6',linen:'#ecd3cf',rugRing:'#e3c2bd',wall:'#f6efea'}],
-      ['Розово и маслина: зелената арка остава, всички акценти стават розови',{blush:'#e7a9b5',mustard:'#c9b88f',terracotta:'#d08a98',sky:'#dfe3cf',linen:'#e8c8cd',rugRing:'#d9b8bd'}],
-      ['Розово и злато: арка в пепел от рози, златисти акценти, нежно розови стени',{sage:'#e2aab3',sageDeep:'#cf8f9b',blush:'#f0c4c9',mustard:'#d6b06a',terracotta:'#c97f8c',sky:'#f3e1e3',linen:'#f1d9dc',rug:'#f3e8e2',rugRing:'#d6b06a',wall:'#f7ecec'}],
-      ['Лавандула и розово: лилава арка, розови акценти, светли стени',{sage:'#cbbcdc',sageDeep:'#b4a2c9',blush:'#eab3c3',mustard:'#f1d3b5',terracotta:'#d99aae',sky:'#d9d0ea',linen:'#e5d6ea',rugRing:'#cfc0de',wall:'#f4f0f6'}]
-    ];
-    var bar=document.querySelector('.bar'),moodG=document.querySelector('[data-mood]').closest('.group');
-    var g=document.createElement('div');g.className='group vgrp';g.setAttribute('role','group');g.setAttribute('aria-label','Цветове');
-    g.innerHTML='<span class="glab">Цветове</span>';
-    var nm=document.createElement('div');nm.id='cvName';nm.style.cssText='position:fixed;left:20px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:5;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;max-width:calc(100% - 40px);backdrop-filter:blur(12px)';
-    document.body.appendChild(nm);
-    var bs=CV.map(function(c,i){var b=document.createElement('button');b.type='button';b.textContent=i;b.title=c[0];b.setAttribute('data-cvet',i);b.addEventListener('click',function(){setCv(i,true);});g.appendChild(b);return b;});
-    bar.insertBefore(g,moodG);
-    function setCv(i,user){
-      var c=CV[i][1];
-      Object.keys(PAL).forEach(function(k){PAL[k].color.set(c[k]||ORIG[k]);});
-      Object.keys(wallMats).forEach(function(k){wallMats[k].color.set(c.wall||ORIG.wall);});
-      bs.forEach(function(b,j){b.setAttribute('aria-pressed',j===i?'true':'false');});
-      nm.textContent='Цветове '+i+' · '+CV[i][0];
-      try{var q=new URLSearchParams(location.search);if(i)q.set('cvet',i);else q.delete('cvet');var s2=q.toString();history.replaceState(null,'',(s2?'?'+s2:location.pathname)+location.hash);}catch(e){}
-    }
-    var q0=parseInt(new URLSearchParams(location.search).get('cvet'),10);setCv(q0>=0&&q0<CV.length?q0:0,false);
-    window.__cvet=function(i){setCv(i,false);};
+    var c={sage:'#e2aab3',sageDeep:'#cf8f9b',blush:'#f0c4c9',mustard:'#d6b06a',terracotta:'#c97f8c',sky:'#f3e1e3',linen:'#f1d9dc',rug:'#f3e8e2',rugRing:'#d6b06a'};
+    Object.keys(c).forEach(function(k){M[k].color.set(c[k]);});
+    Object.keys(wallMats).forEach(function(k){wallMats[k].color.set('#f7ecec');});
   })();
 
   function updateCutaway(){
