@@ -109,7 +109,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 </div>
 <div id="tip" hidden></div>
 <div id="vname"></div>
-<div id="ptsLegend" style="display:none;position:fixed;left:20px;top:calc(66px + env(safe-area-inset-top,0px));font:13px/1.6 system-ui,sans-serif;background:rgba(255,253,246,.94);border:1px solid #d8d5cd;border-radius:10px;padding:8px 12px;z-index:5"><b>Реални точки (по скиците)</b><br><span style="color:#f2b234">■</span> контакти · <span style="color:#e0503c">■</span> ключове<br><span style="color:#4f8fe0">■</span> изводи за осветление/кабел · <span style="color:#2fb4c8">■</span> вода и канал<br><span style="color:#8e6fd6">■</span> климатик</div>
+<div id="ptsLegend" style="display:none;position:fixed;left:20px;top:calc(66px + env(safe-area-inset-top,0px));font:13px/1.6 system-ui,sans-serif;background:rgba(255,253,246,.94);border:1px solid #d8d5cd;border-radius:10px;padding:8px 12px;z-index:5"><b>Ел. точки (08.12: преместени тези, които бяха зад мебелите; сивите = старото място)</b><br><span style="color:#f2b234">■</span> контакти · <span style="color:#e0503c">■</span> ключове<br><span style="color:#4f8fe0">■</span> изводи за осветление/кабел · <span style="color:#2fb4c8">■</span> вода и канал<br><span style="color:#8e6fd6">■</span> климатик</div>
 <div class="pad" id="pad" hidden aria-label="Движение">
   <button type="button" class="up" data-move="f" aria-label="Напред">▲</button>
   <button type="button" class="left" data-move="tl" aria-label="Завий наляво">◀</button>
@@ -120,7 +120,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../../tavan.js?v=e8"></script>
+<script src="../../tavan.js?v=f8"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -368,10 +368,10 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   frenchWindow(0.42,2.59);frenchWindow(3.41,5.58);
   box(-0.11,-0.09,0,2.2,3.94,D,glass,{cast:false});
   box(-0.13,-0.07,0,2.2,3.94,3.99,M.frame);box(-0.13,-0.07,0,2.2,4.66,D,M.frame);box(-0.13,-0.07,2.15,2.2,3.94,D,M.frame);box(-0.13,-0.07,0,0.06,3.94,D,M.frame);
-  var entryG=new THREE.Group();entryG.position.set(0.15,0,-0.04);scene.add(entryG);
-  box(0.004,0.766,0,2.04,-0.02,0.02,M.walnut,{parent:entryG});
-  box(0.68,0.72,0.98,1.02,0.02,0.06,M.black,{parent:entryG});box(0.68,0.72,0.98,1.02,-0.06,-0.02,M.black,{parent:entryG});
-  makeInter(entryG,'входната врата',function(o,k){o.rotation.y=-1.55*k;});
+  var entryG=new THREE.Group();entryG.position.set(0.92,0,-0.04);scene.add(entryG); // hinge on the fridge side (08.12) so the light switches by the door stay free
+  box(-0.766,-0.004,0,2.04,-0.02,0.02,M.walnut,{parent:entryG});
+  box(-0.72,-0.68,0.98,1.02,0.02,0.06,M.black,{parent:entryG});box(-0.72,-0.68,0.98,1.02,-0.06,-0.02,M.black,{parent:entryG});
+  makeInter(entryG,'входната врата',function(o,k){o.rotation.y=1.55*k;});
 
   // Curtains on the French windows (hidden with the window wall in outside views)
   var curtainObjs=[];
@@ -809,21 +809,27 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
     var o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.renderOrder=999;o.userData.noHit=true;markers.add(o);
   }
   // wall: 'N' -> u is x, plate on z=0 ; 'E' -> u is z, plate on x=W
-  function wbox(wall,u1,u2,y1,y2,d1,d2,mat){return wall==='N'?box(u1,u2,y1,y2,d1,d2,mat,{cast:false,noHit:true}):box(W-d2,W-d1,y1,y2,u1,u2,mat,{cast:false,noHit:true});}
-  function wcyl(wall,u,y,r,d1,d2,mat){var c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d2-d1,20),mat);if(wall==='N'){c.rotation.x=Math.PI/2;c.position.set(u,y,(d1+d2)/2);}else{c.rotation.z=Math.PI/2;c.position.set(W-(d1+d2)/2,y,u);}c.userData.noHit=true;scene.add(c);return c;}
-  function mk(wall,uc,y,kind,w,h){if(wall==='N')marker(uc,y,0.02,kind,w,h,'N');else marker(W-0.02,y,uc,kind,w,h,'E');}
+  function wbox(wall,u1,u2,y1,y2,d1,d2,mat){if(wall==='W')return box(d1,d2,y1,y2,u1,u2,mat,{cast:false,noHit:true});return wall==='N'?box(u1,u2,y1,y2,d1,d2,mat,{cast:false,noHit:true}):box(W-d2,W-d1,y1,y2,u1,u2,mat,{cast:false,noHit:true});}
+  function wcyl(wall,u,y,r,d1,d2,mat){var c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d2-d1,20),mat);if(wall==='W'){c.rotation.z=Math.PI/2;c.position.set((d1+d2)/2,y,u);}else if(wall==='N'){c.rotation.x=Math.PI/2;c.position.set(u,y,(d1+d2)/2);}else{c.rotation.z=Math.PI/2;c.position.set(W-(d1+d2)/2,y,u);}c.userData.noHit=true;scene.add(c);return c;}
+  function mk(wall,uc,y,kind,w,h){if(wall==='W')marker(0.02,y,uc,kind,w,h,'E');else if(wall==='N')marker(uc,y,0.02,kind,w,h,'N');else marker(W-0.02,y,uc,kind,w,h,'E');}
   function sockets(wall,u1,yc,n){var M7=0.071;wbox(wall,u1,u1+n*M7+0.01,yc-0.042,yc+0.042,0,0.009,faceM);for(var i=0;i<n;i++)wcyl(wall,u1+0.005+M7*(i+0.5),yc,0.022,0.009,0.011,holeM);mk(wall,u1+n*M7/2,yc,'socket',n*M7,0.085);}
   function switches(wall,u1,yc,n){var M7=0.071;wbox(wall,u1,u1+n*M7+0.01,yc-0.042,yc+0.042,0,0.009,faceM);for(var i=0;i<n;i++)wbox(wall,u1+0.017+M7*i,u1+M7*(i+1)-0.007,yc-0.03,yc+0.03,0.009,0.013,faceM);mk(wall,u1+n*M7/2,yc,'switch',n*M7,0.085);}
   function point(wall,u,y){wcyl(wall,u,y,0.035,0,0.008,faceM);mk(wall,u,y,'point',0.07,0.07);}
   function valve(wall,u,y,drain){if(drain){wcyl(wall,u,y,0.028,0,0.06,std({color:'#8d8f91',roughness:0.5}));}else{wcyl(wall,u,y,0.012,0,0.07,chromeM);wcyl(wall,u,y,0.02,0.04,0.05,chromeM);}mk(wall,u,y,'water',0.06,0.06);}
+  // old positions (from the sketches) that ended up hidden behind furniture: grey ghosts; the points were moved 08.12
+  function ghost(wall,uc,y,w,h){var m=new THREE.MeshBasicMaterial({color:'#9a968e',depthTest:false,toneMapped:false,transparent:true,opacity:0.55});
+    var g=wall==='N'?new THREE.BoxGeometry(w+0.04,h+0.04,0.01):new THREE.BoxGeometry(0.01,h+0.04,w+0.04);var o=new THREE.Mesh(g,m);
+    if(wall==='N')o.position.set(uc,y,0.02);else o.position.set(W-0.02,y,uc);o.renderOrder=998;o.userData.noHit=true;markers.add(o);}
+  ghost('N',1.15,1.18,0.213,0.085);ghost('N',1.73,1.48,0.07,0.07);ghost('N',1.43,0.145,0.071,0.085);ghost('N',3.87,1.045,0.284,0.085);ghost('E',2.15,0.265,0.142,0.085);
   // kitchen wall
-  switches('N',1.04,1.18,3);           // 12 cm from the door, light switches (behind the fridge column)
-  point('N',1.73,1.48);                // 81 cm, h 148
-  sockets('N',1.39,0.145,1);           // 47 cm, h 14,5 (fridge)
+  // light switches: were 12 cm from the door behind the fridge column -> the door now opens toward the fridge and the switches are on the wall right beside the door (left of it, toward the TV wall)
+  switches('W',0.18,1.1,3);
+  point('N',2.05,1.4);                 // was 81 cm / h 148 behind the fridge -> just under the upper cabinets right of the fridge
+  sockets('N',1.39,1.95,1);            // fridge socket: was at h 14,5 behind the fridge -> in the cabinet above the fridge (reachable)
   sockets('N',1.89,1.03,4);            // 97 cm, h 103 (4 sockets above the worktop)
   point('N',2.77,1.68);                // 185 cm, h 168
   switches('N',2.71,1.04,1);           // single box 52 cm after the strip
-  sockets('N',3.73,1.045,4);           // 93,5 cm further, h 104,5
+  sockets('N',3.3,1.045,4);            // was right behind the hob -> above the drawers between the sink and the hob
   point('N',2.42,0.52);                // 150 cm, h 52
   sockets('N',2.48,0.55,1);            // 156 cm, h 55 (dishwasher)
   valve('N',2.84,0.55);valve('N',2.92,0.55);valve('N',3.0,0.55);  // water 188–212 cm
@@ -833,7 +839,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   sockets('E',1.01,1.15,2);            // 49 cm from the chimney, h 115
   point('E',1.95,1.77);                // 143 cm, h 177
   point('E',1.045,0.235);              // 52,5 cm, h 23,5
-  sockets('E',2.08,0.265,2);           // 156,25 cm, h 26,5
+  sockets('E',2.47,0.3,2);             // was inside the peninsula -> on the wall just past the peninsula, h 30
   sockets('E',4.238,0.235,2);          // 33 cm from the window corner, h 23,5
   point('E',3.61,2.2);                 // AC line, 110 cm from the corner, h 220
   // AC indoor unit above the dining nook
@@ -1179,7 +1185,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
         function frame(x1,x2,z1,z2,I){L.line(x1,z1,x2,z1,I).line(x1,z2,x2,z2,I).line(x1,z1,x1,z2,I).line(x2,z1,x2,z2,I);}
         L.line(1.95,0.85,5.3,0.85,0.7);
         frame(0.75,2.95,1.75,4.15,0.55);
-        frame(4.05,5.45,3.25,4.2,0.45);}},
+        frame(4.2,5.15,3.4,4.0,0.45);}},
       {n:6,name:'Стената зад телевизора с дървени рейки, които продължават по тавана, с LED линии, които реално осветяват дивана; една силна лампа над масата (и в режим гости), равномерни спотове над кухнята',hide:function(){return globeObjs;},build:function(L){
         var Z1=1.47,Z2=3.9,XC=2.9,y=H-0.045;
         L.grp('Рейки с LED (стена и таван)');
@@ -1196,20 +1202,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
           [1.0,1.8].forEach(function(yy){L.point(0.18,yy,zc,0.22,1.3);});});
         L.grp('Подсветка зад телевизора');L.halo(0.066,1.435,3.1,1,0,1.4,0.77,0.45,false);
         L.grp('Спотове над кухнята');L.y=H;L.spots([[2.3,0.66],[3.15,0.66],[4.0,0.66],[4.85,0.66]],1.15,{angle:0.5});L.spots([[3.05,1.3],[4.85,1.25]],0.9,{angle:0.75});
-        L.grp('Лампа над масата');L.deco(4.5,3.7,0.38,1.0);L.spotL(4.5,H-0.2,3.7,4.5,0.75,3.7,2.6,0.8,4.5);}},
-      {n:7,name:'Светещи опънати тавани (светлинни панели) над хола и по цялата кухня',build:function(L){
-        L.drop([[0,W,0,D]],0.06);
-        L.panel([1.0,5.3,0.72,1.32],0.45,0.9);L.panel([0.55,3.15,1.7,4.2],0.42,1.0);L.panel([3.75,5.45,2.45,2.85],0.3,0.85);}},
-      {n:8,name:'По снимката: стъклени висящи лампи над плота и масата, красиви плафони с опалово стъкло и месинг, LED само в корниза за пердетата и около телевизора, LED под шкафовете',hide:function(){return globeObjs;},build:function(L){
-        L.y=H;
-        // decorative semi-flush lamps instead of small recessed spots
-        L.deco(2.65,0.95,0.16,0.7).deco(3.95,0.95,0.16,0.7).deco(1.3,2.35,0.2,0.85).deco(1.3,3.5,0.2,0.85).deco(3.15,3.0,0.16,0.7);
-        [4.6,5.05,5.5].forEach(function(x){L.glassPendant(x,2.0,1.78,0.85,1.1);});
-        [4.4,5.0].forEach(function(x){L.glassPendant(x,3.7,1.72,0.85,1.1);});
-        L.pelmet(0,W-0.03,4.42,D,0.35);
-        L.grp('LED над телевизора').wash([[0.052,1.47,0.052,3.9,1,0]],0.3,1.2);
-        L.grp('LED под шкафовете (по гърба на плота)');L.glow(3.45,0.55,L.edgeTex(1),[3.68,1.175,0.004],0,0,0.65);
-        [2.3,3.2,4.1,5.0].forEach(function(x){L.point(x,1.38,0.2,0.3,1.4);});L.grp();}}
+        L.grp('Лампа над масата');L.deco(4.5,3.7,0.31,1.0);L.spotL(4.5,H-0.2,3.7,4.5,0.75,3.7,2.4,0.78,4.5);}},
     ]});
   window.__room.setNook=setNook;window.__room.setKitchen=setKitchen;window.__room.setSpot=setSpot;window.__room.setAcc=setAcc;window.__room.guests=function(on){tableG.userData.inter.target=on?1:0;};
   setMood(true);
@@ -1240,7 +1233,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   requestAnimationFrame(loop);
 })();
 </script>
-<script src="../../room-switch.js?v=rs7"></script>
+<script src="../../room-switch.js?v=rs8"></script>
 </body>
 </html>
 
