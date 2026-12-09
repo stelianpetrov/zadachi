@@ -44,7 +44,7 @@
       if (!matched && here.indexOf(new URL(r[2], base).pathname) === 0) { o.selected = true; matched = true; }
       sel.appendChild(o);
     });
-    sel.addEventListener('change', function () { location.href = sel.value + (sel.value.indexOf('?')<0?'?v=i9':''); });
+    sel.addEventListener('change', function () { location.href = sel.value + (sel.value.indexOf('?')<0?'?v=i10':''); });
 
     var vsel = null;
     Object.keys(VARIANTS).forEach(function (k) {
@@ -60,7 +60,7 @@
         if (here === p) o.selected = true;
         vsel.appendChild(o);
       });
-      vsel.addEventListener('change', function () { location.href = vsel.value + (vsel.value.indexOf('?')<0?'?v=i9':''); });
+      vsel.addEventListener('change', function () { location.href = vsel.value + (vsel.value.indexOf('?')<0?'?v=i10':''); });
     });
 
     var css = document.createElement('style');
