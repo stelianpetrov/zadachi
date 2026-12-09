@@ -92,7 +92,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   </div>
   <div class="group" role="group" aria-label="Шкафове">
     <button type="button" id="guestBtn" aria-pressed="false">Режим гости (8)</button>
-    <button type="button" id="ptsBtn" aria-pressed="false" title="Показва контактите, ключовете, ВиК изводите и климатика по реалните скици, през мебелите">Ел. точки</button>
+    <button type="button" id="ptsBtn" aria-pressed="true" title="Показва контактите, ключовете, ВиК изводите и климатика по реалните скици, през мебелите">Ел. точки</button>
   </div>
   <div class="group vgrp" role="group" aria-label="Акценти в къта">
     <span class="glab"><span class="lg">Акценти</span><span class="sh">Акцент</span></span>
@@ -1162,7 +1162,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   bindGroup('data-kitchen',setKitchen);
   bindGroup('data-spot',setSpot);
   bindGroup('data-acc',setAcc);
-  (function(){var pb=document.getElementById('ptsBtn');function sp(on){markers.visible=on;document.getElementById('ptsLegend').style.display=on?'block':'none';pb.setAttribute('aria-pressed',on?'true':'false');}pb.addEventListener('click',function(){sp(!markers.visible);});if(/[?&]tochki=1/.test(location.search))sp(true);window.__room.points=sp;})();
+  (function(){var pb=document.getElementById('ptsBtn');function sp(on){markers.visible=on;document.getElementById('ptsLegend').style.display=on?'block':'none';pb.setAttribute('aria-pressed',on?'true':'false');}pb.addEventListener('click',function(){sp(!markers.visible);});sp(!/[?&]tochki=0/.test(location.search));window.__room.points=sp;})();
   document.getElementById('guestBtn').addEventListener('click',function(){var it=tableG.userData.inter;it.target=it.target>0.5?0:1;});
   (function(){var q=new URLSearchParams(location.search),n=q.get('kat'),u=q.get('kuhnya');
     var sp=q.get('plot');if(!nooks[n])n='e';if(!KITCHEN[u])u='5';if(!spots[sp])sp='2';
