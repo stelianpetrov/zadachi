@@ -59,6 +59,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 <div class="bar">
   <div class="group" role="group" aria-label="Гледна точка">
     <button type="button" data-view="overview" aria-pressed="true">Общ изглед</button>
+    <button type="button" data-view="photo" aria-pressed="false">Като снимката</button>
     <button type="button" data-view="entry" aria-pressed="false">От входа</button>
     <button type="button" data-view="sink" aria-pressed="false">Мивка</button>
     <button type="button" data-view="toilet" aria-pressed="false">Тоалетна</button>
@@ -189,6 +190,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     m.position.set(cx,cy,cz);m.rotation.y=rotY;m.receiveShadow=true;(parent||scene).add(m);return m;
   }
   var lights=[];
+  // objects hidden by the photo design (dizayn with photo:true)
+  var HX=[];function hx0(){return scene.children.length;}function hx1(i0){HX.push.apply(HX,scene.children.slice(i0));}
   function pl(x,y,z,color,lv,dist){var l=new THREE.PointLight(color,0,dist||2,2);l.position.set(x,y,z);l.userData.lv=lv;scene.add(l);lights.push(l);return l;}
 
   // ---------- Shell ----------
@@ -230,12 +233,16 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   face((nx1+nx2)/2,(ny2+H)/2,CZ+0.001,nx2-nx1,H-ny2,0,tileMat(wallTile,nx2-nx1,H-ny2));
   ZONE='w';
   // niche lining: oak back, stone sill, LED on top
+  var hA=hx0();
   box(nx1,nx2,ny1,ny2,CZ-ND,CZ-ND+0.01,M.oak,{cast:false});
   box(nx1,nx2,ny1-0.005,ny1+0.005,CZ-ND,CZ+0.005,M.stone,{cast:false});
   var X2=scene.children.length;box(nx1+0.01,nx2-0.01,ny2-0.012,ny2-0.004,CZ-ND+0.01,CZ-ND+0.03,LED.niche,{cast:false,noHit:true});
   pl((nx1+nx2)/2,ny2-0.05,CZ-0.02,'#ffd2a0',{full:0.25,eve:0.4,night:0.08},0.7);var exNiche=scene.children.slice(X2);
   [[2.38,0.2,M.bottle],[2.47,0.17,M.amber],[2.56,0.21,M.bottle]].forEach(function(o){cyl(o[0],CZ-0.04,0.03,ny1+0.005,ny1+0.005+o[1],o[2],20);cyl(o[0],CZ-0.04,0.008,ny1+0.005+o[1],ny1+0.03+o[1],M.black,10);});
   for(var tw0=0;tw0<2;tw0++){var twr=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.18,20),M.towel2);twr.rotation.z=Math.PI/2;twr.position.set(2.74,ny1+0.05+tw0*0.09,CZ-0.04);scene.add(twr);}
+  hx1(hA);
+  // the photo design has no niche: a tiled cover closes it
+  ZONE='c';var nicheCover=face((nx1+nx2)/2,(ny1+ny2)/2,CZ+0.002,nx2-nx1,ny2-ny1,0,tileMat(wallTile,nx2-nx1,ny2-ny1));nicheCover.visible=false;ZONE='w';
   ZONE='a';face(2.129,H/2,0.15,0.3,H,-Math.PI/2,tileMat(wallTile,0.3,H));ZONE='w';
 
   // Ceiling with a floating panel and LED cove around it
@@ -270,17 +277,19 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   }
 
   // Door (hinged at the south-west corner, opens along the south wall)
-  var doorG=new THREE.Group();doorG.position.set(0.02,0,D-0.01);scene.add(doorG);
+  var hD=hx0();var doorG=new THREE.Group();doorG.position.set(0.02,0,D-0.01);scene.add(doorG);
   box(0,0.04,0,2.03,-0.76,0,M.oakDark,{parent:doorG});
   box(0.04,0.06,1.0,1.03,-0.7,-0.58,M.black,{parent:doorG});box(-0.02,0,1.0,1.03,-0.7,-0.58,M.black,{parent:doorG});
   makeInter(doorG,'Врата',function(o,k){o.rotation.y=-Math.PI/2*k;o.userData.inter.label=k>0.5?'Затвори вратата':'Отвори вратата';},1);
   // door frame
   box(-0.02,0.02,2.05,2.1,0.6,D,M.oakDark);
+  var doorMeshes=[];scene.children.slice(hD).forEach(function(o){o.traverse(function(m){if(m.isMesh&&m.material===M.oakDark)doorMeshes.push(m);});});
 
   // Wood slat cladding on the west wall behind the vanity
   M.wc=M.ceramic.clone();M.slatW=M.oak.clone();
   var westSlats=[];for(var s=0;s<15;s++){var sz=0.01+s*0.04;westSlats.push(box(0,0.025,0,H,sz,sz+0.028,M.slatW));}
 
+  var hB=hx0();
   // ---------- Vanity: tall floating oak cabinet with three drawers ----------
   var vx1=0.05,vx2=0.95,vz=0.5;
   box(vx1,vx1+0.02,0.2,0.84,0,vz,M.oak);box(vx2-0.02,vx2,0.2,0.84,0,vz,M.oak);
@@ -336,6 +345,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   var seed=rnd(9);
   for(var e=0;e<34;e++){var lf=new THREE.Mesh(new THREE.IcosahedronGeometry(0.012+seed()*0.012,0),M.leaf);lf.scale.set(1,2,0.4);lf.rotation.set(seed()*3,seed()*3,0);lf.position.set(0.85+(seed()-0.5)*0.12,1.04+seed()*0.18,0.12+(seed()-0.5)*0.1);scene.add(lf);}
 
+  hx1(hB);
   // Round backlit mirror (cube-map reflection), click toggles its light
   var cubeRT=new THREE.WebGLCubeRenderTarget(256,{format:THREE.RGBFormat,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
   cubeRT.texture.encoding=THREE.sRGBEncoding;
@@ -362,6 +372,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   box(px1,px1+0.05,1.15,H,0,pz,M.shell);box(px2-0.05,px2,1.15,H,0,pz,M.shell);
   box(px1,px2,2.32,H,0,pz,M.shell);
   box(px1,px2,1.14,1.16,0,pz+0.005,M.stone);
+  var hC=hx0();
   for(var sl=0;sl<15;sl++){var sx=px1+0.055+sl*0.0365;box(sx,sx+0.024,1.16,2.32,0,0.035,M.oak);}
   // full-height wood panel over the WC niches (design variants 3–7)
   M.panel=std({roughness:0.5});var wcPanel=box(px1,px2,1.16,H,pz-0.018,pz+0.004,M.panel);wcPanel.visible=false;
@@ -377,14 +388,17 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   cyl(1.33,0.13,0.028,1.585,1.75,M.bottle,16);cyl(1.42,0.13,0.025,1.585,1.71,M.amber,16);
   cyl(1.5,0.12,0.05,1.975,2.06,M.pot,24,0.06);
   for(var iv=0;iv<60;iv++){var a=seed()*6.28,rr=seed()*0.09;var ivl=new THREE.Mesh(new THREE.IcosahedronGeometry(0.014+seed()*0.01,0),M.leaf);ivl.scale.set(1,1.4,0.4);ivl.rotation.set(seed()*3,seed()*3,0);ivl.position.set(1.5+Math.cos(a)*rr,2.06-seed()*(iv<35?0.08:0.38),0.13+Math.sin(a)*rr*0.6);scene.add(ivl);}
+  hx1(hC);
   // flush plate, base LED
   box(1.36,1.54,0.95,1.08,pz,pz+0.008,M.black);box(1.449,1.451,0.96,1.07,pz+0.008,pz+0.009,M.matteBlack,{cast:false});
+  var hDd=hx0();
   // floor-standing back-to-wall toilet (ceramic body down to the floor, flush to the pier)
   var bowl=cyl(1.45,0.47,0.15,0,0.4,M.wc,48,0.18);bowl.scale.z=1.42;
   box(1.3,1.6,0,0.4,pz,0.47,M.wc);
   var seat=cyl(1.45,0.47,0.18,0.4,0.43,M.wc,48,0.18);seat.scale.z=1.42;
   // bidet hand shower on the pier side
   box(1.67,1.71,0.7,0.76,pz,pz+0.02,M.black);cyl(1.69,pz+0.035,0.012,0.6,0.78,M.black,12);cyl(1.69,pz+0.03,0.006,0.3,0.6,M.black,8);
+  hx1(hDd);
   // the gap between the WC wall and the chimney is not a cavity: it is boxed in flush with the WC wall up to the ceiling
   box(px2,ch1,0,H,0,pz,M.shell);
   face((px2+ch1)/2,H/2,pz+0.001,ch1-px2,H,0,tileMat(wallTile,ch1-px2,H));
@@ -410,6 +424,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   walls.S.add(doorG);
   // ---------- Shower: clear glass from floor to ceiling, fixed panel + door, fully enclosed ----------
   var gx=ch1,gz0=CZ,gz=0.9,gh=H-0.004;
+  var hE=hx0();
   var clear=std({color:'#f4fafa',roughness:0.02,metalness:0.1,transparent:true,opacity:0.09,depthWrite:false,side:THREE.DoubleSide});
   box(gx-0.004,gx+0.004,0.012,gh-0.012,gz0+0.01,gz,clear,{cast:false,noHit:true});
   // slim floor and ceiling channels + wall profile (seal the glass all round)
@@ -426,9 +441,11 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   box(-0.05,0.05,0.95,1.35,sdW-0.07,sdW-0.055,M.black,{parent:sdG});
   [[-0.03,1.9],[-0.03,0.35]].forEach(function(q){box(-0.012,0.012,q[1],q[1]+0.07,-0.012,0.025,M.black,{parent:sdG});});
   makeInter(sdG,'Врата на душа',function(o,k){o.rotation.y=-1.45*k;o.userData.inter.label=(k>0.5?'Затвори':'Отвори')+' вратата на душа';});
+  hx1(hE);
   // linear drain + floor LED strip
   box(2.86,2.92,0.001,0.004,0.36,1.32,M.matteBlack,{cast:false});
   for(var dr=0;dr<24;dr++){box(2.87,2.91,0.0035,0.0045,0.37+dr*0.039,0.38+dr*0.039,M.black,{cast:false});}
+  var hF=hx0();
   // ceiling rain head
   cyl(2.57,0.82,0.01,2.28,H-0.08,M.black,12);
   cyl(2.57,0.82,0.16,2.255,2.28,M.black,48);
@@ -439,7 +456,97 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   box(2.92,2.98,1.45,1.5,CZ+0.02,CZ+0.07,M.black);
   cyl(2.95,CZ+0.07,0.022,1.36,1.6,M.black,16);
   var hose=new THREE.Mesh(new THREE.TorusGeometry(0.18,0.006,8,40,Math.PI),M.black);hose.position.set(2.77,1.0,CZ+0.04);hose.rotation.z=Math.PI;scene.add(hose);
-
+  hx1(hF);
+  // ---------- Дизайн „По снимката“ (09.12): плаваща орехова мивка с 2 чекмеджета, мивка-купа, окачена тоалетна, орехов панел над нея, душ walk-in с колона ----------
+  var PH=new THREE.Group();PH.visible=false;scene.add(PH);
+  var chr=std({color:'#e2e4e6',roughness:0.12,metalness:0.9,envMap:cubeRT.texture,envMapIntensity:1.2}),brushed=std({color:'#c9c8c3',roughness:0.35,metalness:0.8,envMap:cubeRT.texture,envMapIntensity:1.1});
+  function wTex(seed,rot){var t=woodTex('#78533a','#3d2a1c',seed);t.repeat.set(1,1);if(rot){t.center.set(0.5,0.5);t.rotation=Math.PI/2;}return t;}
+  var walV=std({map:wTex(31,true),roughness:0.5}),walP=std({map:wTex(37,false),roughness:0.55});
+  var PWT=std({color:'#fbfaf7',roughness:0.1}),PWin=std({color:'#ecebe7',roughness:0.15});
+  function pb(x1,x2,y1,y2,z1,z2,mat,o){o=o||{};o.parent=PH;return box(x1,x2,y1,y2,z1,z2,mat,o);}
+  function pc(x,z,r,y1,y2,mat,seg,r2){return cyl(x,z,r,y1,y2,mat,seg,r2,PH);}
+  // floating walnut vanity from the side wall to the WC wall, 2 handleless drawers
+  var V1=0.005,V2=1.115,VZ=0.5,VB=0.4,VT=0.85,VS=0.55;
+  pb(V1,V2,VB,VT,0,VZ-0.02,walV);
+  pb(V1,V2,VT-0.004,VT+0.025,0,VZ+0.005,walV);          // walnut top, slightly proud
+  pb(V1+0.003,V2-0.003,0.63,VT-0.006,VZ-0.02,VZ,walV);   // upper drawer front
+  pb(V1+0.003,V2-0.003,VB,0.622,VZ-0.02,VZ,walV);        // lower drawer front
+  pb(V1+0.01,V2-0.01,0.622,0.63,VZ-0.03,VZ-0.019,M.matteBlack,{cast:false}); // shadow gap
+  pb(V1+0.01,V2-0.01,VT-0.012,VT-0.004,VZ-0.03,VZ-0.019,M.matteBlack,{cast:false});
+  // rectangular white vessel basin
+  var BY=VT+0.025,BX1=VS-0.24,BX2=VS+0.24,BZ1=0.1,BZ2=0.44;
+  pb(BX1,BX2,BY,BY+0.012,BZ1,BZ2,PWT);
+  pb(BX1,BX1+0.014,BY,BY+0.13,BZ1,BZ2,PWT);pb(BX2-0.014,BX2,BY,BY+0.13,BZ1,BZ2,PWT);
+  pb(BX1,BX2,BY,BY+0.13,BZ1,BZ1+0.014,PWT);pb(BX1,BX2,BY,BY+0.13,BZ2-0.014,BZ2,PWT);
+  pb(BX1+0.014,BX2-0.014,BY+0.012,BY+0.02,BZ1+0.014,BZ2-0.014,PWin,{cast:false});
+  pc(VS,0.3,0.018,BY+0.02,BY+0.024,chr,16);
+  // tall chrome vessel mixer
+  pc(VS,0.065,0.022,BY,BY+0.02,chr,24);pc(VS,0.065,0.015,BY+0.02,BY+0.3,chr,20);
+  pb(VS-0.012,VS+0.012,BY+0.27,BY+0.3,0.065,0.19,chr);pc(VS,0.18,0.01,BY+0.25,BY+0.27,chr,12);
+  pb(VS-0.004,VS+0.004,BY+0.3,BY+0.31,0.03,0.07,chr);
+  // vase with branches (left) and two soap dispensers (right)
+  var vs=pc(0.13,0.2,0.06,BY,BY+0.2,std({color:'#2f2b28',roughness:0.3}),28,0.03);
+  for(var b=0;b<5;b++){var st=pc(0.13+(b-2)*0.012,0.2,0.004,BY+0.2,BY+0.45+b*0.03,M.leaf,6);st.rotation.z=(b-2)*0.12;}
+  var sd=rnd(77);for(var lv=0;lv<46;lv++){var L1=new THREE.Mesh(new THREE.IcosahedronGeometry(0.014+sd()*0.012,0),M.leaf);L1.scale.set(1,0.35,2.2);L1.rotation.set(sd()*3,sd()*3,sd()*3);L1.position.set(0.13+(sd()-0.5)*0.26,BY+0.3+sd()*0.32,0.2+(sd()-0.5)*0.14);PH.add(L1);}
+  pb(0.9,0.96,BY,BY+0.2,0.08,0.14,PWT);pc(0.93,0.11,0.008,BY+0.2,BY+0.23,chr,10);
+  pb(0.97,1.03,BY,BY+0.17,0.08,0.14,std({color:'#cfcac2',roughness:0.4}));pc(1.0,0.11,0.008,BY+0.17,BY+0.2,chr,10);
+  // ledge on the protruding WC wall + walnut panel above it, the whole width up to the shower glass
+  ZONE='w';var pierF=new THREE.Mesh(new THREE.PlaneGeometry(ch1-px1,1.15),tileMat(wallTile,ch1-px1,1.15));pierF.position.set((px1+ch1)/2,0.575,pz+0.003);pierF.receiveShadow=true;PH.add(pierF);
+  pb(px1,ch1,1.15,1.17,0,pz+0.012,M.stone);
+  pb(px1,ch1,1.17,H,pz-0.002,pz+0.016,walP);
+  // wall-hung rimless WC (white), seat cover with soft rounded corners
+  var WX=1.45,WZ=pz;
+  pb(WX-0.17,WX+0.17,0.22,0.4,WZ,WZ+0.3,M.wc);
+  var wf=pc(WX,WZ+0.3,0.17,0.22,0.4,M.wc,48);wf.scale.z=1.45;
+  pb(WX-0.15,WX+0.15,0.17,0.22,WZ,WZ+0.12,M.wc);
+  var lidS=new THREE.Shape();(function(){var w=0.355,l=0.53,r=0.12,x=-w/2,y=0;lidS.moveTo(x,y);lidS.lineTo(x+w,y);lidS.lineTo(x+w,l-r);lidS.quadraticCurveTo(x+w,l,x+w-r,l);lidS.lineTo(x+r,l);lidS.quadraticCurveTo(x,l,x,l-r);lidS.lineTo(x,y);})();
+  var lid=new THREE.Mesh(new THREE.ExtrudeGeometry(lidS,{depth:0.028,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.006,bevelSegments:2,curveSegments:10}),M.wc);
+  lid.rotation.x=Math.PI/2;lid.position.set(WX,0.437,WZ+0.005);lid.castShadow=true;lid.receiveShadow=true;PH.add(lid);
+  // brushed flush plate
+  pb(WX-0.125,WX+0.125,0.92,1.08,pz+0.012,pz+0.022,brushed);pb(WX-0.002,WX+0.002,0.93,1.07,pz+0.022,pz+0.023,M.matteBlack,{cast:false});
+  // bidet shower on the left: wall valve, hand spray in its holder, hose hanging down to the floor
+  pc(1.24,pz+0.012,0.024,0.86,0.9,chr,20).rotation.x=Math.PI/2;
+  pb(1.232,1.248,0.82,0.9,pz,pz+0.05,chr);
+  pc(1.24,pz+0.045,0.011,0.66,0.84,chr,14);
+  pc(1.24,pz+0.04,0.005,0.07,0.66,brushed,8);
+  // paper holder + brush on a stand (right)
+  var PX=1.79,PZ=pz+0.09;
+  pc(PX,PZ,0.06,0,0.012,chr,24);pc(PX,PZ,0.048,0.012,0.16,std({color:'#f2f1ee',roughness:0.25}),24);pc(PX,PZ,0.009,0.16,0.7,chr,12);
+  pb(PX-0.06,PX+0.006,0.66,0.67,PZ-0.006,PZ+0.006,chr);
+  var roll=pc(PX-0.06,PZ+0.055,0.055,0.6,0.7,M.towel,24);roll.position.set(PX-0.055,0.62,PZ);roll.rotation.x=Math.PI/2;
+  pb(PX-0.11,PX-0.01,0.5,0.6,PZ-0.0,PZ+0.003,M.towel);
+  // walk-in shower: one fixed clear panel (no door), floor channel, stabiliser bar to the back wall
+  var clr=std({color:'#f2f8f8',roughness:0.02,metalness:0.1,transparent:true,opacity:0.12,depthWrite:false,side:THREE.DoubleSide});
+  var GZ2=0.98,GH=2.02;
+  pb(ch1-0.004,ch1+0.004,0.015,GH,CZ+0.012,GZ2,clr,{cast:false,noHit:true});
+  pb(ch1-0.006,ch1+0.006,0.015,GH,GZ2-0.004,GZ2,std({color:'#e6efee',roughness:0.1,transparent:true,opacity:0.35}),{cast:false,noHit:true});
+  pb(ch1-0.012,ch1+0.012,0,0.016,CZ,D,brushed,{cast:false});
+  pb(ch1-0.007,ch1+0.007,0.015,GH,CZ,CZ+0.014,chr,{cast:false});
+  var bar=pc(0,0,0.009,0,1,chr,12);var bA=new THREE.Vector3(ch1,GH-0.03,GZ2-0.06),bB=new THREE.Vector3(ch1,2.3,CZ);
+  bar.scale.y=bA.distanceTo(bB);bar.position.copy(bA).add(bB).multiplyScalar(0.5);bar.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),bB.clone().sub(bA).normalize());
+  // thermostatic shower column on the back (chimney) wall: bar mixer, riser, curved arm, round rain head, hand shower on a slider
+  var SX=2.6,SZ=CZ;
+  var tb=pc(SX,SZ+0.06,0.03,0,0.36,chr,24);tb.rotation.z=Math.PI/2;tb.position.set(SX,1.1,SZ+0.06);
+  [-0.16,0.16].forEach(function(d){var c=pc(SX+d,SZ+0.03,0.016,0,0.06,chr,12);c.rotation.x=Math.PI/2;c.position.set(SX+d,1.1,SZ+0.03);});
+  [-0.19,0.19].forEach(function(d){var k=pc(SX+d,SZ+0.06,0.034,0,0.04,brushed,24);k.rotation.z=Math.PI/2;k.position.set(SX+d,1.1,SZ+0.06);});
+  pc(SX+0.06,SZ+0.06,0.013,1.13,2.12,chr,14);
+  pb(SX+0.045,SX+0.075,1.85,1.88,SZ,SZ+0.06,chr);
+  var armG=new THREE.TorusGeometry(0.11,0.012,10,24,Math.PI/2);armG.rotateZ(Math.PI/2);var arm=new THREE.Mesh(armG,chr);arm.rotation.y=-Math.PI/2;arm.position.set(SX+0.06,2.12,SZ+0.17);PH.add(arm);
+  var arm2=pc(0,0,0.012,0,0.18,chr,12);arm2.rotation.x=Math.PI/2;arm2.position.set(SX+0.06,2.23,SZ+0.26);
+  pc(SX+0.06,SZ+0.36,0.13,2.19,2.215,chr,48);pc(SX+0.06,SZ+0.36,0.122,2.188,2.19,std({color:'#8a8c8e',roughness:0.5,metalness:0.6}),48);
+  pb(SX+0.04,SX+0.08,1.5,1.55,SZ+0.06,SZ+0.09,chr);
+  var hs=pc(SX+0.06,SZ+0.12,0.016,1.4,1.62,chr,14);hs.rotation.x=0.15;pc(SX+0.06,SZ+0.14,0.036,1.62,1.65,chr,24);
+  var hose2=new THREE.Mesh(new THREE.TorusGeometry(0.17,0.006,8,40,Math.PI),brushed);hose2.position.set(SX-0.05,1.23,SZ+0.11);hose2.rotation.z=Math.PI;hose2.rotation.y=0.3;PH.add(hose2);
+  // two chrome corner baskets in the back-right corner, with bottles
+  function corner(y){var sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(0.24,0);sh.quadraticCurveTo(0.2,0.2,0,0.24);sh.lineTo(0,0);
+    var m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.008,bevelEnabled:false,curveSegments:12}),chr);m.rotation.x=Math.PI/2;m.rotation.z=Math.PI/2;m.position.set(W,y,CZ);PH.add(m);
+    var rim=new THREE.Mesh(new THREE.TorusGeometry(0.21,0.004,6,24,Math.PI/2),chr);rim.rotation.x=Math.PI/2;rim.rotation.z=Math.PI/2;rim.position.set(W,y+0.05,CZ);PH.add(rim);
+    [[W-0.05,CZ+0.06,0.024,0.18,'#2e2a27'],[W-0.11,CZ+0.05,0.022,0.14,'#ece7df'],[W-0.05,CZ+0.13,0.02,0.12,'#3a3430']].forEach(function(q){pc(q[0],q[1],q[2],y+0.008,y+0.008+q[3],std({color:q[4],roughness:0.3}),16);pc(q[0],q[1],0.007,y+0.008+q[3],y+0.03+q[3],chr,8);});}
+  corner(1.18);corner(1.52);
+  // closed white flush door in the west wall (as in the photo) with a chrome lever
+  var dW=std({color:'#f3f1ec',roughness:0.45});
+  pb(0.0,0.035,0,2.03,0.63,1.375,dW);
+  pb(0.035,0.05,1.0,1.02,0.69,0.8,chr);pc(0.045,0.69,0.025,0.99,1.03,chr,20).rotation.z=Math.PI/2;
 
   // ---------- Global light ----------
   var hemi=new THREE.HemisphereLight('#fbf2e4','#6f6254',0.2);scene.add(hemi);
@@ -452,7 +559,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   var mood='eve';
   function applyMood(){
     var m=MOODS[mood];
-    hemi.intensity=m.hemi;renderer.toneMappingExposure=m.exp;
+    hemi.intensity=m.hemi;renderer.toneMappingExposure=m.exp*(window.__expK||1);
     lights.forEach(function(l){var v=l.userData.lv[mood];if(l===mirrorLight)v*=mirrorOn;l.intensity=v;});
     Object.keys(LED).forEach(function(k){LED[k].emissiveIntensity=m.led[k]*(k==='mirror'?mirrorOn:1);});
     scene.background=new THREE.Color(mood==='full'?'#2a2622':'#15120f');
@@ -463,6 +570,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   // ---------- Views ----------
   var views={
     overview:{pos:[W/2+1.3,3.5,D+2.6],tgt:[W/2,0.8,D/2]},
+    photo:{pos:[W/2,1.33,D+1.25],tgt:[W/2,1.3,0],fov:72},
     entry:{pos:[0.3,1.6,1.05],tgt:[2.9,1.1,0.45]},
     sink:{pos:[1.3,1.45,1.02],tgt:[0.42,0.7,0.12]},
     toilet:{pos:[0.75,1.5,1.05],tgt:[1.5,0.45,0.3]},
@@ -472,7 +580,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   camera.position.fromArray(views.overview.pos);controls.target.fromArray(views.overview.tgt);controls.update();
   var tween=null;
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function goTo(n){var v=views[n];tween={t:reduce?1:0,fp:camera.position.clone(),tp:new THREE.Vector3().fromArray(v.pos),ft:controls.target.clone(),tt:new THREE.Vector3().fromArray(v.tgt)};}
+  function goTo(n){var v=views[n];var nf=v.fov||55;if(camera.fov!==nf){camera.fov=nf;camera.updateProjectionMatrix();}tween={t:reduce?1:0,fp:camera.position.clone(),tp:new THREE.Vector3().fromArray(v.pos),ft:controls.target.clone(),tt:new THREE.Vector3().fromArray(v.tgt)};}
   function ease(t){return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
 
   // ---------- Walk mode ----------
@@ -596,9 +704,19 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
         L.spot(2.57,1.12,1.3,{dist:4.5});
         L.grp();L.halo(0.5,1.63,0,0,1,0.8,0.8,0.4,true);
         L.grp('Ниша в душа (по-силно)');L.glow(nx2-nx1-0.02,ny2-ny1-0.01,L.edgeTex(1.2),[(nx1+nx2)/2,(ny1+ny2)/2,CZ-ND+0.012],0,0,0.7);
-        L.point((nx1+nx2)/2,ny2-0.06,CZ-0.03,0.35,0.9);L.grp();}}
+        L.point((nx1+nx2)/2,ny2-0.06,CZ-0.03,0.35,0.9);L.grp();}},
+      {n:8,name:'По снимката (за дизайн 2): гладък таван, 4 квадратни вградени спота в редица + 1 в душа (IP65), линеен LED профил в ъгъла над душа, кръгло огледало със студена подсветка',build:function(L){
+        var trim=new THREE.MeshStandardMaterial({color:'#5d5a56',roughness:0.5,metalness:0.4});
+        L.grp('Квадратни спотове');
+        [[0.56,0.62,[0.56,0.85,0.25]],[1.0,1.0],[1.62,0.62,[1.55,0.4,0.3]],[2.0,1.05]].forEach(function(q){var x=q[0],z=q[1],t=q[2]||[x,0,z];
+          L.box(x-0.045,x+0.045,H-0.006,H-0.001,z-0.045,z+0.045,trim);L.box(x-0.03,x+0.03,H-0.008,H-0.006,z-0.03,z+0.03,L.emi('#fff2e2',2.6));
+          L.spotL(x,H-0.03,z,t[0],t[1],t[2],1.35,0.75,5);});
+        L.box(2.47,2.57,H-0.006,H-0.001,0.68,0.78,trim);L.box(2.485,2.555,H-0.008,H-0.006,0.695,0.765,L.emi('#fff2e2',2.6));L.spotL(2.52,H-0.03,0.73,2.52,0,0.73,1.3,0.75,5);
+        L.grp('LED профил над душа');L.y=H;L.line(W-0.05,CZ+0.02,W-0.05,D-0.02,0.8);
+        L.grp('Ореол на огледалото');L.halo(0.56,1.63,0,0,1,0.9,0.9,0.4,true);L.grp();}}
     ],
     onChange:function(i){
+      if(window.__mirLock){cubeDirty=0;return;}
       var r=i>=1;mirror.geometry.dispose();halo.geometry.dispose();
       mirror.geometry=r?rrect(0.8,0.8,0.4):rrect(MW,MH,0.14);halo.geometry=r?rrect(0.835,0.835,0.4175):rrect(MW+0.035,MH+0.035,0.155);
       mBack.scale.set(r?0.8:1,r?0.7:1,1);cubeDirty=0;
@@ -730,14 +848,18 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       kitkat:lazy('kitkat',function(){return T(glazed({cols:30,rows:3,base:'#3a3836',cols2:['#353331','#3d3b38','#42403d','#2f2e2c','#393735'],grout:'#262524',var:0.12,gap:2,seed:141}),0.6,0.6,0.12);}),
       kitkatC:lazy('kitkatC',function(){return T(glazed({cols:30,rows:3,base:'#b8a48c',cols2:['#b29d84','#bca891','#c4b29c','#a8937a','#b7a287'],grout:'#9f8c76',var:0.1,gap:2,seed:143}),0.6,0.6,0.12);}),
       hexG:lazy('hexG',function(){return hexes({cols:['#2f2e2c','#363432','#3d3b38','#292826'],grout:'#1f1e1d',seed:145,rough:0.3});}),
+      pbeige:lazy('pbeige',function(){return T(micro({base:'#e0d9ce',dark:'#c8beb1',light:'#f0ebe4',seed:151,tw:512,th:1024,grout:'#c4bbaf'}),1.2,2.4,0.7);}),
+      pbeigeF:lazy('pbeigeF',function(){return T(micro({base:'#d9d1c5',dark:'#c0b6a8',light:'#ebe5dc',seed:153,tw:1024,th:512,grout:'#bdb4a8'}),1.2,0.6,0.5);}),
+      pdark:lazy('pdark',function(){return T(micro({base:'#6f645a',dark:'#51473f',light:'#8d8277',seed:155,tw:512,th:1024,grout:'#574d44'}),1.2,2.4,0.65);}),
       greyM:lazy('greyM',function(){return T(slab({kind:'crack',base:'#d6cfc5',vein:'#4a4540',vein2:'#7d766d',grout:'#cac3b9',seed:111,tw:512,th:1024,n:9,var:0.03}),1.2,2.4,0.2);}),
       cremaM:lazy('cremaM',function(){return T(slab({kind:'crack',base:'#e0d4c2',vein:'#7c6650',vein2:'#a8916f',grout:'#d2c6b4',seed:113,tw:512,th:1024,n:8,var:0.03}),1.2,2.4,0.2);}),
     };
     var DES=[
       {n:'Сегашният: топъл беж камък 120×60, дъб, черен обков',wall:'beige',acc:'beige',floor:'beigeF',wood:'oak',fin:'black',shell:'#cfc5b7',stone:'#d9cfc1'},
-      {n:'Сив бетон + релеф (по снимка 1): топло сиви плочки 120×60 като бетон, релефна сива стена зад мивката, светъл дъб, черен обков',wall:'conc',acc:'conc',floor:'concF',wood:'light',fin:'black',shell:'#aaa59e',stone:'#b3aea7',flute:'#9a958d'}
+      {n:'Сив бетон + релеф (по снимка 1): топло сиви плочки 120×60 като бетон, релефна сива стена зад мивката, светъл дъб, черен обков',wall:'conc',acc:'conc',floor:'concF',wood:'light',fin:'black',shell:'#aaa59e',stone:'#b3aea7',flute:'#9a958d'},
+      {n:'По снимката (09.12): светъл беж камък 60×120 по стените и пода, тъмен кафяво-сив камък зад мивката и в душа, плаваща орехова мивка с 2 чекмеджета и мивка-купа, кръгло огледало Ø90 със студена подсветка, окачена тоалетна, орехов панел над нея, душ walk-in с колона, хром',wall:'pbeige',acc:'pbeige',floor:'pbeigeF',vac:'pdark',chim:'pdark',wood:'walnut',fin:'chrome',shell:'#cfc6ba',stone:'#d8d0c4',slats:false,mirror:'round90',cool:true,photo:true,tavan:8}
     ];
-    var woodCache={};
+    var woodCache={},doorWhite=std({color:'#f3f1ec',roughness:0.45});
     function setDesign(i,save){
       var d=DES[i];cur=i;
       var tw=TX[d.wall](),ta=TX[d.acc](),tf=TX[d.floor]();
@@ -753,7 +875,11 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       if(d.flute){M.slatW.map=null;M.slatW.color.set(d.flute).convertSRGBToLinear();M.slatW.roughness=0.85;}else{M.slatW.map=M.oak.map;M.slatW.color.set('#ffffff');M.slatW.roughness=0.55;}
       M.slatW.needsUpdate=true;
       westSlats.forEach(function(m){m.visible=d.slats!==false;});
-      vesselG.visible=!!d.vessel;vOut.visible=vIn.visible=d.vessel===true;vR.visible=d.vessel==='rect';
+      var ph=!!d.photo;window.__expK=ph?1.25:1;window.__mirLock=!!d.mirror;HX.forEach(function(o){o.visible=!ph;});PH.visible=ph;nicheCover.visible=ph;mirrorG.position.x=ph?0.06:0;cubeCam.position.x=ph?0.56:0.5;
+      doorMeshes.forEach(function(m){m.material=ph?doorWhite:M.oakDark;});doorG.visible=!ph;
+      if(MOODS)applyMood();
+      if(window.__tavan&&save){var tv=d.tavan||6;if(String(window.__tavan.get())!==String(tv))window.__tavan.set(tv,true);}
+      vesselG.visible=!!d.vessel&&!d.photo;vOut.visible=vIn.visible=d.vessel===true;vR.visible=d.vessel==='rect';
       LED.mirror.emissive.set(d.cool?'#e8f0ff':'#ffd29a');
       if(d.vessel){M.top.map=woodCache[d.wood][0];M.top.color.set('#ffffff');M.top.roughness=0.45;}else{M.top.map=null;M.top.color.copy(M.ceramic.color);M.top.roughness=0.12;}M.top.needsUpdate=true;
       wcPanel.visible=!!d.panel;
@@ -762,13 +888,13 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       cubeDirty=0;
       dbtns.forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false');});
       var nm=document.getElementById('dizName');if(nm)nm.textContent='Дизайн '+i+': '+d.n;
-      if(save){try{var q=new URLSearchParams(location.search);if(i)q.set('dizayn',i);else q.delete('dizayn');var s=q.toString();history.replaceState(null,'',(s?'?'+s:location.pathname)+location.hash);}catch(e){}}
+      if(save){try{var q=new URLSearchParams(location.search);if(i!==2)q.set('dizayn',i);else q.delete('dizayn');var s=q.toString();history.replaceState(null,'',(s?'?'+s:location.pathname)+location.hash);}catch(e){}}
     }
     function archGeo(w,h){var sh=new THREE.Shape(),r=w/2;sh.moveTo(-r,-h/2);sh.lineTo(r,-h/2);sh.lineTo(r,h/2-r);sh.absarc(0,h/2-r,r,0,Math.PI,false);sh.lineTo(-r,-h/2);return new THREE.ShapeGeometry(sh,32);}
     function setMirror(k){
       var g1,g2,sx,sy;
       if(k==='round80'){g1=rrect(0.8,0.8,0.4);g2=rrect(0.835,0.835,0.4175);sx=0.8;sy=0.7;}
-      else if(k==='round90'){g1=rrect(0.9,0.9,0.45);g2=rrect(0.935,0.935,0.4675);sx=1.0;sy=0.75;}
+      else if(k==='round90'){g1=new THREE.CircleGeometry(0.45,72);g2=new THREE.CircleGeometry(0.4675,72);sx=1.0;sy=0.75;}
       else if(k==='pill'){g1=rrect(0.6,1.0,0.3);g2=rrect(0.635,1.035,0.3175);sx=0.75;sy=0.95;}
       else{g1=archGeo(0.66,1.0);g2=archGeo(0.695,1.035);sx=0.8;sy=0.9;}
       mirror.geometry.dispose();halo.geometry.dispose();mirror.geometry=g1;halo.geometry=g2;mBack.scale.set(sx,sy,1);cubeDirty=0;
@@ -779,7 +905,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     DES.forEach(function(d,k){var b=document.createElement('button');b.type='button';b.textContent=k;b.title=d.n;b.setAttribute('data-diz',k);b.addEventListener('click',function(){setDesign(k,true);});dbtns.push(b);grp.appendChild(b);});
     window.__diz={set:setDesign,list:DES};
     var q0=parseInt(new URLSearchParams(location.search).get('dizayn'),10);
-    setDesign(q0>=0&&q0<DES.length?q0:0,false);
+    setDesign(q0>=0&&q0<DES.length?q0:2,false);
+    if(DES[cur].tavan&&window.__tavan&&!new URLSearchParams(location.search).has('tavan'))window.__tavan.set(DES[cur].tavan,false);
   })();
 
   function updateCutaway(){
