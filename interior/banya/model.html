@@ -853,16 +853,16 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       pdark:lazy('pdark',function(){return T(micro({base:'#6f645a',dark:'#51473f',light:'#8d8277',seed:155,tw:512,th:1024,grout:'#574d44'}),1.2,2.4,0.65);}),
       greyM:lazy('greyM',function(){return T(slab({kind:'crack',base:'#d6cfc5',vein:'#4a4540',vein2:'#7d766d',grout:'#cac3b9',seed:111,tw:512,th:1024,n:9,var:0.03}),1.2,2.4,0.2);}),
       creamF:lazy('creamF',function(){return T(slab({base:'#e2d6c4',vein:'#c6b7a0',grout:'#d0c3ae',seed:67,tw:512,th:512,var:0.035}),1.2,1.2,0.45);}),
-      fingL:lazy('fingL',function(){return T(glazed({cols:20,rows:3,base:'#d2bfa3',cols2:['#cdb99c','#d6c4a9','#dccbb2','#c7b294','#d1bea1'],grout:'#c2ae92',var:0.08,gap:2,seed:161}),0.6,0.6,0.2);}),
-      zelL:lazy('zelL',function(){return T(glazed({cols:4,rows:8,bond:true,base:'#dcc9ad',cols2:['#e2d2b9','#e8dbc6','#ddcbaf','#ecdfcc','#e4d4bc'],grout:'#e3d7c6',var:0.05,gap:3,zellige:true,zs:0.45,seed:163}),0.6,0.6,0.1);}),
+      sandL:lazy('sandL',function(){return T(slab({base:'#d3bd9b',vein:'#b39c7a',grout:'#a8916f',seed:161,tw:512,th:512,var:0.06}),1.2,1.2,0.6);}),
+      glossL:lazy('glossL',function(){return T(slab({kind:'marble',base:'#dcc8aa',vein:'#c4ad8b',vein2:'#ead9c0',grout:'#b29d7d',seed:163,tw:512,th:512,n:10,ang:0.6,var:0.04}),1.2,1.2,0.12);}),
       cremaM:lazy('cremaM',function(){return T(slab({kind:'crack',base:'#e0d4c2',vein:'#7c6650',vein2:'#a8916f',grout:'#d2c6b4',seed:113,tw:512,th:1024,n:8,var:0.03}),1.2,2.4,0.2);}),
     };
     var DES=[
       {n:'Сегашният: топъл беж камък 120×60, дъб, черен обков',wall:'beige',acc:'beige',floor:'beigeF',wood:'oak',fin:'black',shell:'#cfc5b7',stone:'#d9cfc1'},
       {n:'Сив бетон + релеф (по снимка 1): топло сиви плочки 120×60 като бетон, релефна сива стена зад мивката, светъл дъб, черен обков',wall:'conc',acc:'conc',floor:'concF',wood:'light',fin:'black',shell:'#aaa59e',stone:'#b3aea7',flute:'#9a958d'},
       {n:'По снимката (09.12): светъл беж камък 60×120 по стените и пода, тъмен кафяво-сив камък зад мивката и в душа, плаваща орехова мивка с 2 чекмеджета и мивка-купа, кръгло огледало Ø90 със студена подсветка, окачена тоалетна, орехов панел над нея, душ walk-in с колона, хром',wall:'pbeige',acc:'pbeige',floor:'pbeigeF',vac:'pdark',chim:'pdark',wood:'walnut',fin:'chrome',shell:'#cfc6ba',stone:'#d8d0c4',slats:false,mirror:'round90',cool:true,photo:true,tavan:8},
-      {n:'Светъл беж с два вида плочки (09.12): кремав камък 60×120 по стените и 60×60 на пода, бежови вертикални „пръчици“ 2×20 на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'cream',acc:'fingL',vac:'fingL',chim:'fingL',floor:'creamF',wood:'oak',fin:'black',shell:'#d8ccbb',stone:'#e2d6c4'},
-      {n:'Пясъчен беж с два вида плочки (09.12): светъл беж камък 60×120 по стените и пода, лъскави пясъчни плочки зелиж 7,5×15 на тухлена фуга на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'pbeige',acc:'zelL',vac:'zelL',chim:'zelL',floor:'pbeigeF',wood:'oak',fin:'black',shell:'#d3cabd',stone:'#ddd5c9'}
+      {n:'Светъл беж с два вида големи плочки (09.12): кремав камък 60×120 по стените и 60×60 на пода, топъл пясъчен травертин 60×60 на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'cream',acc:'sandL',vac:'sandL',chim:'sandL',floor:'creamF',wood:'oak',fin:'black',shell:'#d8ccbb',stone:'#e2d6c4'},
+      {n:'Пясъчен беж с два вида големи плочки (09.12): светъл беж камък 60×120 по стените и пода, лъскав пясъчен мрамор 60×60 на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'pbeige',acc:'glossL',vac:'glossL',chim:'glossL',floor:'pbeigeF',wood:'oak',fin:'black',shell:'#d3cabd',stone:'#ddd5c9'}
     ];
     var woodCache={},doorWhite=std({color:'#f3f1ec',roughness:0.45});
     function setDesign(i,save){
