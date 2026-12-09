@@ -41,7 +41,7 @@
   <span class="sep"></span>
   <button id="openAll">Отвори всички</button>
   <span class="sep"></span>
-  <button id="tone">Цвят: Грейдж (v3)</button>
+  <button id="tone">Цвят: Натурален дъб ★ любим</button>
   <span class="sep"></span>
   <button data-mode="day">Ден</button>
   <button data-mode="evening" class="on">Вечер</button>
@@ -942,6 +942,7 @@ const TONES = [
   ['Орех', '#7f5f48', '#46301f', 70],
 ];
 const toneTex = TONES.map(() => null);
+const FAV_TONE = 3; // 09.12: Натурален дъб = любим цвят, отваря се по подразбиране
 let tone = 0;
 function setTone(i) {
   tone = ((i % TONES.length) + TONES.length) % TONES.length;
@@ -949,11 +950,11 @@ function setTone(i) {
   if (b === null) { MX.taupe.map = null; MX.taupe.color.set(0xb8ab9b); MX.taupe.roughness = 0.72; }
   else { if (!toneTex[tone]) toneTex[tone] = woodTex(b, d, k); MX.taupe.map = toneTex[tone]; MX.taupe.color.set(0xffffff); MX.taupe.roughness = k < 40 ? 0.8 : 0.6; }
   MX.taupe.needsUpdate = true;
-  document.getElementById('tone').textContent = 'Цвят: ' + n;
+  document.getElementById('tone').textContent = 'Цвят: ' + n + (tone === FAV_TONE ? ' ★ любим' : '');
   mirrorsDirty = true;
 }
 document.getElementById('tone').onclick = () => setTone(tone + 1);
-setTone(0);
+setTone(FAV_TONE);
 window.__api = { setTone, ui: v => { for (const id of ['bar', 'hint']) document.getElementById(id).style.display = v ? '' : 'none'; }, setView, setMode, openAll, eye, checkOverlaps, ready: true };
 </script>
 <script src="../../room-switch.js?v=rs9"></script>

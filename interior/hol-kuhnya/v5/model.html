@@ -806,7 +806,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   function marker(x,y,z,kind,w,h,nrm){
     var m=new THREE.MeshBasicMaterial({color:MK[kind],depthTest:false,toneMapped:false});
     var g=nrm==='N'?new THREE.BoxGeometry(w+0.04,h+0.04,0.01):new THREE.BoxGeometry(0.01,h+0.04,w+0.04);
-    var o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.renderOrder=999;o.userData.noHit=true;markers.add(o);
+    m.name='tochka-'+kind;var o=new THREE.Mesh(g,m);o.name='tochka';o.position.set(x,y,z);o.renderOrder=999;o.userData.noHit=true;markers.add(o);
   }
   // wall: 'N' -> u is x, plate on z=0 ; 'E' -> u is z, plate on x=W
   function wbox(wall,u1,u2,y1,y2,d1,d2,mat){if(wall==='W')return box(d1,d2,y1,y2,u1,u2,mat,{cast:false,noHit:true});return wall==='N'?box(u1,u2,y1,y2,d1,d2,mat,{cast:false,noHit:true}):box(W-d2,W-d1,y1,y2,u1,u2,mat,{cast:false,noHit:true});}

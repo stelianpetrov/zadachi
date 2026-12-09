@@ -676,7 +676,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     level:function(){return mood==='full'?1:mood==='eve'?0.7:0;},
     toEvening:function(){if(mood==='night')document.querySelector('button[data-mood="eve"]').click();},
     currentName:'Досегашното: плаващ панел с LED, кръгла лампа Ø40 в средата + 3 луни (светят на „Ярко“)',
-    no0:true,def:6,fav:6,ledMats:[LED.mirror,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'LED в нишата на душа',objs:exNiche}],
+    no0:true,def:8,fav:8,ledMats:[LED.mirror,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'LED в нишата на душа',objs:exNiche}],
     variants:[
       {n:6,name:'По снимката: голяма квадратна плоска лампа с черен кант и ореол, кръгло огледало Ø80 с подсветка, светеща ниша в душа, LED лента по тавана като във вариант 0 + спот IP65',build:function(L){
         L.grp('LED лента по тавана (като в 0)');
@@ -705,7 +705,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
         L.grp();L.halo(0.5,1.63,0,0,1,0.8,0.8,0.4,true);
         L.grp('Ниша в душа (по-силно)');L.glow(nx2-nx1-0.02,ny2-ny1-0.01,L.edgeTex(1.2),[(nx1+nx2)/2,(ny1+ny2)/2,CZ-ND+0.012],0,0,0.7);
         L.point((nx1+nx2)/2,ny2-0.06,CZ-0.03,0.35,0.9);L.grp();}},
-      {n:8,name:'По снимката (за дизайн 2): гладък таван, 4 квадратни вградени спота в редица + 1 в душа (IP65), линеен LED профил в ъгъла над душа, кръгло огледало със студена подсветка',build:function(L){
+      {n:8,name:'Любим: гладък таван, 4 квадратни вградени спота в редица + 1 в душа (IP65), линеен LED профил в ъгъла над душа, кръгло огледало със студена подсветка',build:function(L){
         var trim=new THREE.MeshStandardMaterial({color:'#5d5a56',roughness:0.5,metalness:0.4});
         L.grp('Квадратни спотове');
         [[0.56,0.62,[0.56,0.85,0.25]],[1.0,1.0],[1.62,0.62,[1.55,0.4,0.3]],[2.0,1.05]].forEach(function(q){var x=q[0],z=q[1],t=q[2]||[x,0,z];
@@ -779,8 +779,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
           var L=(r()-0.5)*(o.var||0.2);
           g.fillStyle=o.cols2?o.cols2[Math.floor(r()*o.cols2.length)]:o.base;g.fillRect(x+gp,y+gp,cw-2*gp,rh-2*gp);
           shade(g,x+gp,y+gp,cw-2*gp,rh-2*gp,L);
-          if(o.zellige){for(var k=0;k<10;k++){var zx=x+r()*cw,zy=y+r()*rh,gr=g.createRadialGradient(zx,zy,0,zx,zy,cw*(0.3+r()*0.5));gr.addColorStop(0,r()>0.5?'rgba(255,255,255,.12)':'rgba(0,0,0,.09)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x+gp,y+gp,cw-2*gp,rh-2*gp);}
-            g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=3;g.strokeRect(x+gp+1.5,y+gp+1.5,cw-2*gp-3,rh-2*gp-3);}
+          if(o.zellige){for(var k=0;k<10;k++){var zx=x+r()*cw,zy=y+r()*rh,gr=g.createRadialGradient(zx,zy,0,zx,zy,cw*(0.3+r()*0.5));var zs=o.zs||1;gr.addColorStop(0,r()>0.5?'rgba(255,255,255,'+(0.12*zs)+')':'rgba(0,0,0,'+(0.09*zs*zs)+')');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x+gp,y+gp,cw-2*gp,rh-2*gp);}
+            g.strokeStyle='rgba(0,0,0,'+(0.18*(o.zs||1))+')';g.lineWidth=3;g.strokeRect(x+gp+1.5,y+gp+1.5,cw-2*gp-3,rh-2*gp-3);}
           else{var gr2=g.createLinearGradient(x,y,x,y+rh);gr2.addColorStop(0,'rgba(255,255,255,.22)');gr2.addColorStop(0.15,'rgba(255,255,255,0)');gr2.addColorStop(0.85,'rgba(0,0,0,0)');gr2.addColorStop(1,'rgba(0,0,0,.1)');g.fillStyle=gr2;g.fillRect(x+gp,y+gp,cw-2*gp,rh-2*gp);}
         }
       });
@@ -852,12 +852,17 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       pbeigeF:lazy('pbeigeF',function(){return T(micro({base:'#d9d1c5',dark:'#c0b6a8',light:'#ebe5dc',seed:153,tw:1024,th:512,grout:'#bdb4a8'}),1.2,0.6,0.5);}),
       pdark:lazy('pdark',function(){return T(micro({base:'#6f645a',dark:'#51473f',light:'#8d8277',seed:155,tw:512,th:1024,grout:'#574d44'}),1.2,2.4,0.65);}),
       greyM:lazy('greyM',function(){return T(slab({kind:'crack',base:'#d6cfc5',vein:'#4a4540',vein2:'#7d766d',grout:'#cac3b9',seed:111,tw:512,th:1024,n:9,var:0.03}),1.2,2.4,0.2);}),
+      creamF:lazy('creamF',function(){return T(slab({base:'#e2d6c4',vein:'#c6b7a0',grout:'#d0c3ae',seed:67,tw:512,th:512,var:0.035}),1.2,1.2,0.45);}),
+      fingL:lazy('fingL',function(){return T(glazed({cols:20,rows:3,base:'#d2bfa3',cols2:['#cdb99c','#d6c4a9','#dccbb2','#c7b294','#d1bea1'],grout:'#c2ae92',var:0.08,gap:2,seed:161}),0.6,0.6,0.2);}),
+      zelL:lazy('zelL',function(){return T(glazed({cols:4,rows:8,bond:true,base:'#dcc9ad',cols2:['#e2d2b9','#e8dbc6','#ddcbaf','#ecdfcc','#e4d4bc'],grout:'#e3d7c6',var:0.05,gap:3,zellige:true,zs:0.45,seed:163}),0.6,0.6,0.1);}),
       cremaM:lazy('cremaM',function(){return T(slab({kind:'crack',base:'#e0d4c2',vein:'#7c6650',vein2:'#a8916f',grout:'#d2c6b4',seed:113,tw:512,th:1024,n:8,var:0.03}),1.2,2.4,0.2);}),
     };
     var DES=[
       {n:'Сегашният: топъл беж камък 120×60, дъб, черен обков',wall:'beige',acc:'beige',floor:'beigeF',wood:'oak',fin:'black',shell:'#cfc5b7',stone:'#d9cfc1'},
       {n:'Сив бетон + релеф (по снимка 1): топло сиви плочки 120×60 като бетон, релефна сива стена зад мивката, светъл дъб, черен обков',wall:'conc',acc:'conc',floor:'concF',wood:'light',fin:'black',shell:'#aaa59e',stone:'#b3aea7',flute:'#9a958d'},
-      {n:'По снимката (09.12): светъл беж камък 60×120 по стените и пода, тъмен кафяво-сив камък зад мивката и в душа, плаваща орехова мивка с 2 чекмеджета и мивка-купа, кръгло огледало Ø90 със студена подсветка, окачена тоалетна, орехов панел над нея, душ walk-in с колона, хром',wall:'pbeige',acc:'pbeige',floor:'pbeigeF',vac:'pdark',chim:'pdark',wood:'walnut',fin:'chrome',shell:'#cfc6ba',stone:'#d8d0c4',slats:false,mirror:'round90',cool:true,photo:true,tavan:8}
+      {n:'По снимката (09.12): светъл беж камък 60×120 по стените и пода, тъмен кафяво-сив камък зад мивката и в душа, плаваща орехова мивка с 2 чекмеджета и мивка-купа, кръгло огледало Ø90 със студена подсветка, окачена тоалетна, орехов панел над нея, душ walk-in с колона, хром',wall:'pbeige',acc:'pbeige',floor:'pbeigeF',vac:'pdark',chim:'pdark',wood:'walnut',fin:'chrome',shell:'#cfc6ba',stone:'#d8d0c4',slats:false,mirror:'round90',cool:true,photo:true,tavan:8},
+      {n:'Светъл беж с два вида плочки (09.12): кремав камък 60×120 по стените и 60×60 на пода, бежови вертикални „пръчици“ 2×20 на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'cream',acc:'fingL',vac:'fingL',chim:'fingL',floor:'creamF',wood:'oak',fin:'black',shell:'#d8ccbb',stone:'#e2d6c4'},
+      {n:'Пясъчен беж с два вида плочки (09.12): светъл беж камък 60×120 по стените и пода, лъскави пясъчни плочки зелиж 7,5×15 на тухлена фуга на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'pbeige',acc:'zelL',vac:'zelL',chim:'zelL',floor:'pbeigeF',wood:'oak',fin:'black',shell:'#d3cabd',stone:'#ddd5c9'}
     ];
     var woodCache={},doorWhite=std({color:'#f3f1ec',roughness:0.45});
     function setDesign(i,save){
@@ -878,7 +883,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       var ph=!!d.photo;window.__expK=ph?1.25:1;window.__mirLock=!!d.mirror;HX.forEach(function(o){o.visible=!ph;});PH.visible=ph;nicheCover.visible=ph;mirrorG.position.x=ph?0.06:0;cubeCam.position.x=ph?0.56:0.5;
       doorMeshes.forEach(function(m){m.material=ph?doorWhite:M.oakDark;});doorG.visible=!ph;
       if(MOODS)applyMood();
-      if(window.__tavan&&save){var tv=d.tavan||6;if(String(window.__tavan.get())!==String(tv))window.__tavan.set(tv,true);}
+      if(window.__tavan&&save){var tv=d.tavan||8;if(String(window.__tavan.get())!==String(tv))window.__tavan.set(tv,true);}
       vesselG.visible=!!d.vessel&&!d.photo;vOut.visible=vIn.visible=d.vessel===true;vR.visible=d.vessel==='rect';
       LED.mirror.emissive.set(d.cool?'#e8f0ff':'#ffd29a');
       if(d.vessel){M.top.map=woodCache[d.wood][0];M.top.color.set('#ffffff');M.top.roughness=0.45;}else{M.top.map=null;M.top.color.copy(M.ceramic.color);M.top.roughness=0.12;}M.top.needsUpdate=true;
