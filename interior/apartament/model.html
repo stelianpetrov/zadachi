@@ -52,7 +52,7 @@ body.walk #joy{display:block}
   <div class="k"><a href="./">Апартамент</a> · финален вариант</div>
   <h1>Целият апартамент</h1>
   <p>Любимите варианти, сглобени по скицата: коридор v3, хол + кухня v5 (кът E, кухня 5 светъл дъб + бежово, над плота 2), спалня, баня, детска. Мокрото помещение е само обем, докато дойдат размерите. Таван 270 см.</p>
-  <p style="margin-top:6px"><b>Ново 09.12 вечер:</b> в хол + кухнята контактите, ключовете и изводите винаги се виждат (жълто = контакти, червено = ключове, синьо = изводи за осветление, тюркоазено = вода); коридорът е с любимия цвят натурален дъб; в банята осветление 8 е любимо; в детската всички гардероби са вдясно, откъм терасата, изравнени в една линия с еднаква дълбочина (плюс шкаф над вратата в същата линия), а рафтът с цветето е до двуетажното легло.</p><p style="margin-top:6px"><b>Обновено 09.12:</b> банята е с дизайн 2 точно по снимката (орех, тъмен камък зад мивката и в душа, окачена тоалетна, душ walk-in, таван 8).</p><p style="margin-top:6px"><b>08.12 вечер:</b> детската с двуетажно легло, 2 бюра и 3 гардероба; в кухнята хладилникът е отместен на 33 см от вратата, ключовете и контактите са свободни; осветление: хол 6, коридор 5, спалня 3, детска 8, баня 6.</p>
+  <p style="margin-top:6px"><b>Ново 09.12, 19 ч:</b> контактите и ключовете в хол + кухнята са големи табелки с нарисуван контакт/ключ, брой и височина от пода (напр. „4 КОНТАКТА · 105 см“), винаги отгоре на мебелите.</p><p style="margin-top:6px"><b>09.12 вечер:</b> в хол + кухнята контактите, ключовете и изводите винаги се виждат (жълто = контакти, червено = ключове, синьо = изводи за осветление, тюркоазено = вода); коридорът е с любимия цвят натурален дъб; в банята осветление 8 е любимо; в детската всички гардероби са вдясно, откъм терасата, изравнени в една линия с еднаква дълбочина (плюс шкаф над вратата в същата линия), а рафтът с цветето е до двуетажното легло.</p><p style="margin-top:6px"><b>Обновено 09.12:</b> банята е с дизайн 2 точно по снимката (орех, тъмен камък зад мивката и в душа, окачена тоалетна, душ walk-in, таван 8).</p><p style="margin-top:6px"><b>08.12 вечер:</b> детската с двуетажно легло, 2 бюра и 3 гардероба; в кухнята хладилникът е отместен на 33 см от вратата, ключовете и контактите са свободни; осветление: хол 6, коридор 5, спалня 3, детска 8, баня 6.</p>
   <div id="where"></div>
 </div>
 <div class="hint" id="hint">Влачи за завъртане, скрол или щипване за приближаване. Натисни „Разходка“, за да влезеш вътре.</div>
@@ -78,6 +78,7 @@ body.walk #joy{display:block}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="../tochki.js?v=i10"></script>
 <script>
 (function(){
   var stage=document.getElementById('stage');
@@ -194,10 +195,11 @@ body.walk #joy{display:block}
     var r=ROOMS[k];
     loader.load('glb/'+r.file+'.glb?v='+(r.v||'l8'),function(g){
       var root=g.scene;root.position.set(r.x,0,r.z);
+      var tochki=[];root.updateMatrixWorld(true);
       root.traverse(function(o){
         if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
           var m=o.material;if(m&&m.map)m.map.anisotropy=4;
-          if(m&&/^tochka/.test(m.name||'')){m.depthTest=false;m.toneMapped=false;o.renderOrder=999;o.castShadow=o.receiveShadow=false;return;} // хол+кухня: контакти/ключове винаги на показ
+          if(m&&/^tochka/.test(m.name||'')){tochki.push(o);return;} // хол+кухня: контакти/ключове -> големи табелки (tochki.js)
           if(m&&m.metalness>0.75&&m.roughness<0.2&&!m.map){m.color.set('#cfd6da');m.metalness=0.35;m.roughness=0.12;m.envMapIntensity=1;}
           var b=new THREE.Box3().setFromObject(o);if(b.min.y>2.3)highs.push(o);}
       });
@@ -207,6 +209,12 @@ body.walk #joy{display:block}
         trim.forEach(function(o){var g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);var a=g.attributes.position;for(var i=0;i<a.count;i++){if(a.getX(i)>1.2395)a.setX(i,1.2395);}a.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();
           var m=new THREE.Mesh(g,o.material);m.castShadow=m.receiveShadow=true;o.parent.remove(o);scene.add(m);});
       }
+      tochki.forEach(function(o){ // 09.12: replace the flat coloured boxes from the GLB by big labelled badges, always on top
+        var b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),sz=b.getSize(new THREE.Vector3()),kind=o.material.name.replace('tochka-','');
+        var lx=c.x-r.x,lz=c.z-r.z,alongX=sz.z<sz.x,w=(alongX?sz.x:sz.z)-0.04,n=Math.max(1,Math.round(w/0.071));
+        var nrm=alongX?(lz<1?'+z':'-z'):(lx<1?'+x':'-x'),lab=(kind==='socket'||kind==='switch');
+        var t=Tochki.make(kind,lab?n:1,lab?Math.round(c.y*100):null);Tochki.place(t,c.x,c.y,c.z,nrm,0.012);scene.add(t);o.parent.remove(o);
+      });
       scene.add(root);r.obj=root;
       if(--left===0){document.getElementById('load').style.display='none';root.updateMatrixWorld(true);}
     },undefined,function(){if(--left===0)document.getElementById('load').style.display='none';});
@@ -307,6 +315,6 @@ body.walk #joy{display:block}
   window.__api={scene:scene,ortho:function(x1,x2,z1,z2,w,h){var oc=new THREE.OrthographicCamera(x1,x2,-z1,-z2,0.1,50);oc.position.set(0,20,0);oc.up.set(0,0,-1);oc.lookAt(0,0,0);highs.forEach(function(o){o.visible=false;});ceilings.visible=false;renderer.setPixelRatio(1);renderer.setSize(w,h);renderer.render(scene,oc);var u=renderer.domElement.toDataURL('image/png');resize();return u;},setMode:setMode,go:function(x,z,y,p){pos.set(x,EYE,z);yaw=y;pitch=p||0;},cam:function(p,t,fov){camera.position.fromArray(p);controls.target.fromArray(t);if(fov){camera.fov=fov;camera.updateProjectionMatrix();}controls.update();},tour:function(u){tour={s:u*tourLen};},loaded:function(){return left===0;}};
 })();
 </script>
-<script src="../room-switch.js?v=rs9"></script>
+<script src="../room-switch.js?v=rs10"></script>
 </body>
 </html>
