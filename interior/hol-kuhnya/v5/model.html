@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<a class="__all" href="../../apartament/?v=i11" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
+<a class="__all" href="../../apartament/?v=i12" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
 <!doctype html>
 <html lang="bg">
 <head>
@@ -92,6 +92,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   </div>
   <div class="group" role="group" aria-label="Шкафове">
     <button type="button" id="guestBtn" aria-pressed="false">Режим гости (8)</button>
+    <button type="button" id="ptsBtn" aria-pressed="false" title="Маркира контактите, ключовете, ВиК изводите и климатика с цветни маркери, през мебелите">Ел. точки</button>
   </div>
   <div class="group vgrp" role="group" aria-label="Акценти в къта">
     <span class="glab"><span class="lg">Акценти</span><span class="sh">Акцент</span></span>
@@ -107,6 +108,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   </div>
 </div>
 <div id="tip" hidden></div>
+<div id="ptsLegend" style="display:none;position:fixed;left:20px;top:calc(66px + env(safe-area-inset-top,0px));font:13px/1.6 system-ui,sans-serif;background:rgba(255,253,246,.94);border:1px solid #d8d5cd;border-radius:10px;padding:8px 12px;z-index:5"><b>Ел. точки</b><br><span style="color:#f2b234">■</span> контакти · <span style="color:#e0503c">■</span> ключове<br><span style="color:#4f8fe0">■</span> изводи за осветление/кабел · <span style="color:#2fb4c8">■</span> вода и канал<br><span style="color:#8e6fd6">■</span> климатик</div>
 <div id="vname"></div>
 <div class="pad" id="pad" hidden aria-label="Движение">
   <button type="button" class="up" data-move="f" aria-label="Напред">▲</button>
@@ -118,7 +120,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../../tavan.js?v=i11"></script>
+<script src="../../tavan.js?v=i12"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -801,7 +803,11 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   var faceM=std({color:'#f7f6f2',roughness:0.45}),holeM=std({color:'#3a3936',roughness:0.6}),chromeM=std({color:'#c9cbcd',roughness:0.2,metalness:0.9});
   var markers=new THREE.Group();markers.visible=false;scene.add(markers);
   var MK={socket:'#f2b234',switch:'#e0503c',point:'#4f8fe0',water:'#2fb4c8',ac:'#8e6fd6'};
-  function marker(){} // 09.12 вечер: без табелки/маркери, показват се само реалните контакти и ключове на стените
+  function marker(x,y,z,kind,w,h,nrm){ // 09.12: цветни маркери само с бутона „Ел. точки“ (без табелки с надписи)
+    var m=new THREE.MeshBasicMaterial({color:MK[kind],depthTest:false,toneMapped:false});
+    var g=nrm==='N'?new THREE.BoxGeometry(w+0.04,h+0.04,0.01):new THREE.BoxGeometry(0.01,h+0.04,w+0.04);
+    m.name='tochka-'+kind;var o=new THREE.Mesh(g,m);o.name='tochka';o.position.set(x,y,z);o.renderOrder=999;o.userData.noHit=true;markers.add(o);
+  }
   // wall: 'N' -> u is x, plate on z=0 ; 'E' -> u is z, plate on x=W
   function wbox(wall,u1,u2,y1,y2,d1,d2,mat){if(wall==='W')return box(d1,d2,y1,y2,u1,u2,mat,{cast:false,noHit:true});return wall==='N'?box(u1,u2,y1,y2,d1,d2,mat,{cast:false,noHit:true}):box(W-d2,W-d1,y1,y2,u1,u2,mat,{cast:false,noHit:true});}
   function wcyl(wall,u,y,r,d1,d2,mat){var c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d2-d1,20),mat);if(wall==='W'){c.rotation.z=Math.PI/2;c.position.set((d1+d2)/2,y,u);}else if(wall==='N'){c.rotation.x=Math.PI/2;c.position.set(u,y,(d1+d2)/2);}else{c.rotation.z=Math.PI/2;c.position.set(W-(d1+d2)/2,y,u);}c.userData.noHit=true;scene.add(c);return c;}
@@ -1156,7 +1162,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   bindGroup('data-kitchen',setKitchen);
   bindGroup('data-spot',setSpot);
   bindGroup('data-acc',setAcc);
-  window.__room.points=function(){}; // контактите са реални обекти на стените, винаги видими
+  (function(){var pb=document.getElementById('ptsBtn');function sp(on){markers.visible=on;document.getElementById('ptsLegend').style.display=on?'block':'none';pb.setAttribute('aria-pressed',on?'true':'false');}pb.addEventListener('click',function(){sp(!markers.visible);});sp(/[?&]tochki=1/.test(location.search));window.__room.points=sp;})();
   document.getElementById('guestBtn').addEventListener('click',function(){var it=tableG.userData.inter;it.target=it.target>0.5?0:1;});
   (function(){var q=new URLSearchParams(location.search),n=q.get('kat'),u=q.get('kuhnya');
     var sp=q.get('plot');if(!nooks[n])n='e';if(!KITCHEN[u])u='5';if(!spots[sp])sp='2';
@@ -1226,7 +1232,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   requestAnimationFrame(loop);
 })();
 </script>
-<script src="../../room-switch.js?v=rs11"></script>
+<script src="../../room-switch.js?v=rs12"></script>
 </body>
 </html>
 
