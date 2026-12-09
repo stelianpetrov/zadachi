@@ -77,7 +77,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tavan.js?v=d8"></script>
+<script src="../tavan.js?v=h1"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -675,7 +675,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     level:function(){return mood==='full'?1:mood==='eve'?0.7:0;},
     toEvening:function(){if(mood==='night')document.querySelector('button[data-mood="eve"]').click();},
     currentName:'Досегашното: плаващ панел с LED, кръгла лампа Ø40 в средата + 3 луни (светят на „Ярко“)',
-    no0:true,def:8,fav:8,ledMats:[LED.mirror,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'LED в нишата на душа',objs:exNiche}],
+    no0:true,def:7,fav:7,ledMats:[LED.mirror,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'LED в нишата на душа',objs:exNiche}],
     variants:[
       {n:6,name:'По снимката: голяма квадратна плоска лампа с черен кант и ореол, кръгло огледало Ø80 с подсветка, светеща ниша в душа, LED лента по тавана като във вариант 0 + спот IP65',build:function(L){
         L.grp('LED лента по тавана (като в 0)');
@@ -882,7 +882,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       var ph=!!d.photo;window.__expK=ph?1.25:1;window.__mirLock=!!d.mirror;HX.forEach(function(o){o.visible=!ph;});PH.visible=ph;nicheCover.visible=ph;mirrorG.position.x=ph?0.06:0;cubeCam.position.x=ph?0.56:0.5;
       doorMeshes.forEach(function(m){m.material=ph?doorWhite:M.oakDark;});doorG.visible=!ph;
       if(MOODS)applyMood();
-      if(window.__tavan&&save){var tv=d.tavan||8;if(String(window.__tavan.get())!==String(tv))window.__tavan.set(tv,true);}
+      if(window.__tavan&&save){var tv=d.tavan||7;if(String(window.__tavan.get())!==String(tv))window.__tavan.set(tv,true);}
       vesselG.visible=!!d.vessel&&!d.photo;vOut.visible=vIn.visible=d.vessel===true;vR.visible=d.vessel==='rect';
       LED.mirror.emissive.set(d.cool?'#e8f0ff':'#ffd29a');
       if(d.vessel){M.top.map=woodCache[d.wood][0];M.top.color.set('#ffffff');M.top.roughness=0.45;}else{M.top.map=null;M.top.color.copy(M.ceramic.color);M.top.roughness=0.12;}M.top.needsUpdate=true;
@@ -891,8 +891,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       if(d.mirror){setMirror(d.mirror);mirSet=1;}else if(mirSet){setMirror('round80');mirSet=0;}
       cubeDirty=0;
       dbtns.forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-diz')===i?'true':'false');});
-      var nm=document.getElementById('dizName');if(nm)nm.textContent='Дизайн '+i+': '+d.n;
-      if(save){try{var q=new URLSearchParams(location.search);if(i!==3)q.set('dizayn',i);else q.delete('dizayn');var s=q.toString();history.replaceState(null,'',(s?'?'+s:location.pathname)+location.hash);}catch(e){}}
+      var nm=document.getElementById('dizName');if(nm)nm.textContent='Дизайн '+i+(i===4?' ★ любим':'')+': '+d.n;
+      if(save){try{var q=new URLSearchParams(location.search);if(i!==4)q.set('dizayn',i);else q.delete('dizayn');var s=q.toString();history.replaceState(null,'',(s?'?'+s:location.pathname)+location.hash);}catch(e){}}
     }
     function archGeo(w,h){var sh=new THREE.Shape(),r=w/2;sh.moveTo(-r,-h/2);sh.lineTo(r,-h/2);sh.lineTo(r,h/2-r);sh.absarc(0,h/2-r,r,0,Math.PI,false);sh.lineTo(-r,-h/2);return new THREE.ShapeGeometry(sh,32);}
     function setMirror(k){
@@ -906,10 +906,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     var cur=0,dbtns=[],mirSet=0;
     var grp=document.getElementById('dizGroup');
     if(!document.querySelector('style[data-tavan]')){var st=document.createElement('style');st.setAttribute('data-tavan','');st.textContent='.vgrp{align-items:center}.glab{font-size:13px;color:var(--muted);padding:0 4px 0 8px}.vgrp button{min-width:40px;padding:0 10px}.glab .sh{display:none}@media (max-width:700px){.vgrp button{min-width:32px;padding:0 6px}}';document.head.appendChild(st);}
-    DES.forEach(function(d,k){if(!d)return;var b=document.createElement('button');b.type='button';b.textContent=k;b.title=d.n;b.setAttribute('data-diz',k);b.addEventListener('click',function(){setDesign(k,true);});dbtns.push(b);grp.appendChild(b);});
+    DES.forEach(function(d,k){if(!d)return;var b=document.createElement('button');b.type='button';b.textContent=k+(k===4?' ★':'');b.title=d.n+(k===4?' (любим)':'');b.setAttribute('data-diz',k);b.addEventListener('click',function(){setDesign(k,true);});dbtns.push(b);grp.appendChild(b);});
     window.__diz={set:setDesign,list:DES};
     var q0=parseInt(new URLSearchParams(location.search).get('dizayn'),10);
-    setDesign(q0>=0&&q0<DES.length&&DES[q0]?q0:3,false);
+    setDesign(q0>=0&&q0<DES.length&&DES[q0]?q0:4,false);
     if(DES[cur].tavan&&window.__tavan&&!new URLSearchParams(location.search).has('tavan'))window.__tavan.set(DES[cur].tavan,false);
   })();
 
