@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<a class="__all" href="../../apartament/?v=i12" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
+<a class="__all" href="../../apartament/?v=i13" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(34,33,30,.88);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Целият апартамент</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:12px!important;transform:none!important}}</style>
 <!doctype html>
 <html lang="bg">
 <head>
@@ -120,7 +120,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../../tavan.js?v=i12"></script>
+<script src="../../tavan.js?v=i13"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -803,19 +803,48 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   var faceM=std({color:'#f7f6f2',roughness:0.45}),holeM=std({color:'#3a3936',roughness:0.6}),chromeM=std({color:'#c9cbcd',roughness:0.2,metalness:0.9});
   var markers=new THREE.Group();markers.visible=false;scene.add(markers);
   var MK={socket:'#f2b234',switch:'#e0503c',point:'#4f8fe0',water:'#2fb4c8',ac:'#8e6fd6'};
-  function marker(x,y,z,kind,w,h,nrm){ // 09.12: цветни маркери само с бутона „Ел. точки“ (без табелки с надписи)
-    var m=new THREE.MeshBasicMaterial({color:MK[kind],depthTest:false,toneMapped:false});
-    var g=nrm==='N'?new THREE.BoxGeometry(w+0.04,h+0.04,0.01):new THREE.BoxGeometry(0.01,h+0.04,w+0.04);
-    m.name='tochka-'+kind;var o=new THREE.Mesh(g,m);o.name='tochka';o.position.set(x,y,z);o.renderOrder=999;o.userData.noHit=true;markers.add(o);
-  }
-  // wall: 'N' -> u is x, plate on z=0 ; 'E' -> u is z, plate on x=W
-  function wbox(wall,u1,u2,y1,y2,d1,d2,mat){if(wall==='W')return box(d1,d2,y1,y2,u1,u2,mat,{cast:false,noHit:true});return wall==='N'?box(u1,u2,y1,y2,d1,d2,mat,{cast:false,noHit:true}):box(W-d2,W-d1,y1,y2,u1,u2,mat,{cast:false,noHit:true});}
-  function wcyl(wall,u,y,r,d1,d2,mat){var c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d2-d1,20),mat);if(wall==='W'){c.rotation.z=Math.PI/2;c.position.set((d1+d2)/2,y,u);}else if(wall==='N'){c.rotation.x=Math.PI/2;c.position.set(u,y,(d1+d2)/2);}else{c.rotation.z=Math.PI/2;c.position.set(W-(d1+d2)/2,y,u);}c.userData.noHit=true;scene.add(c);return c;}
-  function mk(wall,uc,y,kind,w,h){if(wall==='W')marker(0.02,y,uc,kind,w,h,'E');else if(wall==='N')marker(uc,y,0.02,kind,w,h,'N');else marker(W-0.02,y,uc,kind,w,h,'E');}
-  function sockets(wall,u1,yc,n){var M7=0.071;wbox(wall,u1,u1+n*M7+0.01,yc-0.042,yc+0.042,0,0.009,faceM);for(var i=0;i<n;i++)wcyl(wall,u1+0.005+M7*(i+0.5),yc,0.022,0.009,0.011,holeM);mk(wall,u1+n*M7/2,yc,'socket',n*M7,0.085);}
-  function switches(wall,u1,yc,n){var M7=0.071;wbox(wall,u1,u1+n*M7+0.01,yc-0.042,yc+0.042,0,0.009,faceM);for(var i=0;i<n;i++)wbox(wall,u1+0.017+M7*i,u1+M7*(i+1)-0.007,yc-0.03,yc+0.03,0.009,0.013,faceM);mk(wall,u1+n*M7/2,yc,'switch',n*M7,0.085);}
-  function point(wall,u,y){wcyl(wall,u,y,0.035,0,0.008,faceM);mk(wall,u,y,'point',0.07,0.07);}
-  function valve(wall,u,y,drain){if(drain){wcyl(wall,u,y,0.028,0,0.06,std({color:'#8d8f91',roughness:0.5}));}else{wcyl(wall,u,y,0.012,0,0.07,chromeM);wcyl(wall,u,y,0.02,0.04,0.05,chromeM);}mk(wall,u,y,'water',0.06,0.06);}
+  // 09.12 (2): истински контакти/ключове — винаги видими, поставени ПРЕД облицовката (гръб, ламперия), каквото и да е отпред на стената.
+  // Бутонът „Ел. точки“ само добавя цветна рамка + полупрозрачен фон ЗАД тях (без табелки с надписи).
+  var devs=[];var socketM=std({color:'#e4e1da',roughness:0.5}),pinM=std({color:'#1d1c1a',roughness:0.7}),earthM=std({color:'#b9bbbd',roughness:0.3,metalness:0.8});
+  function dev(wall,uc,y,w,h){ // local frame: x along the wall (u), y up, z out of the wall surface
+    var g=new THREE.Group(),mg=new THREE.Group();
+    if(wall==='N'){g.position.set(uc,y,0);}else if(wall==='E'){g.position.set(W,y,uc);g.rotation.y=-Math.PI/2;}else{g.position.set(0,y,uc);g.rotation.y=Math.PI/2;}
+    mg.position.copy(g.position);mg.rotation.copy(g.rotation);scene.add(g);markers.add(mg);
+    var d={wall:wall,u:uc,y:y,w:w,h:h,g:g,mg:mg,base:g.position.clone()};devs.push(d);return d;}
+  function lb(p,x1,x2,y1,y2,z1,z2,mat){var m=new THREE.Mesh(new THREE.BoxGeometry(x2-x1,y2-y1,z2-z1),mat);m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);m.userData.noHit=true;m.userData.dev=true;m.receiveShadow=true;p.add(m);return m;}
+  function lc(p,x,y,r,z1,z2,mat){var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,z2-z1,24),mat);m.rotation.x=Math.PI/2;m.position.set(x,y,(z1+z2)/2);m.userData.noHit=true;m.userData.dev=true;p.add(m);return m;}
+  function frame(d,kind,w,h){ // coloured outline (through furniture) + translucent fill behind the device
+    var c=MK[kind],fw=w+0.06,fh=h+0.06,t=0.012;
+    var fill=new THREE.Mesh(new THREE.PlaneGeometry(fw,fh),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.35,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));fill.material.name='tochka-fill';
+    fill.position.z=0.002;fill.userData.noHit=true;fill.userData.dev=true;fill.name='tochka';d.mg.add(fill);
+    var om=new THREE.MeshBasicMaterial({color:c,depthTest:false,toneMapped:false});om.name='tochka-'+kind;
+    [[0,fh/2-t/2,fw,t],[0,-fh/2+t/2,fw,t],[-fw/2+t/2,0,t,fh],[fw/2-t/2,0,t,fh]].forEach(function(b){var o=new THREE.Mesh(new THREE.PlaneGeometry(b[2],b[3]),om);o.position.set(b[0],b[1],0.004);o.renderOrder=999;o.userData.noHit=true;o.userData.dev=true;o.name='tochka';d.mg.add(o);});}
+  function marker(x,y,z,kind,w,h,nrm){ // free-standing marker (AC unit)
+    var d=nrm==='N'?dev('N',x,y,w,h):dev('E',z,y,w,h);d.g.position.x=d.base.x=(nrm==='N'?d.base.x:x+0.02);d.mg.position.copy(d.g.position);d.fixed=true;frame(d,kind,w,h);}
+  function sockets(wall,u1,yc,n){var M7=0.071,w=n*M7+0.01,d=dev(wall,u1+w/2,yc,w,0.085),g=d.g;
+    lb(g,-w/2,w/2,-0.0425,0.0425,0,0.01,faceM);
+    for(var i=0;i<n;i++){var x=-w/2+0.005+M7*(i+0.5);
+      lc(g,x,0,0.0235,0.0098,0.0108,socketM);                                   // round socket cup
+      lc(g,x-0.0095,0,0.0034,0.0106,0.0112,pinM);lc(g,x+0.0095,0,0.0034,0.0106,0.0112,pinM); // two pin holes
+      lb(g,x-0.004,x+0.004,0.0195,0.0235,0.0106,0.0113,earthM);lb(g,x-0.004,x+0.004,-0.0235,-0.0195,0.0106,0.0113,earthM);}  // earthing clips
+    frame(d,'socket',w,0.085);}
+  function switches(wall,u1,yc,n){var M7=0.071,w=n*M7+0.01,d=dev(wall,u1+w/2,yc,w,0.085),g=d.g;
+    lb(g,-w/2,w/2,-0.0425,0.0425,0,0.01,faceM);
+    for(var i=0;i<n;i++){var x=-w/2+0.005+M7*(i+0.5);
+      var r=lb(g,x-0.029,x+0.029,-0.031,0.031,0.01,0.017,faceM);r.rotation.x=0.07;      // rocker, slightly tilted
+      lb(g,x-0.029,x+0.029,-0.0004,0.0004,0.0172,0.0176,std({color:'#cfcbc3',roughness:0.6}));       // rocker seam
+      lb(g,x-0.006,x+0.006,0.022,0.025,0.0176,0.018,std({color:'#e7b04a',emissive:'#e7a53a',emissiveIntensity:0.25}));} // small indicator
+    frame(d,'switch',w,0.085);}
+  function point(wall,u,y){var d=dev(wall,u,y,0.07,0.07);lc(d.g,0,0,0.035,0,0.008,faceM);frame(d,'point',0.07,0.07);}
+  function valve(wall,u,y,drain){var d=dev(wall,u,y,0.06,0.06);if(drain){lc(d.g,0,0,0.028,0,0.06,std({color:'#8d8f91',roughness:0.5}));}else{lc(d.g,0,0,0.012,0,0.07,chromeM);lc(d.g,0,0,0.02,0.04,0.05,chromeM);}frame(d,'water',0.06,0.06);}
+  // put every device on the visible wall finish (splashback, slats, plaster…) in front of the bare wall; re-run when the nook changes
+  var devRay=new THREE.Raycaster();
+  function shown(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
+  function fitDevices(){scene.updateMatrixWorld(true);var cands=[];scene.traverse(function(o){if(o.isMesh&&!o.userData.dev&&o.name!=='tochka')cands.push(o);});cands=cands.filter(shown);
+    devs.forEach(function(d){if(d.fixed)return;var n=new THREE.Vector3(0,0,1).applyEuler(d.g.rotation),ax=new THREE.Vector3(1,0,0).applyEuler(d.g.rotation),best=0;
+      [[0,0],[-0.4,-0.4],[0.4,-0.4],[-0.4,0.4],[0.4,0.4]].forEach(function(s){var o=d.base.clone().addScaledVector(ax,s[0]*d.w).add(new THREE.Vector3(0,s[1]*d.h,0)).addScaledVector(n,0.3);
+        devRay.set(o,n.clone().negate());devRay.near=0;devRay.far=0.31;devRay.intersectObjects(cands,false).forEach(function(h){var t=0.3-h.distance;if(t>-0.005&&t<0.07&&t>best)best=t;});});
+      d.g.position.copy(d.base).addScaledVector(n,best+0.001);d.mg.position.copy(d.g.position);});}
   // old positions (from the sketches) that ended up hidden behind furniture: grey ghosts; the points were moved 08.12
   function ghost(wall,uc,y,w,h){var m=new THREE.MeshBasicMaterial({color:'#9a968e',depthTest:false,toneMapped:false,transparent:true,opacity:0.55});
     var g=wall==='N'?new THREE.BoxGeometry(w+0.04,h+0.04,0.01):new THREE.BoxGeometry(0.01,h+0.04,w+0.04);var o=new THREE.Mesh(g,m);
@@ -1149,7 +1178,7 @@ button:focus-visible{outline:2px solid #d9a760;outline-offset:2px}
   function setAcc(k){cur.acc=k;var a=ACC[k];M.accA.color.set(a.a);M.accB.color.set(a.b);M.accC.color.set(a.c);M.accChair.color.set(a.ch);M.accChair.roughness=a.r;showName();saveUrl();}
   function setSpot(k){cur.spot=k;Object.keys(spots).forEach(function(n){spots[n].visible=n===k;});showName();saveUrl();}
   function showName(){document.getElementById('vname').textContent='Кът: '+NOOK_NAMES[cur.nook]+' · Кухня: '+KITCHEN[cur.kitchen].name+' · Над плота: '+SPOT_NAMES[cur.spot]+' · Акценти: '+ACC[cur.acc].name;}
-  function setNook(k){cur.nook=k;Object.keys(nooks).forEach(function(n){nooks[n].visible=n===k;});showName();saveUrl();}
+  function setNook(k){cur.nook=k;Object.keys(nooks).forEach(function(n){nooks[n].visible=n===k;});fitDevices();showName();saveUrl();}
   function setKitchen(k){
     cur.kitchen=k;var u=KITCHEN[k];
     ['kW','kWD','kG','kTop','kSplash'].forEach(function(m){paint(M[m],u[m]);});
