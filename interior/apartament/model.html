@@ -27,7 +27,7 @@ body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
 .card .k a{color:inherit;text-decoration:none}
 .card h1{margin:2px 0 4px;font-size:20px;font-weight:600;letter-spacing:-.01em}
 .card p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
-#where{margin-top:8px;font-size:15px;font-weight:600;color:var(--ink);min-height:1em}
+#where{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));font-size:14px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px}#where:empty{display:none}
 .bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 24px)}
 .group{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:12px}
 button{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:transparent;border:0;border-radius:9px;padding:0 13px;min-height:40px;cursor:pointer}
@@ -48,13 +48,7 @@ body.walk #joy{display:block}
 <body>
 <a class="__all" href="./" style="position:fixed;z-index:60;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;background:rgba(34,33,30,.9);color:#fffdf6;font:500 14px/1 system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18)">← Назад</a><style>@media (max-width:700px){.__all{top:auto!important;bottom:calc(118px + env(safe-area-inset-bottom,0px))!important;left:auto!important;right:12px!important;transform:none!important}}</style>
 <div id="stage" aria-label="3D модел на целия апартамент"></div>
-<div class="card">
-  <div class="k"><a href="./">Апартамент</a> · финален вариант</div>
-  <h1>Целият апартамент</h1>
-  <p>Любимите варианти, сглобени по скицата: коридор v3, хол + кухня v5 (кът E, кухня 5 светъл дъб + бежово, над плота 2), спалня, баня, детска. Мокрото помещение е само обем, докато дойдат размерите. Таван 270 см.</p>
-  <p style="margin-top:6px"><b>Ново 09.12, 21 ч:</b> големите табелки са махнати; в кухнята контактите и ключовете се виждат като истински, на самите стени.</p><p style="margin-top:6px"><b>09.12 вечер:</b> коридорът е с любимия цвят натурален дъб; в банята осветление 7 е любимо; в детската всички гардероби са вдясно, откъм терасата, изравнени в една линия с еднаква дълбочина (плюс шкаф над вратата в същата линия), а рафтът с цветето е до двуетажното легло.</p><p style="margin-top:6px"><b>Обновено 09.12:</b> банята е с любимия дизайн 4 ★ (пясъчен беж + лъскав мрамор 60×60) и таван 7 ★; дизайн 2 по снимката е махнат.</p><p style="margin-top:6px"><b>08.12 вечер:</b> детската с двуетажно легло, 2 бюра и 3 гардероба; в кухнята хладилникът е отместен на 33 см от вратата, ключовете и контактите са свободни; осветление: хол 6, коридор 5, спалня 3, детска 8, баня 6.</p>
-  <div id="where"></div>
-</div>
+<div id="where"></div>
 <div class="hint" id="hint">Влачи за завъртане, скрол или щипване за приближаване. Натисни „Разходка“, за да влезеш вътре.</div>
 <div id="joy" aria-hidden="true"><i></i></div>
 <div class="bar">
@@ -309,6 +303,6 @@ body.walk #joy{display:block}
   window.__api={scene:scene,ortho:function(x1,x2,z1,z2,w,h){var oc=new THREE.OrthographicCamera(x1,x2,-z1,-z2,0.1,50);oc.position.set(0,20,0);oc.up.set(0,0,-1);oc.lookAt(0,0,0);highs.forEach(function(o){o.visible=false;});ceilings.visible=false;renderer.setPixelRatio(1);renderer.setSize(w,h);renderer.render(scene,oc);var u=renderer.domElement.toDataURL('image/png');resize();return u;},setMode:setMode,go:function(x,z,y,p){pos.set(x,EYE,z);yaw=y;pitch=p||0;},cam:function(p,t,fov){camera.position.fromArray(p);controls.target.fromArray(t);if(fov){camera.fov=fov;camera.updateProjectionMatrix();}controls.update();},tour:function(u){tour={s:u*tourLen};},loaded:function(){return left===0;}};
 })();
 </script>
-<script src="../room-switch.js?v=rs12"></script>
+<script src="../room-switch.js?v=rs13"></script>
 </body>
 </html>

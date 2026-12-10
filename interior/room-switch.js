@@ -12,21 +12,8 @@
     ['banya/model.html', 'Баня', 'banya/']
   ];
 
-  // Варианти на една и съща стая: второ падащо меню „Вариант“ до „Стая“.
-  var VARIANTS = {
-    'hol-kuhnya/': [
-      ['hol-kuhnya/v5/model.html', 'v5 · ⭐ E / кухня 5 / плот 2'],
-      ['hol-kuhnya/v4/model.html', 'v4 · пейка + хладилник'],
-      ['hol-kuhnya/model-v3.html', 'v3 · с остров'],
-      ['hol-kuhnya/model-v2.html', 'v2 · с полуостров'],
-      ['hol-kuhnya/novo-razpredelenie.html', 'Ново разпределение']
-    ],
-    'koridor/': [
-      ['koridor/v3/model.html', 'v3 · ⭐'],
-      ['koridor/v7/model.html', 'v7'],
-      ['koridor/v1/model.html', 'v1']
-    ]
-  };
+  // Само любимият вариант на всяка стая: менюто „Вариант“ е махнато (10.12).
+  var VARIANTS = {};
 
   function init() {
     var bar = document.querySelector('.bar') || document.getElementById('bar');
@@ -106,8 +93,12 @@
       bar.insertBefore(sel, sep);
       if (vsel) bar.insertBefore(vsel, sep);
     }
-    // На телефон линкът „← Целият апартамент“ застъпва лентата; менюто вече го съдържа.
-    css.textContent += '@media (max-width:700px){.__all{display:none!important}}';
+    // 10.12: само 3D проектът, без бутони и надписи. Остава единствено менюто „Стая“.
+    css.textContent +=
+      '.bar>*:not(.rs-group),#bar>*:not(#roomSwitch){display:none!important}' +
+      '#bar{padding:6px!important;gap:0!important;background:transparent!important;border:0!important;box-shadow:none!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important}' +
+      '.rs-group label{display:none!important}' +
+      '.__all,.hint,#hint,#pad,#tip,.pad{display:none!important}';
     document.head.appendChild(css);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
