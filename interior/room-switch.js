@@ -2,7 +2,7 @@
 (function () {
   var me = document.currentScript;
   var base = new URL('./', me ? me.src : location.href); // .../interior/
-  var V = '?v=rs5';
+  var V = '?v=rs14';
   var ROOMS = [
     ['apartament/model.html', 'Целият апартамент', 'apartament/'],
     ['koridor/v3/model.html', 'Коридор', 'koridor/'],
@@ -12,8 +12,26 @@
     ['banya/model.html', 'Баня', 'banya/']
   ];
 
-  // Само любимият вариант на всяка стая: менюто „Вариант“ е махнато (10.12).
-  var VARIANTS = {};
+  // Варианти на една и съща стая: второ меню „Вариант“ (само в пълната версия за компютър).
+  var VARIANTS = {
+    'hol-kuhnya/': [
+      ['hol-kuhnya/v5/model.html', 'v5 · ⭐ E / кухня 5 / плот 2'],
+      ['hol-kuhnya/v4/model.html', 'v4 · пейка + хладилник'],
+      ['hol-kuhnya/model-v3.html', 'v3 · с остров'],
+      ['hol-kuhnya/model-v2.html', 'v2 · с полуостров'],
+      ['hol-kuhnya/novo-razpredelenie.html', 'Ново разпределение']
+    ],
+    'koridor/': [
+      ['koridor/v3/model.html', 'v3 · ⭐'],
+      ['koridor/v7/model.html', 'v7'],
+      ['koridor/v1/model.html', 'v1']
+    ]
+  };
+
+  // 24.12: две отделни версии. Без параметър: изчистена (само сцената + „Стая“).
+  // С ?pulen=1: пълната стара версия с всички бутони, менюто „Вариант“ и надписите.
+  var FULL = new URLSearchParams(location.search).get('pulen') === '1';
+  var KEEP = FULL ? '&pulen=1' : '';
 
   function init() {
     var bar = document.querySelector('.bar') || document.getElementById('bar');
@@ -26,7 +44,7 @@
     ROOMS.forEach(function (r) {
       var o = document.createElement('option');
       var url = new URL(r[0], base);
-      o.value = url.pathname + V;
+      o.value = url.pathname + V + KEEP;
       o.textContent = r[1];
       if (!matched && here.indexOf(new URL(r[2], base).pathname) === 0) { o.selected = true; matched = true; }
       sel.appendChild(o);
@@ -34,6 +52,7 @@
     sel.addEventListener('change', function () { location.href = sel.value + (sel.value.indexOf('?')<0?'?v=i14':''); });
 
     var vsel = null;
+    if (FULL)
     Object.keys(VARIANTS).forEach(function (k) {
       if (vsel || here.indexOf(new URL(k, base).pathname) !== 0) return;
       vsel = document.createElement('select');
@@ -42,7 +61,7 @@
       VARIANTS[k].forEach(function (v) {
         var o = document.createElement('option');
         var p = new URL(v[0], base).pathname;
-        o.value = p + V;
+        o.value = p + V + KEEP;
         o.textContent = v[1];
         if (here === p) o.selected = true;
         vsel.appendChild(o);
@@ -93,12 +112,13 @@
       bar.insertBefore(sel, sep);
       if (vsel) bar.insertBefore(vsel, sep);
     }
-    // 10.12: само 3D проектът, без бутони и надписи. Остава единствено менюто „Стая“.
-    css.textContent +=
+    // 10.12: на телефон само 3D проектът, без бутони и надписи; остава единствено менюто „Стая“.
+    var hide =
       '.bar>*:not(.rs-group),#bar>*:not(#roomSwitch){display:none!important}' +
       '#bar{padding:6px!important;gap:0!important;background:transparent!important;border:0!important;box-shadow:none!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important}' +
-      '.rs-group label{display:none!important}' +
+      '.rs-group label,#variantSwitch{display:none!important}' +
       '.__all,.hint,#hint,#pad,#tip,.pad{display:none!important}';
+    if (!FULL) css.textContent += hide;
     document.head.appendChild(css);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
