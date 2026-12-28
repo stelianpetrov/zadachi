@@ -2,7 +2,7 @@
 (function () {
   var me = document.currentScript;
   var base = new URL('./', me ? me.src : location.href); // .../interior/
-  var V = '?v=rs14';
+  var V = '?v=rs15';
   var ROOMS = [
     ['apartament/model.html', 'Целият апартамент', 'apartament/'],
     ['koridor/v3/model.html', 'Коридор', 'koridor/'],
@@ -28,10 +28,13 @@
     ]
   };
 
-  // 24.12: две отделни версии. Без параметър: изчистена (само сцената + „Стая“).
-  // С ?pulen=1: пълната стара версия с всички бутони, менюто „Вариант“ и надписите.
-  var FULL = new URLSearchParams(location.search).get('pulen') === '1';
-  var KEEP = FULL ? '&pulen=1' : '';
+  // 28.12: на компютър (мишка, широк екран) по подразбиране е пълната версия с всички бутони,
+  // менюто „Вариант“ и надписите; на телефон/таблет е изчистената (само сцената + „Стая“).
+  // ?pulen=1 винаги дава пълната, ?pulen=0 винаги изчистената.
+  var Q = new URLSearchParams(location.search).get('pulen');
+  var DESKTOP = !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine) and (min-width:700px)').matches);
+  var FULL = Q === '1' || (Q !== '0' && DESKTOP);
+  var KEEP = Q === '1' ? '&pulen=1' : Q === '0' ? '&pulen=0' : '';
 
   function init() {
     var bar = document.querySelector('.bar') || document.getElementById('bar');
@@ -119,6 +122,8 @@
       '.rs-group label,#variantSwitch{display:none!important}' +
       '.__all,.hint,#hint,#pad,#tip,.pad{display:none!important}';
     if (!FULL) css.textContent += hide;
+    // На телефон с ?pulen=1 линкът „← Целият апартамент“ застъпва лентата; менюто вече го съдържа.
+    else css.textContent += '@media (max-width:700px){.__all{display:none!important}}';
     document.head.appendChild(css);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
