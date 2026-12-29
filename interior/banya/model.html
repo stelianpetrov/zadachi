@@ -71,7 +71,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="../tavan.js?v=h1"></script>
+<script src="../tavan.js?v=h2"></script>
 <script>
 (function(){
   if(!window.THREE){document.getElementById('err').style.display='flex';return;}
@@ -86,6 +86,9 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   renderer.outputEncoding=THREE.sRGBEncoding;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   stage.appendChild(renderer.domElement);
+  // Фотореализъм: отраженията и отразената светлина идват от самата баня (кубична снимка -> PMREM)
+  var pmrem=new THREE.PMREMGenerator(renderer),envRT=null;
+  var LOWGPU=Math.min(screen.width,screen.height)<700;
   var maxAniso=renderer.capabilities.getMaxAnisotropy();
 
   var scene=new THREE.Scene();
@@ -133,12 +136,24 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       for(var gy=0;gy<=h;gy+=256){g.fillRect(0,gy-1,w,2);}
     });
   }
+  // релеф само по фугите (без шум от петната): светло = плочка, тъмно = вдлъбната фуга
+  var bumpCache={};
+  function groutBump(tw,th){
+    var k=tw+'x'+th;if(bumpCache[k])return bumpCache[k];
+    var c=document.createElement('canvas');c.width=c.height=1024;var g=c.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,1024,1024);g.fillStyle='#000';
+    for(var x=0;x<=1024;x+=tw){g.fillRect(x-2,0,4,1024);}for(var y=0;y<=1024;y+=th){g.fillRect(0,y-2,1024,4);}
+    g.globalAlpha=0.5;for(var x2=0;x2<=1024;x2+=tw){g.fillRect(x2-4,0,8,1024);}for(var y2=0;y2<=1024;y2+=th){g.fillRect(0,y2-4,1024,8);}
+    var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=maxAniso;return bumpCache[k]=t;
+  }
   var wallTile=tileTex('#d6ccbe','#a8977f','#b9ad9c',11);
   var floorTile=tileTex('#bfb3a2','#8c7b64','#a39684',23);
+  wallTile._grid=floorTile._grid=[512,256];
   var TM=[],ZONE='w'; // every tiled surface, by zone: w walls, a shower/accent, f floor
   function tileMat(tex,w,h,rough){
     var t=tex.clone();t.needsUpdate=true;t.repeat.set(w/2.4,h/2.4);
-    var m=new THREE.MeshStandardMaterial({map:t,roughness:rough||0.6});TM.push({m:m,w:w,h:h,z:ZONE});return m;
+    var b=groutBump(512,256).clone();b.needsUpdate=true;b.repeat.copy(t.repeat);
+    var m=new THREE.MeshPhysicalMaterial({map:t,bumpMap:b,bumpScale:0.004,roughness:rough||0.6,clearcoatRoughness:0.06});TM.push({m:m,w:w,h:h,z:ZONE});return m;
   }
 
   function std(o){return new THREE.MeshStandardMaterial(o);}
@@ -147,8 +162,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     ceiling:std({color:'#efe9df',roughness:0.95}),
     oak:std({map:woodTex('#a98560','#5b4029',3),roughness:0.55}),
     oakDark:std({map:woodTex('#8a6a4b','#3e2a1a',5),roughness:0.5}),
-    stone:std({color:'#d9cfc1',roughness:0.35}),
-    ceramic:std({color:'#f6f4f0',roughness:0.12}),
+    stone:new THREE.MeshPhysicalMaterial({color:'#d9cfc1',roughness:0.4,clearcoat:0.5,clearcoatRoughness:0.12}),
+    ceramic:new THREE.MeshPhysicalMaterial({color:'#f6f4f0',roughness:0.22,clearcoat:1,clearcoatRoughness:0.05}),
     black:std({color:'#151413',roughness:0.35,metalness:0.4}),
     matteBlack:std({color:'#1d1c1a',roughness:0.7}),
     towel:std({color:'#e4ddd2',roughness:1}),
@@ -160,7 +175,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     ground:std({color:'#26221e',roughness:1}),
     groutDark:std({color:'#2a2622',roughness:0.8})
   };
-  var glass=std({color:'#e3eeec',roughness:0.05,transparent:true,opacity:0.16,depthWrite:false,side:THREE.DoubleSide});
+  // закалено стъкло: прозрачно тяло, но запазва отблясъците и отраженията (transmission)
+  var glass=new THREE.MeshPhysicalMaterial({color:'#eef6f3',roughness:0.02,metalness:0,transmission:0.94,transparent:true,opacity:1,depthWrite:false,side:THREE.DoubleSide});
   // Emissive groups so each LED zone can be dimmed per mood
   function ledMat(c){return std({color:'#fff1d6',emissive:c||'#ffc98a',emissiveIntensity:0});}
   var LED={top:ledMat(),low:ledMat('#ffbf7a'),niche:ledMat(),mirror:ledMat('#ffd29a'),pend:ledMat('#ffd6a0'),down:ledMat('#fff0dc')};
@@ -549,10 +565,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     eve:{hemi:0.1,exp:1.35,led:{top:1.7,low:1.4,niche:1.5,mirror:1.7,pend:1.6,down:0}},
     night:{hemi:0.03,exp:1.6,led:{top:0,low:1.6,niche:0.5,mirror:0,pend:0,down:0}}
   };
-  var mood='eve';
+  var mood='eve';var ENVK={hemi:0.35};
   function applyMood(){
     var m=MOODS[mood];
-    hemi.intensity=m.hemi;renderer.toneMappingExposure=m.exp*(window.__expK||1);
+    hemi.intensity=m.hemi*ENVK.hemi;renderer.toneMappingExposure=m.exp*(window.__expK||1);
     lights.forEach(function(l){var v=l.userData.lv[mood];if(l===mirrorLight)v*=mirrorOn;l.intensity=v;});
     Object.keys(LED).forEach(function(k){LED[k].emissiveIntensity=m.led[k]*(k==='mirror'?mirrorOn:1);});
     scene.background=new THREE.Color(mood==='full'?'#2a2622':'#15120f');
@@ -663,7 +679,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   applyMood();
 
   // ---------- Таванско осветление: варианти 1–5 (0 = досегашния плаващ панел с LED и 3 луни); всичко е влагозащитено (IP44, в душа IP65) ----------
-  if(window.Tavan)Tavan({THREE:THREE,scene:scene,H:H,gain:1.25,
+  if(window.Tavan)Tavan({THREE:THREE,scene:scene,H:H,gain:1.25,shadows:LOWGPU?512:1024,
     old:{objs:ceilingObjs.slice(),lights:tvOldL},
     addCeil:function(g){ceilingObjs.push(g);},
     level:function(){return mood==='full'?1:mood==='eve'?0.7:0;},
@@ -722,7 +738,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     function speck(g,r,w,h,n,cols,a){for(var k=0;k<n;k++){g.globalAlpha=r()*a;g.fillStyle=cols[k%cols.length];g.fillRect(r()*w,r()*h,1+r()*2,1+r()*1.5);}g.globalAlpha=1;}
     // big slabs, tw x th px each on a 1024 canvas; veins: 'soft' | 'marble' | 'trav'
     function slab(o){
-      return canvasTex(1024,1024,function(g,w,h){
+      return gridTag(o,canvasTex(1024,1024,function(g,w,h){
         var r=rnd(o.seed||7);g.fillStyle=o.base;g.fillRect(0,0,w,h);
         var tw=o.tw||512,th=o.th||256;
         for(var ty=0;ty<h;ty+=th)for(var tx=0;tx<w;tx+=tw)shade(g,tx,ty,tw,th,(r()-0.5)*(o.var||0.08));
@@ -751,17 +767,18 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
         g.globalAlpha=1;g.fillStyle=o.grout;
         for(var gx=0;gx<=w;gx+=tw)g.fillRect(gx-1,0,2,h);
         for(var gy=0;gy<=h;gy+=th)g.fillRect(0,gy-1,w,2);
-      });
+      }),true);
     }
+    function gridTag(o,t,on){if(on)t._grid=[o.tw||512,o.th||256];return t;}
     function micro(o){
-      return canvasTex(1024,1024,function(g,w,h){
+      return gridTag(o,canvasTex(1024,1024,function(g,w,h){
         var r=rnd(o.seed||3);g.fillStyle=o.base;g.fillRect(0,0,w,h);
         for(var i=0;i<90;i++){var x=r()*w,y=r()*h,rad=60+r()*260,c=r()>0.5?o.dark:o.light;
           wrapDraw(w,h,function(ox,oy){var gr=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,rad);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=0.1+r()*0.1;g.fillStyle=gr;g.fillRect(x+ox-rad,y+oy-rad,rad*2,rad*2);});}
         for(var t=0;t<160;t++){g.globalAlpha=0.04+r()*0.05;g.strokeStyle=r()>0.5?o.dark:o.light;g.lineWidth=2+r()*8;var cx=r()*w,cy=r()*h,R=40+r()*120,a0=r()*6;g.beginPath();g.arc(cx,cy,R,a0,a0+0.6+r()*0.9);g.stroke();}
         speck(g,r,w,h,9000,[o.dark,o.light],0.08);
         if(o.tw){g.globalAlpha=1;g.fillStyle=o.grout;for(var gx=0;gx<=w;gx+=o.tw)g.fillRect(gx-1,0,2,h);for(var gy=0;gy<=h;gy+=o.th)g.fillRect(0,gy-1,w,2);}
-      });
+      }),!!o.tw);
     }
     // small glazed tiles: cols x rows on the canvas, brick bond when bond=true
     function glazed(o){
@@ -863,10 +880,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       var tw=TX[d.wall](),ta=TX[d.acc](),tf=TX[d.floor]();
       var tv=TX[d.vac||d.wall](),tc=TX[d.chim||d.acc](),tsf=TX[d.sfloor||d.floor]();
       TM.forEach(function(e){var t=e.z==='f'?tf:e.z==='sf'?tsf:e.z==='a'?ta:e.z==='c'?tc:e.z==='v'?tv:tw;var m=e.m;
-        if(m.map&&m.map!==t.tex)m.map.dispose();var c=t.tex.clone();c.needsUpdate=true;c.repeat.set(e.w/t.sx,e.h/(t.sy||t.sx));m.map=c;m.roughness=t.rough;m.needsUpdate=true;});
+        if(m.map&&m.map!==t.tex)m.map.dispose();var c=t.tex.clone();c.needsUpdate=true;c.repeat.set(e.w/t.sx,e.h/(t.sy||t.sx));m.map=c;if(m.bumpMap)m.bumpMap.dispose();var gr=t.tex._grid,bc=null;if(gr){bc=groutBump(gr[0],gr[1]).clone();bc.needsUpdate=true;bc.repeat.copy(c.repeat);}m.bumpMap=bc;var gl=t.rough<=0.25;m.clearcoat=gl?1:t.rough<=0.5?0.35:0;m.roughness=gl?Math.max(t.rough,0.2):t.rough;m.bumpScale=0.004;m.needsUpdate=true;});
       var wd=WOOD[d.wood];
       if(!woodCache[d.wood])woodCache[d.wood]=[woodTex(wd[0],wd[1],3),woodTex(wd[2],wd[3],5)];
-      M.oak.map=woodCache[d.wood][0];M.oakDark.map=woodCache[d.wood][1];M.oak.needsUpdate=M.oakDark.needsUpdate=true;
+      M.oak.map=M.oak.bumpMap=woodCache[d.wood][0];M.oakDark.map=M.oakDark.bumpMap=woodCache[d.wood][1];M.oak.bumpScale=M.oakDark.bumpScale=0.003;M.oak.needsUpdate=M.oakDark.needsUpdate=true;
       var f=FIN[d.fin];M.black.color.set(f.color);M.black.roughness=f.roughness;M.black.metalness=f.metalness;
       M.shell.color.set(d.shell);M.stone.color.set(d.stone);
       M.wc.color.set(d.wc||'#f6f4f0');M.wc.roughness=d.wc?0.4:0.12;
@@ -932,7 +949,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     if(cubeDirty<3&&frame%2===0){
       var vis={};Object.keys(walls).forEach(function(k){vis[k]=walls[k].visible;walls[k].visible=true;});
       var cv2=ceil.visible;ceil.visible=true;ceilingObjs.forEach(function(o){o.visible=true;});
-      mirrorG.visible=false;cubeCam.update(renderer,scene);mirrorG.visible=true;
+      mirrorG.visible=false;
+      // първата снимка е без отразена светлина (само 1 отскок, за да не се „изсветлява“ при всяко обновяване) и става околна среда за всички материали
+      if(cubeDirty===0){var envKeep=scene.environment;scene.environment=null;cubeCam.update(renderer,scene);scene.environment=envKeep;var rt=pmrem.fromCubemap(cubeRT.texture);if(envRT)envRT.dispose();envRT=rt;scene.environment=rt.texture;}
+      cubeCam.update(renderer,scene);mirrorG.visible=true;
       Object.keys(walls).forEach(function(k){walls[k].visible=vis[k];});ceil.visible=cv2;ceilingObjs.forEach(function(o){o.visible=cv2;});
       cubeDirty++;
     }
