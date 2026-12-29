@@ -234,8 +234,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   // Chimney 88 × 30 in the north-east corner
   var ch1=2.13,CZ=0.30,nx1=2.3,nx2=2.86,ny1=1.15,ny2=1.45,ND=0.08;
   box(ch1,W,0,H,0,CZ-ND,M.shell);
-  box(ch1,nx1,0,H,CZ-ND,CZ,M.shell);box(nx2,W,0,H,CZ-ND,CZ,M.shell);
-  box(nx1,nx2,0,ny1,CZ-ND,CZ,M.shell);box(nx1,nx2,ny2,H,CZ-ND,CZ,M.shell);
+  var nicheFrame=[box(ch1,nx1,0,H,CZ-ND,CZ,M.shell),box(nx2,W,0,H,CZ-ND,CZ,M.shell),
+  box(nx1,nx2,0,ny1,CZ-ND,CZ,M.shell),box(nx1,nx2,ny2,H,CZ-ND,CZ,M.shell)];
   ZONE='c';face((ch1+nx1)/2,H/2,CZ+0.001,nx1-ch1,H,0,tileMat(wallTile,nx1-ch1,H));
   face((nx2+W)/2,H/2,CZ+0.001,W-nx2,H,0,tileMat(wallTile,W-nx2,H));
   face((nx1+nx2)/2,ny1/2,CZ+0.001,nx2-nx1,ny1,0,tileMat(wallTile,nx2-nx1,ny1));
@@ -378,8 +378,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   face((px1+px2)/2,0.575,pz+0.001,px2-px1,1.15,0,tileMat(wallTile,px2-px1,1.15));
   face(px1-0.001,0.575,pz/2,pz,1.15,-Math.PI/2,tileMat(wallTile,pz,1.15));
   face(px2+0.001,0.575,pz/2,pz,1.15,Math.PI/2,tileMat(wallTile,pz,1.15));
-  box(px1,px1+0.05,1.15,H,0,pz,M.shell);box(px2-0.05,px2,1.15,H,0,pz,M.shell);
-  box(px1,px2,2.32,H,0,pz,M.shell);
+  nicheFrame.push(box(px1,px1+0.05,1.15,H,0,pz,M.shell),box(px2-0.05,px2,1.15,H,0,pz,M.shell),
+  box(px1,px2,2.32,H,0,pz,M.shell));
   box(px1,px2,1.14,1.16,0,pz+0.005,M.stone);
   var hC=hx0();
   for(var sl=0;sl<15;sl++){var sx=px1+0.055+sl*0.0365;box(sx,sx+0.024,1.16,2.32,0,0.035,M.oak);}
@@ -685,7 +685,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     level:function(){return mood==='full'?1:mood==='eve'?0.7:0;},
     toEvening:function(){if(mood==='night')document.querySelector('button[data-mood="eve"]').click();},
     currentName:'Досегашното: плаващ панел с LED, кръгла лампа Ø40 в средата + 3 луни (светят на „Ярко“)',
-    no0:true,def:7,fav:7,ledMats:[LED.mirror,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'LED в нишата на душа',objs:exNiche}],
+    no0:true,def:8,fav:8,ledMats:[LED.mirror,LED.niche],extra:[{n:'Огледало',objs:exMir},{n:'LED в нишата на душа',objs:exNiche}],
     variants:[
       {n:6,name:'По снимката: голяма квадратна плоска лампа с черен кант и ореол, кръгло огледало Ø80 с подсветка, светеща ниша в душа, LED лента по тавана като във вариант 0 + спот IP65',build:function(L){
         L.grp('LED лента по тавана (като в 0)');
@@ -834,7 +834,19 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     };
     var cache={};
     function lazy(k,f){return function(){return cache[k]||(cache[k]=f());};}
+    // купените плочки (Леостил, Казанлък), текстури от снимките им: Колор Вайб Графит мат 59.8×119.8 и Ууд Натура Бор 20×120
+    var photoTex={};
+    function pTex(name,bump){
+      if(photoTex[name])return photoTex[name];
+      var t=new THREE.TextureLoader().load('tex/'+name+'.jpg?v=t2',function(){t.needsUpdate=true;if(window.__diz&&DES[cur]&&JSON.stringify(DES[cur]).indexOf(name)>=0)setDesign(cur,false);});
+      t.encoding=THREE.sRGBEncoding;t.anisotropy=maxAniso;t.wrapS=t.wrapT=THREE.RepeatWrapping;
+      if(bump){var b=new THREE.TextureLoader().load('tex/'+bump+'.jpg?v=t2',function(){b.needsUpdate=true;});b.wrapS=b.wrapT=THREE.RepeatWrapping;b.anisotropy=maxAniso;t._bump=b;}
+      return photoTex[name]=t;
+    }
     var TX={
+      graf:lazy('graf',function(){var t=pTex('graf');t._grid=[512,256];return {tex:t,sx:2.4,sy:2.4,rough:0.78};}),
+      bor:lazy('bor',function(){return {tex:pTex('bor','bor-bump'),sx:2.4,sy:2.4,rough:0.5};}),
+      borF:lazy('borF',function(){return {tex:pTex('bor','bor-bump'),sx:2.4,sy:2.4,rough:0.6,rot:Math.PI/2};}),
       beige:lazy('beige',function(){return {tex:wallTile,sx:2.4,rough:0.6};}),
       beigeF:lazy('beigeF',function(){return {tex:floorTile,sx:2.4,rough:0.45};}),
       trav:lazy('trav',function(){return T(slab({kind:'trav',base:'#d6c09c',vein:'#a88d68',pit:'#8a7253',grout:'#bba57f',seed:31,var:0.1}),2.4,2.4,0.7);}),
@@ -873,19 +885,23 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       null, // дизайн 2 (по снимката) е махнат на 09.12; номерата 0, 1, 3, 4 остават
       {n:'Светъл беж с два вида големи плочки (09.12): кремав камък 60×120 по стените и 60×60 на пода, топъл пясъчен травертин 60×60 на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'cream',acc:'sandL',vac:'sandL',chim:'sandL',floor:'creamF',wood:'oak',fin:'black',shell:'#d8ccbb',stone:'#e2d6c4'},
       {n:'Пясъчен беж с два вида големи плочки (09.12): светъл беж камък 60×120 по стените и пода, лъскав пясъчен мрамор 60×60 на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'pbeige',acc:'glossL',vac:'glossL',chim:'glossL',floor:'pbeigeF',wood:'oak',fin:'black',shell:'#d3cabd',stone:'#ddd5c9'}
+,
+      {n:'Като снимките от Muse, с купените плочки (29.12): Колор Вайб Графит мат 60×120 (Леостил) по стените, Ууд Натура Бор 20×120 (Леостил) в душа и по целия под, орехова мивка с мивка-купа, кръгло огледало Ø90 със студена подсветка, осветени ниши, черен обков, таван 8',wall:'graf',acc:'bor',vac:'graf',chim:'bor',floor:'borF',sfloor:'borF',wood:'teak',fin:'black',shell:'#6b6560',stone:'#8f6340',vessel:'rect',mirror:'round90',cool:true,slats:false,nicheWood:true,tavan:8}
     ];
+    var FAV=5;
     var woodCache={},doorWhite=std({color:'#f3f1ec',roughness:0.45});
     function setDesign(i,save){
       var d=DES[i];cur=i;
       var tw=TX[d.wall](),ta=TX[d.acc](),tf=TX[d.floor]();
       var tv=TX[d.vac||d.wall](),tc=TX[d.chim||d.acc](),tsf=TX[d.sfloor||d.floor]();
       TM.forEach(function(e){var t=e.z==='f'?tf:e.z==='sf'?tsf:e.z==='a'?ta:e.z==='c'?tc:e.z==='v'?tv:tw;var m=e.m;
-        if(m.map&&m.map!==t.tex)m.map.dispose();var c=t.tex.clone();c.needsUpdate=true;c.repeat.set(e.w/t.sx,e.h/(t.sy||t.sx));m.map=c;if(m.bumpMap)m.bumpMap.dispose();var gr=t.tex._grid,bc=null;if(gr){bc=groutBump(gr[0],gr[1]).clone();bc.needsUpdate=true;bc.repeat.copy(c.repeat);}m.bumpMap=bc;var gl=t.rough<=0.25;m.clearcoat=gl?1:t.rough<=0.5?0.35:0;m.roughness=gl?Math.max(t.rough,0.2):t.rough;m.bumpScale=0.004;m.needsUpdate=true;});
+        if(m.map&&m.map!==t.tex)m.map.dispose();var c=t.tex.clone();c.needsUpdate=true;c.repeat.set(e.w/t.sx,e.h/(t.sy||t.sx));m.map=c;if(m.bumpMap)m.bumpMap.dispose();var gr=t.tex._grid,bc=null;if(t.tex._bump){bc=t.tex._bump.clone();bc.needsUpdate=true;bc.repeat.copy(c.repeat);}else if(gr){bc=groutBump(gr[0],gr[1]).clone();bc.needsUpdate=true;bc.repeat.copy(c.repeat);}c.rotation=t.rot||0;if(bc)bc.rotation=t.rot||0;m.bumpMap=bc;var gl=t.rough<=0.25;m.clearcoat=gl?1:t.rough<=0.5?0.35:0;m.roughness=gl?Math.max(t.rough,0.2):t.rough;m.bumpScale=0.004;m.needsUpdate=true;});
       var wd=WOOD[d.wood];
       if(!woodCache[d.wood])woodCache[d.wood]=[woodTex(wd[0],wd[1],3),woodTex(wd[2],wd[3],5)];
       M.oak.map=M.oak.bumpMap=woodCache[d.wood][0];M.oakDark.map=M.oakDark.bumpMap=woodCache[d.wood][1];M.oak.bumpScale=M.oakDark.bumpScale=0.003;M.oak.needsUpdate=M.oakDark.needsUpdate=true;
       var f=FIN[d.fin];M.black.color.set(f.color);M.black.roughness=f.roughness;M.black.metalness=f.metalness;
       M.shell.color.set(d.shell);M.stone.color.set(d.stone);
+      nicheFrame.forEach(function(m){m.material=d.nicheWood?M.oak:M.shell;}); // нишите облицовани с дърво (като на снимката от Muse)
       M.wc.color.set(d.wc||'#f6f4f0');M.wc.roughness=d.wc?0.4:0.12;
       if(d.flute){M.slatW.map=null;M.slatW.color.set(d.flute).convertSRGBToLinear();M.slatW.roughness=0.85;}else{M.slatW.map=M.oak.map;M.slatW.color.set('#ffffff');M.slatW.roughness=0.55;}
       M.slatW.needsUpdate=true;
@@ -902,8 +918,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       if(d.mirror){setMirror(d.mirror);mirSet=1;}else if(mirSet){setMirror('round80');mirSet=0;}
       cubeDirty=0;
       dbtns.forEach(function(b){b.setAttribute('aria-pressed',+b.getAttribute('data-diz')===i?'true':'false');});
-      var nm=document.getElementById('dizName');if(nm)nm.textContent='Дизайн '+i+(i===4?' ★ любим':'')+': '+d.n;
-      if(save){try{var q=new URLSearchParams(location.search);if(i!==4)q.set('dizayn',i);else q.delete('dizayn');var s=q.toString();history.replaceState(null,'',(s?'?'+s:location.pathname)+location.hash);}catch(e){}}
+      var nm=document.getElementById('dizName');if(nm)nm.textContent='Дизайн '+i+(i===FAV?' ★ любим':'')+': '+d.n;
+      if(save){try{var q=new URLSearchParams(location.search);if(i!==FAV)q.set('dizayn',i);else q.delete('dizayn');var s=q.toString();history.replaceState(null,'',(s?'?'+s:location.pathname)+location.hash);}catch(e){}}
     }
     function archGeo(w,h){var sh=new THREE.Shape(),r=w/2;sh.moveTo(-r,-h/2);sh.lineTo(r,-h/2);sh.lineTo(r,h/2-r);sh.absarc(0,h/2-r,r,0,Math.PI,false);sh.lineTo(-r,-h/2);return new THREE.ShapeGeometry(sh,32);}
     function setMirror(k){
@@ -917,10 +933,10 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     var cur=0,dbtns=[],mirSet=0;
     var grp=document.getElementById('dizGroup');
     if(!document.querySelector('style[data-tavan]')){var st=document.createElement('style');st.setAttribute('data-tavan','');st.textContent='.vgrp{align-items:center}.glab{font-size:13px;color:var(--muted);padding:0 4px 0 8px}.vgrp button{min-width:40px;padding:0 10px}.glab .sh{display:none}@media (max-width:700px){.vgrp button{min-width:32px;padding:0 6px}}';document.head.appendChild(st);}
-    DES.forEach(function(d,k){if(!d)return;var b=document.createElement('button');b.type='button';b.textContent=k+(k===4?' ★':'');b.title=d.n+(k===4?' (любим)':'');b.setAttribute('data-diz',k);b.addEventListener('click',function(){setDesign(k,true);});dbtns.push(b);grp.appendChild(b);});
+    DES.forEach(function(d,k){if(!d)return;var b=document.createElement('button');b.type='button';b.textContent=k+(k===FAV?' ★':'');b.title=d.n+(k===FAV?' (любим)':'');b.setAttribute('data-diz',k);b.addEventListener('click',function(){setDesign(k,true);});dbtns.push(b);grp.appendChild(b);});
     window.__diz={set:setDesign,list:DES};
     var q0=parseInt(new URLSearchParams(location.search).get('dizayn'),10);
-    setDesign(q0>=0&&q0<DES.length&&DES[q0]?q0:4,false);
+    setDesign(q0>=0&&q0<DES.length&&DES[q0]?q0:FAV,false);
     if(DES[cur].tavan&&window.__tavan&&!new URLSearchParams(location.search).has('tavan'))window.__tavan.set(DES[cur].tavan,false);
   })();
 
