@@ -830,6 +830,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       sage:['#8c9a86','#6f7d69','#7a8774','#5c6857'],
       walnutR:['#7d4b2b','#3a1f0f','#6a3f24','#2e180b'],
       teak:['#a3703f','#5c3a1c','#8c5f35','#4a2e16'],
+      honey:['#c79c70','#86603e','#b08458','#6b4b2e'],
       smoked:['#5b4737','#271c14','#4b3a2d','#1f1610']
     };
     var cache={};
@@ -838,13 +839,13 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     var photoTex={};
     function pTex(name,bump){
       if(photoTex[name])return photoTex[name];
-      var t=new THREE.TextureLoader().load('tex/'+name+'.jpg?v=t2',function(){t.needsUpdate=true;if(window.__diz&&DES[cur]&&JSON.stringify(DES[cur]).indexOf(name)>=0)setDesign(cur,false);});
+      var t=new THREE.TextureLoader().load('tex/'+name+'.jpg?v=t4',function(){t.needsUpdate=true;if(window.__diz&&DES[cur]&&JSON.stringify(DES[cur]).indexOf(name)>=0)setDesign(cur,false);});
       t.encoding=THREE.sRGBEncoding;t.anisotropy=maxAniso;t.wrapS=t.wrapT=THREE.RepeatWrapping;
-      if(bump){var b=new THREE.TextureLoader().load('tex/'+bump+'.jpg?v=t2',function(){b.needsUpdate=true;});b.wrapS=b.wrapT=THREE.RepeatWrapping;b.anisotropy=maxAniso;t._bump=b;}
+      if(bump){var b=new THREE.TextureLoader().load('tex/'+bump+'.jpg?v=t4',function(){b.needsUpdate=true;});b.wrapS=b.wrapT=THREE.RepeatWrapping;b.anisotropy=maxAniso;t._bump=b;}
       return photoTex[name]=t;
     }
     var TX={
-      graf:lazy('graf',function(){var t=pTex('graf');t._grid=[512,256];return {tex:t,sx:2.4,sy:2.4,rough:0.78};}),
+      graf:lazy('graf',function(){var t=pTex('graf','graf-bump');return {tex:t,sx:2.4,sy:2.4,rough:0.78};}),
       bor:lazy('bor',function(){return {tex:pTex('bor','bor-bump'),sx:2.4,sy:2.4,rough:0.5};}),
       borF:lazy('borF',function(){return {tex:pTex('bor','bor-bump'),sx:2.4,sy:2.4,rough:0.6,rot:Math.PI/2};}),
       beige:lazy('beige',function(){return {tex:wallTile,sx:2.4,rough:0.6};}),
@@ -886,7 +887,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       {n:'Светъл беж с два вида големи плочки (09.12): кремав камък 60×120 по стените и 60×60 на пода, топъл пясъчен травертин 60×60 на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'cream',acc:'sandL',vac:'sandL',chim:'sandL',floor:'creamF',wood:'oak',fin:'black',shell:'#d8ccbb',stone:'#e2d6c4'},
       {n:'Пясъчен беж с два вида големи плочки (09.12): светъл беж камък 60×120 по стените и пода, лъскав пясъчен мрамор 60×60 на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'pbeige',acc:'glossL',vac:'glossL',chim:'glossL',floor:'pbeigeF',wood:'oak',fin:'black',shell:'#d3cabd',stone:'#ddd5c9'}
 ,
-      {n:'Като снимките от Muse, с купените плочки (29.12): Колор Вайб Графит мат 60×120 (Леостил) по стените, Ууд Натура Бор 20×120 (Леостил) в душа и по целия под, орехова мивка с мивка-купа, кръгло огледало Ø90 със студена подсветка, осветени ниши, черен обков, таван 8',wall:'graf',acc:'bor',vac:'graf',chim:'bor',floor:'borF',sfloor:'borF',wood:'teak',fin:'black',shell:'#6b6560',stone:'#8f6340',vessel:'rect',mirror:'round90',cool:true,slats:false,nicheWood:true,tavan:8}
+      {n:'Като снимките от Muse, с купените плочки (29.12): Колор Вайб Графит мат 60×120 (Леостил) по стените, Ууд Натура Бор 20×120 (Леостил) в душа и по целия под, орехова мивка с мивка-купа, кръгло огледало Ø90 със студена подсветка, осветени ниши, черен обков, таван 8',wall:'graf',acc:'bor',vac:'graf',chim:'bor',floor:'borF',sfloor:'borF',wood:'honey',fin:'black',shell:'#6b6560',stone:'#b8895c',vessel:'rect',mirror:'round90',cool:true,slats:false,nicheWood:true,tavan:8}
     ];
     var FAV=5;
     var woodCache={},doorWhite=std({color:'#f3f1ec',roughness:0.45});
@@ -895,7 +896,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       var tw=TX[d.wall](),ta=TX[d.acc](),tf=TX[d.floor]();
       var tv=TX[d.vac||d.wall](),tc=TX[d.chim||d.acc](),tsf=TX[d.sfloor||d.floor]();
       TM.forEach(function(e){var t=e.z==='f'?tf:e.z==='sf'?tsf:e.z==='a'?ta:e.z==='c'?tc:e.z==='v'?tv:tw;var m=e.m;
-        if(m.map&&m.map!==t.tex)m.map.dispose();var c=t.tex.clone();c.needsUpdate=true;c.repeat.set(e.w/t.sx,e.h/(t.sy||t.sx));m.map=c;if(m.bumpMap)m.bumpMap.dispose();var gr=t.tex._grid,bc=null;if(t.tex._bump){bc=t.tex._bump.clone();bc.needsUpdate=true;bc.repeat.copy(c.repeat);}else if(gr){bc=groutBump(gr[0],gr[1]).clone();bc.needsUpdate=true;bc.repeat.copy(c.repeat);}c.rotation=t.rot||0;if(bc)bc.rotation=t.rot||0;m.bumpMap=bc;var gl=t.rough<=0.25;m.clearcoat=gl?1:t.rough<=0.5?0.35:0;m.roughness=gl?Math.max(t.rough,0.2):t.rough;m.bumpScale=0.004;m.needsUpdate=true;});
+        if(m.map&&m.map!==t.tex)m.map.dispose();var c=t.tex.clone();c.needsUpdate=true;if(e.world)c.repeat.set(1/t.sx,1/(t.sy||t.sx));else if(t.rot)c.repeat.set(e.h/t.sx,e.w/(t.sy||t.sx));else c.repeat.set(e.w/t.sx,e.h/(t.sy||t.sx));m.map=c;if(m.bumpMap)m.bumpMap.dispose();var gr=t.tex._grid,bc=null;if(t.tex._bump){bc=t.tex._bump.clone();bc.needsUpdate=true;bc.repeat.copy(c.repeat);}else if(gr){bc=groutBump(gr[0],gr[1]).clone();bc.needsUpdate=true;bc.repeat.copy(c.repeat);}c.rotation=t.rot||0;if(bc)bc.rotation=t.rot||0;m.bumpMap=bc;var gl=t.rough<=0.25;m.clearcoat=gl?1:t.rough<=0.5?0.35:0;m.roughness=gl?Math.max(t.rough,0.2):t.rough;m.bumpScale=0.004;m.needsUpdate=true;});
       var wd=WOOD[d.wood];
       if(!woodCache[d.wood])woodCache[d.wood]=[woodTex(wd[0],wd[1],3),woodTex(wd[2],wd[3],5)];
       M.oak.map=M.oak.bumpMap=woodCache[d.wood][0];M.oakDark.map=M.oakDark.bumpMap=woodCache[d.wood][1];M.oak.bumpScale=M.oakDark.bumpScale=0.003;M.oak.needsUpdate=M.oakDark.needsUpdate=true;
@@ -936,6 +937,12 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     DES.forEach(function(d,k){if(!d)return;var b=document.createElement('button');b.type='button';b.textContent=k+(k===FAV?' ★':'');b.title=d.n+(k===FAV?' (любим)':'');b.setAttribute('data-diz',k);b.addEventListener('click',function(){setDesign(k,true);});dbtns.push(b);grp.appendChild(b);});
     window.__diz={set:setDesign,list:DES};
     var q0=parseInt(new URLSearchParams(location.search).get('dizayn'),10);
+    // плочките се редят по реалните координати (в метри) от пода и ъгъла: фугите на съседни парчета стена съвпадат и няма странни разрези
+    (function(){var byM=new Map();TM.forEach(function(e){byM.set(e.m,e);});scene.updateMatrixWorld(true);var v=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3();
+      scene.traverse(function(o){if(!o.isMesh||!byM.has(o.material))return;var g=o.geometry.clone();o.geometry=g;var P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;nm.getNormalMatrix(o.matrixWorld);
+        for(var i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);n.fromBufferAttribute(N,i).applyMatrix3(nm);var ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);
+          if(ay>=ax&&ay>=az)U.setXY(i,v.x,v.z);else if(ax>=az)U.setXY(i,n.x>0?-v.z:v.z,v.y);else U.setXY(i,n.z>0?v.x:-v.x,v.y);}
+        U.needsUpdate=true;byM.get(o.material).world=true;});})();
     setDesign(q0>=0&&q0<DES.length&&DES[q0]?q0:FAV,false);
     if(DES[cur].tavan&&window.__tavan&&!new URLSearchParams(location.search).has('tavan'))window.__tavan.set(DES[cur].tavan,false);
   })();
