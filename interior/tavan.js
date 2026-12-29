@@ -43,7 +43,7 @@
       }
       function spotL(x, y, z, tx, ty, tz, I, angle, dist, color) {
         var l = new THREE.SpotLight(color || NEUTRAL, 0, dist || 6, angle || 0.62, 0.85, 2);
-        l.position.set(x, y, z); l.target.position.set(tx, ty, tz); l.userData.I = I; l.userData.g = curG; lit.add(l); lit.add(l.target); return l;
+        l.position.set(x, y, z); l.target.position.set(tx, ty, tz); if (o.shadows) { l.castShadow = true; l.shadow.mapSize.set(o.shadows, o.shadows); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.015; l.shadow.camera.near = 0.05; } l.userData.I = I; l.userData.g = curG; lit.add(l); lit.add(l.target); return l;
       }
       // glowing plane (fake light wash), horizontal (ceiling) or vertical (wall)
       function glowPlane(w, h, tex, pos, rotX, rotY, base) {
