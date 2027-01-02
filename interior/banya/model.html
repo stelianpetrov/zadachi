@@ -165,6 +165,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     stone:new THREE.MeshPhysicalMaterial({color:'#d9cfc1',roughness:0.4,clearcoat:0.5,clearcoatRoughness:0.12}),
     ceramic:new THREE.MeshPhysicalMaterial({color:'#f6f4f0',roughness:0.22,clearcoat:1,clearcoatRoughness:0.05}),
     black:std({color:'#151413',roughness:0.35,metalness:0.4}),
+    mix:std({color:'#151413',roughness:0.35,metalness:0.4}), // смесители, интимен душ, бутон на казанчето
     matteBlack:std({color:'#1d1c1a',roughness:0.7}),
     towel:std({color:'#e4ddd2',roughness:1}),
     towel2:std({color:'#bfb2a1',roughness:1}),
@@ -311,7 +312,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   box(bx1,bx2,by,by+0.012,bz1,bz2,M.ceramic,{cast:false});
   box(bx1,bx1+0.012,by,ty1,bz1,bz2,M.ceramic,{cast:false});box(bx2-0.012,bx2,by,ty1,bz1,bz2,M.ceramic,{cast:false});
   box(bx1,bx2,by,ty1,bz1,bz1+0.012,M.ceramic,{cast:false});box(bx1,bx2,by,ty1,bz2-0.012,bz2,M.ceramic,{cast:false});
-  cyl(0.5,0.3,0.02,by+0.012,by+0.016,M.black,16);
+  cyl(0.5,0.3,0.02,by+0.012,by+0.016,M.mix,16);
   box(vx1+0.05,vx2-0.05,0.192,0.198,vz-0.12,vz-0.1,LED.low,{cast:false,noHit:true});
   // vessel basin on a closed top (design variants 3–7)
   var vesselG=new THREE.Group();scene.add(vesselG);vesselG.visible=false;
@@ -346,8 +347,8 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   });
 
   // deck-mounted black mixer behind the bowl
-  cyl(0.5,0.06,0.016,0.9,1.1,M.black,16);box(0.488,0.512,1.08,1.1,0.06,0.2,M.black);box(0.49,0.51,1.05,1.1,0.185,0.2,M.black);
-  box(0.47,0.53,1.0,1.02,0.04,0.07,M.black);
+  cyl(0.5,0.06,0.016,0.9,1.1,M.mix,16);box(0.488,0.512,1.08,1.1,0.06,0.2,M.mix);box(0.49,0.51,1.05,1.1,0.185,0.2,M.mix);
+  box(0.47,0.53,1.0,1.02,0.04,0.07,M.mix);
   // soap + plant on the counter
   cyl(0.83,0.3,0.03,0.9,1.08,M.bottle,16);cyl(0.83,0.3,0.006,1.08,1.12,M.black,8);
   cyl(0.85,0.12,0.045,0.9,1.02,glass,20);
@@ -399,14 +400,14 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   for(var iv=0;iv<60;iv++){var a=seed()*6.28,rr=seed()*0.09;var ivl=new THREE.Mesh(new THREE.IcosahedronGeometry(0.014+seed()*0.01,0),M.leaf);ivl.scale.set(1,1.4,0.4);ivl.rotation.set(seed()*3,seed()*3,0);ivl.position.set(1.5+Math.cos(a)*rr,2.06-seed()*(iv<35?0.08:0.38),0.13+Math.sin(a)*rr*0.6);scene.add(ivl);}
   hx1(hC);
   // flush plate, base LED
-  box(1.36,1.54,0.95,1.08,pz,pz+0.008,M.black);box(1.449,1.451,0.96,1.07,pz+0.008,pz+0.009,M.matteBlack,{cast:false});
+  box(1.36,1.54,0.95,1.08,pz,pz+0.008,M.mix);box(1.449,1.451,0.96,1.07,pz+0.008,pz+0.009,M.matteBlack,{cast:false});
   var hDd=hx0();
   // floor-standing back-to-wall toilet (ceramic body down to the floor, flush to the pier)
   var bowl=cyl(1.45,0.47,0.15,0,0.4,M.wc,48,0.18);bowl.scale.z=1.42;
   box(1.3,1.6,0,0.4,pz,0.47,M.wc);
   var seat=cyl(1.45,0.47,0.18,0.4,0.43,M.wc,48,0.18);seat.scale.z=1.42;
   // bidet hand shower on the pier side
-  box(1.67,1.71,0.7,0.76,pz,pz+0.02,M.black);cyl(1.69,pz+0.035,0.012,0.6,0.78,M.black,12);cyl(1.69,pz+0.03,0.006,0.3,0.6,M.black,8);
+  box(1.67,1.71,0.7,0.76,pz,pz+0.02,M.mix);cyl(1.69,pz+0.035,0.012,0.6,0.78,M.mix,12);cyl(1.69,pz+0.03,0.006,0.3,0.6,M.mix,8);
   hx1(hDd);
   // the gap between the WC wall and the chimney is not a cavity: it is boxed in flush with the WC wall up to the ceiling
   box(px2,ch1,0,H,0,pz,M.shell);
@@ -456,15 +457,15 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
   for(var dr=0;dr<24;dr++){box(2.87,2.91,0.0035,0.0045,0.37+dr*0.039,0.38+dr*0.039,M.black,{cast:false});}
   var hF=hx0();
   // ceiling rain head
-  cyl(2.57,0.82,0.01,2.28,H-0.08,M.black,12);
-  cyl(2.57,0.82,0.16,2.255,2.28,M.black,48);
+  cyl(2.57,0.82,0.01,2.28,H-0.08,M.mix,12);
+  cyl(2.57,0.82,0.16,2.255,2.28,M.mix,48);
   // mixer + hand shower on the east wall
-  var mix=cyl(2.58,CZ+0.008,0.07,-0.008,0.008,M.black,32);mix.rotation.x=Math.PI/2;mix.position.set(2.58,1.0,CZ+0.008);
-  box(2.57,2.59,0.99,1.01,CZ+0.016,CZ+0.07,M.black);
-  box(2.94,2.96,0.8,1.65,CZ,CZ+0.02,M.black);
-  box(2.92,2.98,1.45,1.5,CZ+0.02,CZ+0.07,M.black);
-  cyl(2.95,CZ+0.07,0.022,1.36,1.6,M.black,16);
-  var hose=new THREE.Mesh(new THREE.TorusGeometry(0.18,0.006,8,40,Math.PI),M.black);hose.position.set(2.77,1.0,CZ+0.04);hose.rotation.z=Math.PI;scene.add(hose);
+  var mix=cyl(2.58,CZ+0.008,0.07,-0.008,0.008,M.mix,32);mix.rotation.x=Math.PI/2;mix.position.set(2.58,1.0,CZ+0.008);
+  box(2.57,2.59,0.99,1.01,CZ+0.016,CZ+0.07,M.mix);
+  box(2.94,2.96,0.8,1.65,CZ,CZ+0.02,M.mix);
+  box(2.92,2.98,1.45,1.5,CZ+0.02,CZ+0.07,M.mix);
+  cyl(2.95,CZ+0.07,0.022,1.36,1.6,M.mix,16);
+  var hose=new THREE.Mesh(new THREE.TorusGeometry(0.18,0.006,8,40,Math.PI),M.mix);hose.position.set(2.77,1.0,CZ+0.04);hose.rotation.z=Math.PI;scene.add(hose);
   hx1(hF);
   // ---------- Дизайн „По снимката“ (09.12): плаваща орехова мивка с 2 чекмеджета, мивка-купа, окачена тоалетна, орехов панел над нея, душ walk-in с колона ----------
   var PH=new THREE.Group();PH.visible=false;scene.add(PH);
@@ -820,7 +821,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
     var FIN={
       black:{color:'#151413',roughness:0.35,metalness:0.4},
       brass:{color:'#d1a764',roughness:0.3,metalness:0.55},
-      chrome:{color:'#d9dde0',roughness:0.15,metalness:0.55},
+      chrome:{color:'#c8ccd0',roughness:0.18,metalness:0.7},
       gun:{color:'#4a4744',roughness:0.4,metalness:0.8}
     };
     var WOOD={
@@ -887,7 +888,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       {n:'Светъл беж с два вида големи плочки (09.12): кремав камък 60×120 по стените и 60×60 на пода, топъл пясъчен травертин 60×60 на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'cream',acc:'sandL',vac:'sandL',chim:'sandL',floor:'creamF',wood:'oak',fin:'black',shell:'#d8ccbb',stone:'#e2d6c4'},
       {n:'Пясъчен беж с два вида големи плочки (09.12): светъл беж камък 60×120 по стените и пода, лъскав пясъчен мрамор 60×60 на стената на мивката и в душа; ниши, душ и параван като в дизайн 0, дъб, черен обков',wall:'pbeige',acc:'glossL',vac:'glossL',chim:'glossL',floor:'pbeigeF',wood:'oak',fin:'black',shell:'#d3cabd',stone:'#ddd5c9'}
 ,
-      {n:'Като снимките от Muse, с купените плочки (29.12): Колор Вайб Графит мат 60×120 (Леостил) по стените, Ууд Натура Бор 20×120 (Леостил) в душа и по целия под, орехова мивка с мивка-купа, кръгло огледало Ø90 със студена подсветка, осветени ниши, черен обков, таван 8',wall:'graf',acc:'bor',vac:'graf',chim:'bor',floor:'borF',sfloor:'borF',wood:'honey',fin:'black',shell:'#6b6560',stone:'#b8895c',vessel:'rect',mirror:'round90',cool:true,slats:false,nicheWood:true,tavan:8}
+      {n:'Като снимките от Muse, с купените плочки (29.12): Колор Вайб Графит мат 60×120 (Леостил) по стените, Ууд Натура Бор 20×120 (Леостил) в душа и по целия под, орехова мивка с мивка-купа, кръгло огледало Ø90 със студена подсветка, осветени ниши, хромирани смесители, интимен душ и бутон на казанчето, черна рамка на душа, таван 8',wall:'graf',acc:'bor',vac:'graf',chim:'bor',floor:'borF',sfloor:'borF',wood:'honey',fin:'black',mix:'chrome',shell:'#6b6560',stone:'#b8895c',vessel:'rect',mirror:'round90',cool:true,slats:false,nicheWood:true,tavan:8}
     ];
     var FAV=5;
     var woodCache={},doorWhite=std({color:'#f3f1ec',roughness:0.45});
@@ -900,7 +901,7 @@ button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
       var wd=WOOD[d.wood];
       if(!woodCache[d.wood])woodCache[d.wood]=[woodTex(wd[0],wd[1],3),woodTex(wd[2],wd[3],5)];
       M.oak.map=M.oak.bumpMap=woodCache[d.wood][0];M.oakDark.map=M.oakDark.bumpMap=woodCache[d.wood][1];M.oak.bumpScale=M.oakDark.bumpScale=0.003;M.oak.needsUpdate=M.oakDark.needsUpdate=true;
-      var f=FIN[d.fin];M.black.color.set(f.color);M.black.roughness=f.roughness;M.black.metalness=f.metalness;
+      var f=FIN[d.fin];M.black.color.set(f.color);M.black.roughness=f.roughness;M.black.metalness=f.metalness;var f2=FIN[d.mix||d.fin];M.mix.color.set(f2.color);M.mix.roughness=f2.roughness;M.mix.metalness=f2.metalness;
       M.shell.color.set(d.shell);M.stone.color.set(d.stone);
       nicheFrame.forEach(function(m){m.material=d.nicheWood?M.oak:M.shell;}); // нишите облицовани с дърво (като на снимката от Muse)
       M.wc.color.set(d.wc||'#f6f4f0');M.wc.roughness=d.wc?0.4:0.12;
